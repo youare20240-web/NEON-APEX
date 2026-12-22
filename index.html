@@ -27,8 +27,9 @@ header{height:68px;border-bottom:1px solid #ffffff16;display:flex;align-items:ce
 <div id="intro">
  <div class="intro-head"><div class="logo">NEON <b>APEX</b></div><div>EST. 2026 ／ MIDNIGHT MOTORSPORT</div></div>
  <div class="intro-main"><div class="kicker">NIGHT RACING EXPERIENCE</div><div class="intro-title">OWN THE<br><span>NIGHT.</span></div><p class="intro-copy">La ciudad duerme. El circuito despierta. Elige tu máquina y conquista la noche.</p>
+ <button class="enter" id="enter">ENTRAR AL CIRCUITO　 ↗</button>
  <svg class="car-art" viewBox="0 0 900 260" role="img" aria-label="Silueta de coche deportivo"><path d="M75 175 L130 151 230 139 310 78 Q350 48 423 47 L574 54 Q625 60 680 126 L795 145 Q830 151 842 180 L831 207 68 207Z" fill="#07151e" stroke="#90f8ff" stroke-width="4"/><path d="M326 129 L370 76 Q394 61 430 62 L565 68 Q611 72 650 128Z" fill="#0b2c39" stroke="#00e5ff" stroke-width="3"/><path d="M92 177 L220 170 270 157 690 157 820 176" fill="none" stroke="#ff385b" stroke-width="4"/><path d="M107 183 H190 M735 183 H820" stroke="#00e5ff" stroke-width="8" stroke-linecap="round"/><circle cx="238" cy="199" r="44" fill="#020609" stroke="#8da8b4" stroke-width="8"/><circle cx="238" cy="199" r="20" fill="#00e5ff"/><circle cx="690" cy="199" r="44" fill="#020609" stroke="#8da8b4" stroke-width="8"/><circle cx="690" cy="199" r="20" fill="#00e5ff"/></svg>
- <button class="enter" id="enter">ENTRAR AL CIRCUITO　 ↗</button></div>
+ </div>
  <div class="intro-foot"><span>01 / DRIVE THE FUTURE</span><span>PC & MOBILE READY</span></div>
 </div>
 <header><div class="logo">NEON <b>APEX</b></div><div class="status">● SYSTEM ONLINE</div></header>
@@ -73,3 +74,9 @@ $('enter').onclick=()=>$('intro').classList.add('hide');$('start').onclick=start
 window.addEventListener('keydown',e=>{if(['ArrowUp','KeyW','ArrowDown','KeyS','Space','ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code))e.preventDefault();if(['ArrowUp','KeyW'].includes(e.code))keys.gas=true;if(['ArrowDown','KeyS','Space'].includes(e.code))keys.brake=true;if(['ArrowLeft','KeyA'].includes(e.code))keys.left=true;if(['ArrowRight','KeyD'].includes(e.code))keys.right=true;});window.addEventListener('keyup',e=>{if(['ArrowUp','KeyW'].includes(e.code))keys.gas=false;if(['ArrowDown','KeyS','Space'].includes(e.code))keys.brake=false;if(['ArrowLeft','KeyA'].includes(e.code))keys.left=false;if(['ArrowRight','KeyD'].includes(e.code))keys.right=false;});
 [['left','left'],['right','right'],['gas','gas'],['brake','brake']].forEach(([id,k])=>{const el=$(id);el.onpointerdown=e=>{e.preventDefault();keys[k]=true};el.onpointerup=el.onpointerleave=el.onpointercancel=()=>keys[k]=false;});window.addEventListener('resize',()=>{if($('race').classList.contains('show'))resize();});
 </script></body></html>
+<style>
+/* Intro fit: keep the entry action visible on laptop and mobile screens. */
+@media (max-height: 950px){#intro{padding:clamp(14px,3vw,38px)}.intro-title{font-size:clamp(64px,10vw,132px);margin:17px 0}.intro-copy{margin:10px 0}.car-art{width:min(520px,48vw);margin:8px auto -5px}.enter{margin-top:10px;padding:13px 23px}}
+@media (max-width:750px){.car-art{width:min(430px,82vw);max-height:145px}.intro-title{font-size:clamp(68px,17vw,112px)}.intro-main{margin:14px 0}.intro-foot{font-size:9px}}
+@media (max-height:700px){.car-art{display:none}.intro-main{margin:8px 0}.intro-title{font-size:clamp(58px,9vw,100px);margin:12px 0}.intro-copy{font-size:13px}}
+</style>
