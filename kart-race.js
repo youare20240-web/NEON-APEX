@@ -660,7 +660,7 @@
       launchRace();
     }else exitRace();
   }
-  $("start").onclick=()=>{const go=()=>{launchRace();};if(window.NALoading)window.NALoading("PREPARANDO EL GRAND PRIX","CARGANDO CIRCUITO 3D · 8 KARTS",go);else go();};
+  $("start").onclick=()=>{cupRound=0;cupPoints=0;const go=()=>{launchRace();};if(window.NALoading)window.NALoading("PREPARANDO EL GRAND PRIX","CARGANDO CIRCUITO 3D · 8 KARTS",go);else go();};
   $("exit").onclick=exitRace;
   $("again").onclick=nextOrExit;
   $("pauseKart")?.addEventListener("click",resumeOrPause);
