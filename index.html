@@ -824,7 +824,7 @@ $('replayIntro').onclick=()=>{introEnabled=true;localStorage.setItem('na-intro-e
 syncIntroButtons();
 window.addEventListener('na:intro-preference',e=>{introEnabled=!!e.detail?.enabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();if(!introEnabled)closeIntro();});
 if(introEnabled)beginIntro(true);else closeIntro();
-</script><script type="module" src="./hero-kart-3d.js"></script><script type="module" src="./kart-ui-pro.js"></script><script type="module" src="./kart-race.js"></script><script type="module" src="./open-world.js"></script><script src="./ui-pro.js" defer></script><script type="module" src="./garage-3d.js"></script><script>
+</script><script src="./kart-audio.js" defer></script><script type="module" src="./hero-kart-3d.js"></script><script type="module" src="./kart-ui-pro.js"></script><script type="module" src="./kart-race.js"></script><script type="module" src="./open-world.js"></script><script src="./ui-pro.js" defer></script><script type="module" src="./garage-3d.js"></script><script>
 (()=>{const root=document.getElementById("garageSection");if(!root)return;
 const tabs=[...root.querySelectorAll("[data-garage-tab]")],panels=[...root.querySelectorAll("[data-garage-panel]")];
 tabs.forEach(tab=>tab.addEventListener("click",()=>{const key=tab.dataset.garageTab;tabs.forEach(t=>{const active=t===tab;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active));});panels.forEach(p=>p.hidden=p.dataset.garagePanel!==key);}));
