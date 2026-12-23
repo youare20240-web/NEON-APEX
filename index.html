@@ -735,9 +735,10 @@ body[data-na-screen="shop"] #lobbyShopScreen,body[data-na-screen="events"] #lobb
  .lobby-bottom-left{font-size:6px}
 }
 
+body[data-na-screen="shop"] .world-entry,body[data-na-screen="events"] .world-entry,body[data-na-screen="shop"] #garageSection,body[data-na-screen="events"] #garageSection,body[data-na-screen="shop"] .lobby-legacy-note,body[data-na-screen="events"] .lobby-legacy-note{display:none!important}
 </style>
 </head>
-<body>
+<body data-na-screen="lobby">
 <div id="intro" class="cinematic" role="dialog" aria-label="NEON APEX cinematic introduction">
  <div class="cinema-city" aria-hidden="true"><div class="cityline"></div><div class="city-glow"></div><div class="city-haze"></div></div>
  <div class="cinema-top"><div class="cinema-mark">NEON <b>APEX</b><span> // KART GRAND PRIX</span></div><button class="cinema-skip" id="skipIntro">SKIP INTRO <span>↗</span></button></div>
