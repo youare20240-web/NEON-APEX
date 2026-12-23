@@ -669,6 +669,9 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.55));renderer.setSize(innerWidth,innerHeight,false);
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)resumeOrPause();});
+  makePauseLayer();
+  $("pilotSelect")?.addEventListener("change",e=>localStorage.setItem("na-pilot",e.target.value));
+  const savedPilot=$("pilotSelect");if(savedPilot)savedPilot.value=localStorage.getItem("na-pilot")||"0";
   updateTrackUnlocks();
   // Let the rest of the menu keep its profile/settings behavior, while replacing its race loop.
   window.NAKartGame={start:launchRace,exit:exitRace};
