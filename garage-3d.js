@@ -43,6 +43,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -.08;
+    ground.receiveShadow = true;
     scene.add(ground);
 
     const platform = new Mesh(
@@ -50,6 +51,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       new MeshStandardMaterial({ color: 0x101b2c, metalness: .7, roughness: .35 })
     );
     platform.position.y = -.02;
+    platform.receiveShadow = true;platform.castShadow = true;
     scene.add(platform);
 
     const ring = new Mesh(
@@ -102,6 +104,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     function addBox(parent, x, y, z, w, h, d, material, bevelScale = 0) {
       const mesh = new Mesh(new BoxGeometry(w, h, d), material);
       mesh.position.set(x, y, z);
+      mesh.castShadow = true;mesh.receiveShadow = true;
       parent.add(mesh);
       return mesh;
     }
@@ -126,15 +129,15 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       for (const z of [-.98, .98]) {
         const wheel = new Mesh(new CylinderGeometry(.43, .43, .36, 32), tireMaterial);
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(x, .48, z);
+        wheel.position.set(x, .48, z);wheel.castShadow=true;wheel.receiveShadow=true;
         car.add(wheel);
         const rim = new Mesh(new CylinderGeometry(.24, .24, .38, 24), rimMaterial);
         rim.rotation.z = Math.PI / 2;
-        rim.position.copy(wheel.position);
+        rim.position.copy(wheel.position);rim.castShadow=true;
         car.add(rim);wheelRims.push(rim);
         const hub = new Mesh(new CylinderGeometry(.085, .085, .4, 16), accentMaterial);
         hub.rotation.z = Math.PI / 2;
-        hub.position.copy(wheel.position);
+        hub.position.copy(wheel.position);hub.castShadow=true;
         car.add(hub);
         wheels.push(wheel);
       }
