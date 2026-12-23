@@ -1,111 +1,71 @@
-# NEON APEX — Midnight Motorsport
+# NEON APEX — 3D Kart Grand Prix
 
-NEON APEX is an original futuristic driving-game prototype for the browser. It combines an RGB neon menu, a cinematic intro, an arcade race mode, an interactive 3D garage preview, and a separate procedural 3D free-roam city prototype.
+NEON APEX is an original browser-based arcade kart racing game. The main race mode now uses a real-time Three.js 3D scene, an over-the-shoulder camera, a closed circuit, arcade kart handling and seven computer-controlled rivals.
 
-## Run or publish
+## Play online
 
-This is a static website. Open it through a local web server or publish the repository with GitHub Pages.
+GitHub Pages: https://youare20240-web.github.io/NEON-APEX/
 
-To publish with GitHub Pages:
-1. Open the repository Settings.
-2. Select Pages.
-3. Under Build and deployment, choose Deploy from a branch.
-4. Select branch `main` and folder `/(root)`, then Save.
-5. The public site will appear at https://youare20240-web.github.io/NEON-APEX/
+Repository: https://github.com/youare20240-web/NEON-APEX
 
-Three.js 0.185.0 is loaded from jsDelivr for the garage preview and open-world mode. An internet connection and WebGL 2 support are required for these 3D views. If the garage preview cannot start, the original SVG car preview remains as a fallback. The arcade race remains available separately.
+The project is static and can be served locally or published with GitHub Pages. Three.js 0.185.0 loads from jsDelivr, so an internet connection and a browser with WebGL 2 are needed for the 3D kart race and 3D garage.
 
-## Main menu and navigation
+## Main game features
 
-- Responsive navigation for Home, Garage, Night City, Settings and Driver Profile.
-- RGB neon design, animated gradients, glass-style panels and responsive layouts.
-- Cinematic intro with skip, replay, optional audio and a saved show/hide preference.
-- Settings dialog for graphics quality, interface sounds, volume, reduced motion and intro preference.
-- Driver profile with locally saved pilot name, race count, wins, best time and selected car.
-- Confirmation dialogs, loading transition, toast notifications and fullscreen control.
-- Settings and profile values are stored in the browser with localStorage; they are not online accounts.
+- 3D arcade racing with a chase camera, perspective, shadows, fog, lighting and colorful procedural scenery.
+- Eight racers per event: the player's kart and seven AI rivals. Time Trial is solo.
+- Twelve original karts, each with a separate acceleration, speed, grip and body profile.
+- Eight original pilot designs with different suit and helmet colors.
+- Garage customization: paint color, wheel finish and three kart body patterns.
+- Seven themed circuits: Tropical Jungle, Ancient Temple, Paradise Beach, Lava Volcano, Futuristic City, Neon Night and Mountain Bridges.
+- Curves, ramps, jumping, in-air trick input, animated obstacles, item boxes and secret shortcut gates.
+- Drift charge and release boost, nitro meter and kart trails / sparks.
+- Pickups: temporary boost, energy orb, decoy trap and shield.
+- Three AI difficulty levels: Rookie, Pro and Elite.
+- Modes: Quick Race, three-round Championship, Tournament, solo Time Trial and obstacle-heavy Challenge.
+- First three circuits are available initially. Winning races unlocks more tracks on the same browser.
+- Race count, wins, personal best and selected kart are saved locally with browser storage.
+- PC keyboard and mobile touch controls.
 
-## Garage
+## Controls
 
-- 12 fictional selectable vehicles with individual stat profiles.
-- Ten preset paint colors plus a custom color picker.
-- Selected car and paint are stored locally.
-- Interactive procedural 3D garage model with orbit drag and front, side, rear and auto camera views.
-- A lightweight SVG preview is retained as a fallback if the 3D preview or WebGL cannot load.
+| Action | PC | Mobile |
+|---|---|---|
+| Accelerate | W / Arrow Up | ▲ |
+| Brake | S / Arrow Down | ▼ |
+| Steer | A / D or Arrow Keys | ◀ / ▶ |
+| Drift | Space | 〰 |
+| Nitro | Shift | ⚡ |
+| Jump / trick | X | ↟ |
+| Use pickup | E or Q | ★ |
+| Pause | Escape | Pause button |
 
-## Arcade racing
+## Circuit themes
 
-- Five track themes and three difficulty settings.
-- Single-player arcade race with three AI rivals.
-- Countdown, speed HUD, nitro, drift boost, finish panel and local best-time storage.
-- Rival pace is tuned to the same approximate speed scale as the player's cars.
-- Keyboard and touch controls.
+The tracks use original procedural meshes and themed scenery rather than copied game assets. The environments include tropical vegetation, temple structures, beach scenery, volcanic rock and lava, city buildings, neon arches, mountain formations, ramps, hazards and shortcut gates.
 
-Controls:
-- W / Arrow Up: accelerate
-- S / Arrow Down: brake
-- A / Arrow Left: steer left
-- D / Arrow Right: steer right
-- Shift: nitro
-- Space: drift
-- Touch buttons are shown on small screens.
+## Project files
 
-## Open World — Phase 1 prototype
+- index.html — menu, garage UI, kart and pilot selection, settings, race HUD and result UI.
+- kart-race.js — Three.js racing world, karts, AI, handling, track construction, pickups, lap logic and race modes.
+- garage-3d.js — interactive 3D kart preview with orbit controls and paint selection.
+- open-world.js — earlier separate Night City free-drive prototype.
+- ui-pro.js — navigation, settings, local driver profile, dialogs, loading and notifications.
 
-- Procedurally generated 3D night city with a grid of roads, buildings and neon details.
-- Free driving with keyboard and touch acceleration, braking and steering.
-- Third-person chase camera and a basic first-person/cockpit camera with a simple dashboard and steering wheel.
-- Ten traffic vehicles following an AI route around the city.
-- Automatic transmission and a selectable manual gear display/shift state.
-- Speed, RPM, gear, fuel, in-game clock and a minimap HUD.
-- Day/night cycle plus clear, rain and fog weather settings.
-- Collision response against buildings and traffic.
-- NOVA FUEL station interaction to refill the fuel meter, and APEX GARAGE service point.
-- Graphics quality follows the setting selected in the main menu.
+## Honest scope
 
-Open World controls:
-- W / Arrow Up: accelerate
-- S / Arrow Down: brake
-- A / Arrow Left: steer left
-- D / Arrow Right: steer right
-- Space: handbrake
-- C: switch camera
-- H: headlights
-- E: interact near the fuel station or garage
-- M: switch automatic/manual transmission
-- R / F: shift up/down while in manual mode
-- Escape: pause
-- Touch controls are available on small screens.
+The kart game is a playable single-player browser prototype. It is not a finished commercial game.
 
-## Review and validation
+Not implemented:
+- Online multiplayer, matchmaking, friends, shared rooms or cloud leaderboards.
+- A server-authoritative game simulation or cloud account system.
+- Production character rigs, voice acting, motion-captured animations or high-detail authored 3D assets.
+- Console builds, gamepad configuration menus or native mobile applications.
 
-The current repository is a small static project. The scripts are separated by responsibility:
-- `index.html`: page, race mode, intro and shared styles.
-- `open-world.js`: procedural 3D city, traffic and free-roam driving.
-- `garage-3d.js`: interactive 3D garage preview.
-- `ui-pro.js`: settings, profile, navigation, notifications, loading and confirmations.
+The online multiplayer mode needs an always-on real-time game server, WebSocket synchronization, player identity and persistent backend data. GitHub Pages only hosts static site files and cannot run that server. Browser records and progression are local to the device.
 
-The project has been checked for JavaScript syntax errors, duplicate HTML IDs, unresolved static ID references, and missing local script files. A live visual/runtime test across physical PC and mobile devices has not been performed in this repository edit.
+## Validation
 
-## Honest scope and roadmap
+The JavaScript modules and inline page script are checked for syntax. The page is also checked for duplicate HTML IDs and missing local JavaScript references. A full real-device playtest across different graphics hardware and mobile browsers is still required.
 
-This is a playable browser prototype, not a finished commercial-scale driving simulator.
-
-Not implemented yet:
-- Advanced rigid-body/suspension physics, tire grip simulation, full manual gearbox ratios and clutch.
-- Detailed production-quality GLB/GLTF car models, realistic complete interiors, functional doors/hood/trunk, wipers, indicators and advanced damage.
-- Walking character, entering/exiting vehicles, clothing and explorable building interiors.
-- Full parking tests, drift events, drag races, rally, missions, jobs, police/taxi/delivery systems, economy and vehicle ownership progression.
-- Online accounts, friends, chat, shared sessions, player trading and persistent world leaderboards.
-
-The 3D city and vehicles currently use procedural geometry rather than production 3D assets. The open-world driving model is lightweight arcade physics, not a full simulator. Manual mode currently lets the player shift and changes the RPM display; it does not yet model a real clutch or gear ratios.
-
-## What later stages need
-
-- Better vehicles and city assets: optimized GLB/GLTF models, PBR textures, animations and level-of-detail versions.
-- More realistic physics: a physics engine, vehicle suspension and collision tuning, plus repeatable device testing.
-- Character and interiors: rigged character models, animations, interaction points and interior scenes.
-- Online multiplayer: an authoritative real-time game server, WebSocket/network synchronization, player identity and persistence. GitHub Pages alone is static hosting and cannot run that server.
-- Cloud progression: a backend database and secure server-side validation for inventories, ownership and leaderboards.
-
-NEON APEX is an original project. It takes broad inspiration from open-world driving games without copying their cars, maps, branding or assets.
+NEON APEX uses original kart names, pilot concepts and procedural track geometry. It is broadly inspired by arcade kart racing, without copying proprietary characters, branding, track layouts or art.
