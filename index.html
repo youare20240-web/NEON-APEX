@@ -398,7 +398,7 @@ if(countdownLeft>0){countdownLeft-=dt;$('countdown').textContent=String(Math.max
 const carStats=cars[car],maxSpeed=carStats[2],boosting=!!keys.nitro&&nitro>0&&countdownLeft<=0,drifting=!!keys.drift&&speed>45&&countdownLeft<=0;
 if(countdownLeft<=0){elapsed+=dt;if(boosting){nitro=Math.max(0,nitro-34*dt);speed+=(keys.gas?205:150)*dt;}else{speed+=(keys.gas?125:keys.brake?-210:-27)*dt;nitro=Math.min(100,nitro+(drifting?20:5)*dt);}if(drifting){lane+=(keys.left?-1:keys.right?1:0)*dt*(2.8+speed/250);}else{lane+=(keys.left?-1:keys.right?1:0)*dt*(1.9+(speed/400));}speed=Math.max(0,Math.min(maxSpeed+(boosting?75:0),speed));lane=Math.max(-.92,Math.min(.92,lane));dist+=speed*dt/3.6;}
 $('nitroFill').style.width=nitro+'%';$('nitroPct').textContent=Math.round(nitro)+'%';
-const diff=$('difficulty').value,aiBase=diff==='rookie'?185:diff==='elite'?257:222,aiVar=diff==='rookie'?22:diff==='elite'?18:25;
+const diff=$('difficulty').value,aiBase=diff==='rookie'?48:diff==='elite'?68:58,aiVar=diff==='rookie'?5:diff==='elite'?4:5;
 if(countdownLeft<=0)rivalProgress=rivalProgress.map((v,i)=>v+(aiBase+(i-1)*7+Math.sin(elapsed*.65+i*2)*aiVar)*dt);
 ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,theme.sky[0]);sky.addColorStop(.58,theme.sky[1]);sky.addColorStop(1,theme.sky[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 for(let i=0;i<42;i++){const x=(i*173+dist*.12)%W,y=(i*83)%Math.max(1,H*.48);ctx.fillStyle=i%3?'#a1f8ff77':'#ff547477';ctx.fillRect(x,y,2,2);}
