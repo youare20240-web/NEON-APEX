@@ -111,6 +111,7 @@
     const cars = ["COMETA MINI","BOOMER X","TURBO TIKI","RAPTOR R","CLOUD NINE","MAGMA M8","PIXEL POP","JUNGLE JET","AQUA DASH","NOVA BUG","THUNDER KID","APEX KART"];
     const car = cars[Math.min(cars.length - 1, Math.max(0, Number(localStorage.getItem("na-car") || 0)))];
     if ($("profileNameDisplay")) $("profileNameDisplay").textContent = name;
+    if ($("lobbyPlayerName")) $("lobbyPlayerName").textContent = name;
     if ($("profileName")) $("profileName").value = name === "NIGHT DRIVER" ? "" : name;
     if ($("pilotAvatar")) $("pilotAvatar").textContent = name.split(/\s+/).slice(0,2).map(s => s[0]).join("").toUpperCase();
     if ($("profileRaces")) $("profileRaces").textContent = String(races);
