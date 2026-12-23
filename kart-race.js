@@ -688,6 +688,7 @@
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)resumeOrPause();});
   makePauseLayer();
+  const playButton=$("start");if(playButton){playButton.disabled=false;playButton.textContent="¡JUGAR GRAND PRIX!　 →";}
   $("pilotSelect")?.addEventListener("change",e=>localStorage.setItem("na-pilot",e.target.value));
   const savedPilot=$("pilotSelect");if(savedPilot)savedPilot.value=localStorage.getItem("na-pilot")||"0";
   updateTrackUnlocks();
