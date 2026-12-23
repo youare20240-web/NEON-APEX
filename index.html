@@ -178,6 +178,21 @@ header{border-bottom-color:#8c76ff35;background:linear-gradient(90deg,#05090deF,
 .header-action[aria-pressed=true]{border-color:#00e5ff;color:#8df7ff}
 @media(max-width:750px){.panel{padding:16px}.palette{gap:10px}.swatch{width:27px;height:27px}.hero h1{font-size:clamp(54px,13vw,84px)}.site-actions{flex-wrap:wrap;justify-content:flex-end}.header-action{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){body:before,.logo b,.hero h1,.car-preview:before,.cinema-logo{animation:none!important}.start,.enter,.chip,.panel,.swatch{transition:none!important}}
+
+/* High-specificity replay triggers override the static reset selectors above. */
+#intro.cinematic.cinematic-run .cinema-city:before{animation:cityBreath 5s ease-in-out infinite alternate}
+#intro.cinematic.cinematic-run .cinema-overline{animation:cinemaFade .65s .2s forwards}
+#intro.cinematic.cinematic-run .cinema-logo{animation:logoReveal .9s .35s cubic-bezier(.16,.8,.24,1) forwards,rgbText 13s 1.4s linear infinite}
+#intro.cinematic.cinematic-run .logo-sweep{animation:logoSweep 1.05s 1.05s ease-out forwards}
+#intro.cinematic.cinematic-run .cinema-subtitle{animation:cinemaFade .8s 1s forwards}
+#intro.cinematic.cinematic-run .cinema-tagline{animation:cinemaFade .8s 1.4s forwards}
+#intro.cinematic.cinematic-run .cinema-car{animation:carRush 4.8s 1.05s cubic-bezier(.2,.72,.24,1) forwards}
+#intro.cinematic.cinematic-run .car-floor-light{animation:floorIgnite 3.9s 1.8s ease-out forwards}
+#intro.cinematic.cinematic-run .smoke-a{animation:smokeRise 4.4s 2s ease-out infinite}
+#intro.cinematic.cinematic-run .smoke-b{animation:smokeRise 4.4s 2.4s ease-out infinite}
+#intro.cinematic.cinematic-run .car-sparks{animation:sparkBurst 2.4s 2.5s ease-out infinite}
+#intro.cinematic.cinematic-run .cinema-progress span{animation:progressRun 6.1s linear forwards}
+.hero h1 span{background:linear-gradient(95deg,#00e5ff,#377dff,#9b5cff,#ff5ec4,#ff8a24);background-clip:text;-webkit-background-clip:text;color:transparent}
 </style>
 </head>
 <body>
@@ -225,7 +240,7 @@ let car=Number(localStorage.getItem('na-car')||0),color=localStorage.getItem('na
 $('cars').innerHTML=cars.map((v,i)=>'<button class="chip" data-car="'+i+'">'+v[0]+'</button>').join('');const carButtons=[...$('cars').children],colorButtons=[...$('colors').children];
 function setCar(i){car=i;carButtons.forEach((b,j)=>b.classList.toggle('active',i===j));$('carName').textContent=cars[i][0];$('carDesc').textContent=cars[i][1];$('statSpeed').textContent=cars[i][3];$('statAccel').textContent=cars[i][4];$('statGrip').textContent=cars[i][5];localStorage.setItem('na-car',String(i));}
 function setColor(btn){color=btn.style.backgroundColor;colorButtons.forEach(b=>b.classList.toggle('active',b===btn));$('customColor').value=rgbToHex(color)||'#00e5ff';$('preview').style.setProperty('--car',color);localStorage.setItem('na-color',color);}
-function rgbToHex(value){const m=value.match(/\\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(v=>Number(v).toString(16).padStart(2,'0')).join(''):value;}
+function rgbToHex(value){const m=value.match(/[0-9]+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(v=>Number(v).toString(16).padStart(2,'0')).join(''):value;}
 $('customColor').addEventListener('input',e=>{color=e.target.value;colorButtons.forEach(b=>b.classList.remove('active'));$('preview').style.setProperty('--car',color);localStorage.setItem('na-color',color);});
 carButtons.forEach((b,i)=>b.onclick=()=>setCar(i));colorButtons.forEach(b=>b.onclick=()=>setColor(b));
 setCar(Math.min(cars.length-1,Math.max(0,car)));const savedColor=colorButtons.find(b=>b.style.backgroundColor===color)||colorButtons[0];setColor(savedColor);
