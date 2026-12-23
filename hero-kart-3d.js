@@ -1,0 +1,115 @@
+// NEON APEX — living 3D kart hero stage
+(async () => {
+  "use strict";
+  const canvas=document.getElementById("heroKartCanvas");
+  const stage=canvas?.closest(".hero-stage");
+  if(!canvas||!stage)return;
+  let THREE,renderer,scene,camera,frame=0,last=0,visible=false;
+  try {
+    THREE=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
+    const {Scene,PerspectiveCamera,WebGLRenderer,HemisphereLight,DirectionalLight,PointLight,Group,Mesh,BoxGeometry,CylinderGeometry,TorusGeometry,SphereGeometry,PlaneGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Color,Vector3,SRGBColorSpace,PCFSoftShadowMap}=THREE;
+    scene=new Scene();
+    camera=new PerspectiveCamera(38,1,.1,100);
+    camera.position.set(6.6,4.7,7.8);
+    camera.lookAt(0,1.05,0);
+    renderer=new WebGLRenderer({canvas,alpha:true,antialias:innerWidth>700,powerPreference:"low-power"});
+    renderer.outputColorSpace=SRGBColorSpace;
+    renderer.setClearColor(0x000000,0);
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1:1.35));
+    renderer.shadowMap.enabled=innerWidth>700;
+    renderer.shadowMap.type=PCFSoftShadowMap;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.15;
+    scene.add(new HemisphereLight(0xdff8ff,0x151b38,2.1));
+    const key=new DirectionalLight(0xffffff,3.8);key.position.set(-5,9,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+    const cyan=new PointLight(0x20eaff,35,22);cyan.position.set(5,3,-4);scene.add(cyan);
+    const violet=new PointLight(0xa565ff,28,20);violet.position.set(-5,2,-3);scene.add(violet);
+    const pink=new PointLight(0xff5ecf,16,16);pink.position.set(4,2,5);scene.add(pink);
+    const mat=(color,roughness=.45,metalness=.1,extra={})=>new MeshStandardMaterial({color,roughness,metalness,...extra});
+    const basic=(color,extra={})=>new MeshBasicMaterial({color,...extra});
+    function box(parent,w,h,d,x,y,z,material){const m=new Mesh(new BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+    function cyl(parent,r1,r2,h,x,y,z,material,seg=24){const m=new Mesh(new CylinderGeometry(r1,r2,h,seg),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+    const floor= new Mesh(new PlaneGeometry(42,42),mat(0x101a2d,.85,.2));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+    const plinth=new Mesh(new CylinderGeometry(4.5,4.7,.2,80),mat(0x17253b,.28,.7));plinth.position.y=-.08;plinth.receiveShadow=true;scene.add(plinth);
+    const neonRing=new Mesh(new TorusGeometry(4.35,.045,10,120),new MeshStandardMaterial({color:0x21eaff,emissive:0x0ccfff,emissiveIntensity:2,metalness:.2,roughness:.2}));neonRing.rotation.x=Math.PI/2;neonRing.position.y=.045;scene.add(neonRing);
+    const ring2=new Mesh(new TorusGeometry(4.6,.026,8,120),new MeshStandardMaterial({color:0xa363ff,emissive:0x7d45ff,emissiveIntensity:1.6}));ring2.rotation.x=Math.PI/2;ring2.position.y=-.01;scene.add(ring2);
+    // Ambient futuristic pylons behind the kart add real perspective and depth.
+    const skyline=new Group();scene.add(skyline);
+    for(let i=0;i<13;i++){
+      const height=2.2+((i*7)%5)*.8,x=(i-6)*1.25,z=-7.2-(i%3)*1.2;
+      const tower=box(skyline,.64,height,.7,x,height/2-.1,z,mat(i%2?0x22284b:0x152d49,.32,.5));
+      box(skyline,.7,.07,.74,x,height-.08,z,mat(i%3?0x24eaff:0xb26aff,.24,.3,{emissive:i%3?0x13cfff:0x743aff,emissiveIntensity:1.8}));
+    }
+    const grid=new Mesh(new PlaneGeometry(40,40,1,1),new MeshBasicMaterial({color:0x1c9ab4,wireframe:true,transparent:true,opacity:.11}));grid.rotation.x=-Math.PI/2;grid.position.y=-.105;scene.add(grid);
+
+    const kart=new Group();scene.add(kart);
+    const bodyMat=new MeshPhysicalMaterial({color:0x13d7ef,metalness:.52,roughness:.22,clearcoat:1,clearcoatRoughness:.1});
+    const trimMat=new MeshStandardMaterial({color:0xffe45c,metalness:.6,roughness:.24,emissive:0x654b13,emissiveIntensity:.3});
+    const rubber=mat(0x080c14,.95,.05);
+    const rim=mat(0xbdeeff,.18,.82,{emissive:0x185b80,emissiveIntensity:.5});
+    const dark=mat(0x101827,.45,.5);
+    const seat=mat(0x171b31,.35,.3);
+    const glass=new MeshPhysicalMaterial({color:0x5de9ff,roughness:.15,metalness:.35,transparent:true,opacity:.6,clearcoat:1});
+    // Low open-wheel chassis and sculpted nose.
+    box(kart,2.0,.48,3.25,0,.72,0,bodyMat);
+    const nose=box(kart,1.68,.34,1.15,0,.66,1.52,bodyMat);nose.rotation.x=-.1;
+    box(kart,2.28,.17,.3,0,.42,2.05,trimMat);
+    box(kart,1.1,.22,.52,0,.88,-.4,seat);
+    box(kart,.95,.55,.18,0,1.22,-.76,dark);
+    box(kart,1.65,.16,.22,0,.42,-1.7,dark);
+    // Driver is a distinct original helmeted racer, not a borrowed character.
+    const torso=new Mesh(new SphereGeometry(.45,20,16),mat(0x9b63ff,.55,.12));torso.scale.set(.9,1.25,.78);torso.position.set(0,1.42,-.22);torso.castShadow=true;kart.add(torso);
+    const neck=cyl(kart,.15,.15,.3,0,1.84,-.25,mat(0xffc28e,.8));
+    const head=new Mesh(new SphereGeometry(.42,24,18),mat(0xffc28e,.62));head.position.set(0,2.13,-.25);head.castShadow=true;kart.add(head);
+    const helmet=new Mesh(new SphereGeometry(.48,24,18),new MeshPhysicalMaterial({color:0x1c2446,roughness:.19,metalness:.4,clearcoat:1}));helmet.scale.set(1.05,.94,1.08);helmet.position.set(0,2.25,-.27);helmet.castShadow=true;kart.add(helmet);
+    const visor=new Mesh(new SphereGeometry(.36,20,12),new MeshBasicMaterial({color:0x48f5ff,transparent:true,opacity:.8}));visor.scale.set(1,.42,.3);visor.position.set(0,2.18,.06);kart.add(visor);
+    const wheelGroups=[];
+    for(const x of [-1.12,1.12])for(const z of [-1.08,1.2]){
+      const group=new Group();group.position.set(x,.47,z);kart.add(group);
+      const tire=cyl(group,.48,.48,.34,0,0,0,rubber,28);tire.rotation.z=Math.PI/2;
+      const disc=cyl(group,.29,.29,.36,0,0,0,rim,24);disc.rotation.z=Math.PI/2;
+      const hub=cyl(group,.11,.11,.38,0,0,0,trimMat,16);hub.rotation.z=Math.PI/2;
+      wheelGroups.push(group);
+    }
+    // Steering rim, front spoiler and rear wing.
+    const steering=new Mesh(new TorusGeometry(.3,.055,10,28),rim);steering.position.set(0,1.15,.36);steering.rotation.x=.8;kart.add(steering);
+    box(kart,2.25,.12,.43,0,1.03,-1.58,trimMat);
+    box(kart,.1,.38,.12,-.67,.88,-1.55,dark);box(kart,.1,.38,.12,.67,.88,-1.55,dark);
+    for(const x of [-.65,.65]){
+      box(kart,.36,.12,.07,x,.78,2.1,basic(0xf8ffff,{color:0xe9ffff}));
+      box(kart,.28,.11,.07,x,.68,-1.78,new MeshStandardMaterial({color:0xff5175,emissive:0xff123e,emissiveIntensity:1.5}));
+    }
+    const exhausts=[];
+    for(const x of [-.38,.38]){const e=new Mesh(new ConeGeometry(.18,.75,12),basic(0x50eaff,{transparent:true,opacity:.85}));e.rotation.x=-Math.PI/2;e.position.set(x,.8,-1.92);e.visible=false;kart.add(e);exhausts.push(e);}
+    kart.position.set(.1,.12,0);
+    // Small points of light float behind the kart; all are real 3D particles.
+    const count=140,positions=new Float32Array(count*3),velocities=[];
+    for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*16;positions[i*3+1]=Math.random()*7;positions[i*3+2]=-12-Math.random()*16;velocities.push(.6+Math.random()*1.4);}
+    const particleGeo=new BufferGeometry();particleGeo.setAttribute("position",new Float32BufferAttribute(positions,3));
+    const particles=new Points(particleGeo,new PointsMaterial({color:0x91eaff,size:.075,transparent:true,opacity:.72,depthWrite:false}));scene.add(particles);
+    function size(){const rect=stage.getBoundingClientRect();const w=Math.max(1,rect.width),h=Math.max(1,rect.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<650?1:1.35));renderer.setSize(w,h,false);}
+    function render(time){
+      frame=0;if(!visible||document.hidden)return;
+      const dt=last?Math.min(.04,(time-last)/1000):.016;last=time;
+      kart.rotation.y+=dt*.23;kart.position.y=.12+Math.sin(time*.00135)*.1;
+      kart.rotation.z=Math.sin(time*.0008)*.026;
+      wheelGroups.forEach(w=>w.rotation.x+=dt*1.1);
+      neonRing.rotation.z+=dt*.06;ring2.rotation.z-=dt*.045;
+      cyan.intensity=30+Math.sin(time*.0018)*6;violet.intensity=24+Math.cos(time*.0013)*5;
+      const arr=particleGeo.attributes.position.array;
+      for(let i=0;i<count;i++){const j=i*3;arr[j+1]+=(velocities[i]*dt);arr[j+2]+=velocities[i]*dt*.8;if(arr[j+1]>7)arr[j+1]=0;if(arr[j+2]>4){arr[j+2]=-18;arr[j]=((Math.random()-.5)*14);}}
+      particleGeo.attributes.position.needsUpdate=true;
+      renderer.render(scene,camera);
+      frame=requestAnimationFrame(render);
+    }
+    const io=new IntersectionObserver(entries=>{visible=!!entries[0]?.isIntersecting;if(visible&&!frame){last=0;size();frame=requestAnimationFrame(render);}else if(!visible&&frame){cancelAnimationFrame(frame);frame=0;}},{threshold:.03});
+    io.observe(stage);
+    const ro=new ResizeObserver(size);ro.observe(stage);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}else if(!document.hidden&&visible&&!frame){last=0;frame=requestAnimationFrame(render);}});
+    window.addEventListener("na:graphics",e=>{const q=e.detail?.quality||"standard";renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==="low"?.85:q==="high"?1.5:1.2));size();});
+    size();
+  } catch(error) {
+    console.warn("NEON APEX hero 3D scene unavailable:",error);
+    stage?.classList.add("hero-stage-fallback");
+  }
+})();
