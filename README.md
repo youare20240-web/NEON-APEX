@@ -25,6 +25,10 @@ The project is static and can be served locally or published with GitHub Pages. 
 - Modes: Quick Race, three-round Championship, Tournament, solo Time Trial and obstacle-heavy Challenge.
 - First three circuits are available initially. Winning races unlocks more tracks on the same browser.
 - Race count, wins, personal best and selected kart are saved locally with browser storage.
+- Refined procedural kart bodywork, wheel details, bucket seat, pilot helmet and visor in the garage and hero showcase.
+- Night City uses the selected kart silhouette, paint, pilot, wheel finish and decal color from the garage.
+- Procedural Web Audio engine tones, boost / drift / jump / pickup / collision cues and a soft synthesized race ambience; the browser unlocks audio after user interaction.
+- AI rivals use lane selection and proximity-aware passing decisions with restrained catch-up pacing.
 - PC keyboard and mobile touch controls.
 
 ## Controls
@@ -51,7 +55,8 @@ The tracks use original procedural meshes and themed scenery rather than copied 
 - kart-ui-pro.js — interactive circuit preview cards and PLAY NOW / garage navigation.
 - kart-race.js — Three.js racing world, karts, AI, handling, track construction, pickups, lap logic and race modes.
 - garage-3d.js — enlarged interactive 3D kart preview with orbit camera, pilot, wheels, shadows and live paint / wheel / body customization.
-- open-world.js — earlier separate Night City free-drive prototype.
+- open-world.js — Night City free-drive mode, now using the selected kart and pilot style.
+- kart-audio.js — procedural Web Audio engine, synthesized ambience and gameplay sound effects.
 - ui-pro.js — navigation, settings, local driver profile, dialogs, loading and notifications.
 
 ## Honest scope
@@ -68,6 +73,6 @@ The online multiplayer mode needs an always-on real-time game server, WebSocket 
 
 ## Validation
 
-The JavaScript modules and inline page script are checked for syntax. The page is also checked for duplicate HTML IDs and missing local JavaScript references. A full real-device playtest across different graphics hardware and mobile browsers is still required.
+The JavaScript modules and inline page script are checked for syntax. The page is also checked for duplicate HTML IDs and missing local JavaScript references. Adaptive pixel-ratio and shadow settings are applied from the graphics preference. This update has not been validated through a complete live browser playtest or on physical mobile devices; please treat runtime stability and frame-rate claims as unverified until tested.
 
 NEON APEX uses original kart names, pilot concepts and procedural track geometry. It is broadly inspired by arcade kart racing, without copying proprietary characters, branding, track layouts or art.
