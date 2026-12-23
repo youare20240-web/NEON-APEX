@@ -233,9 +233,9 @@
       const btn = e.currentTarget;
       const original = btn.onclick;
       if (original) {
-        btn.onclick = null;
+        e.preventDefault();
+        e.stopImmediatePropagation();
         confirmAction("La carrera actual terminará y volverás al garaje.", original, "¿SALIR DE LA CARRERA?");
-        btn.onclick = original;
       }
     }, true);
 
