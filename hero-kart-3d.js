@@ -76,7 +76,9 @@
       const group=new Group();group.position.set(x,.47,z);kart.add(group);
       const tire=cyl(group,.48,.48,.34,0,0,0,rubber,28);tire.rotation.z=Math.PI/2;
       const disc=cyl(group,.29,.29,.36,0,0,0,rim,24);disc.rotation.z=Math.PI/2;
-      const hub=cyl(group,.11,.11,.38,0,0,0,trimMat,16);hub.rotation.z=Math.PI/2;
+      const hub=cyl(group,.11,.11,.38,0,0,0,hubMat,16);hub.rotation.z=Math.PI/2;
+      for(let n=0;n<8;n++){const tread=box(group,.36,.07,.11,0,0,0,treadMat);const a=n*Math.PI/4;tread.position.set(Math.cos(a)*.455,Math.sin(a)*.455,0);tread.rotation.z=a;}
+      for(let n=0;n<5;n++){const spoke=box(group,.035,.035,.29,0,0,0,hubMat);spoke.rotation.x=n*Math.PI/5;}
       wheelGroups.push(group);
     }
     // Steering rim, front spoiler and rear wing.
