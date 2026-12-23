@@ -327,7 +327,7 @@ html[data-quality=high] .panel{box-shadow:0 18px 55px #0009,0 0 26px #795cff25}
   <button id="navSettings" class="nav-link">AJUSTES</button>
   <button id="navProfile" class="nav-link">PILOTO</button>
  </nav>
- <div class="site-actions"><div class="status">● SYSTEM ONLINE</div><button class="header-action" id="replayIntro">INTRO ↻</button><button class="header-action" id="toggleIntro" aria-pressed="true">INTRO: ON</button><button class="header-action nav-menu-toggle" id="navMenuToggle" aria-expanded="false" aria-label="Abrir menú">☰</button></div>
+ <div class="site-actions"><div class="status">● SYSTEM ONLINE</div><button class="header-action" id="replayIntro">INTRO ↻</button><button class="header-action" id="toggleIntro" aria-pressed="true">INTRO: ON</button><button class="header-action" id="navFullscreen" aria-label="Pantalla completa">⛶</button><button class="header-action nav-menu-toggle" id="navMenuToggle" aria-expanded="false" aria-label="Abrir menú">☰</button></div>
 </header>
 <main id="menu">
  <section class="hero"><div><div class="tag">MIDNIGHT MOTORSPORT</div><h1>OWN THE <span>NIGHT.</span></h1><p class="muted">Carreras nocturnas. Máquinas de alto rendimiento. Una sola línea de meta.</p></div><svg class="hero-art" viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="#0b202b" stroke="#00e5ff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#103344" stroke="#6cf5ff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><path d="M48 143 L145 137 M470 136 L562 146" stroke="#ff385b" stroke-width="5"/></svg></section>
@@ -497,5 +497,6 @@ $('toggleIntro').onclick=()=>{
 };
 $('replayIntro').onclick=()=>{introEnabled=true;localStorage.setItem('na-intro-enabled','true');syncIntroButtons();beginIntro(true);};
 syncIntroButtons();
+window.addEventListener('na:intro-preference',e=>{introEnabled=!!e.detail?.enabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();if(!introEnabled)closeIntro();});
 if(introEnabled)beginIntro(true);else closeIntro();
 </script><script type="module" src="./open-world.js"></script><script src="./ui-pro.js" defer></script><script type="module" src="./garage-3d.js"></script></body></html>
