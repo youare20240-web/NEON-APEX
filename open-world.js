@@ -113,7 +113,10 @@ function createBuilding(x, z, w, d, h, seed) {
   addBox(group,0,h/2,0,w,h,d,bodyMat); addBox(group,0,h+.22,0,w+1.3,.45,d+1.3,material(0x090f1d,.7,.3));
   const trimColors = [0x00e5ff,0x9b5cff,0xff5ec4,0xff8a24,0xa6ff4d], neon = trimColors[Math.floor(rand(seed+12)*trimColors.length)];
   const trim = new THREE.MeshStandardMaterial({color:neon,emissive:neon,emissiveIntensity:.65,roughness:.4});
-  addBox(group,0,h*.64,d/2+.03,w*.78,.16,.08,trim,false,false); addBox(group,0,h*.64,-d/2-.03,w*.78,.16,.08,trim,false,false);\n  addBox(group,-w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);\n  addBox(group,w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);\n  addBox(group,0,h+.7,0,.24,.55,.24,material(0x26374a,.38,.7),false,false);
+  addBox(group,0,h*.64,d/2+.03,w*.78,.16,.08,trim,false,false); addBox(group,0,h*.64,-d/2-.03,w*.78,.16,.08,trim,false,false);
+  addBox(group,-w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);
+  addBox(group,w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);
+  addBox(group,0,h+.7,0,.24,.55,.24,material(0x26374a,.38,.7),false,false);
   const win = new THREE.MeshStandardMaterial({color:0x142945,emissive:0x3c8aff,emissiveIntensity:.55,roughness:.25,metalness:.25});
   for(let row=0;row<Math.min(7,Math.floor(h/10));row++) for(let col=-1;col<=1;col++){
     if(rand(seed+row*9+col*4)<.24) continue;
