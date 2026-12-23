@@ -585,11 +585,13 @@
           for(const other of racers){if(other===r)continue;const d=other.progress-r.progress;if(d>0&&d<17&&Math.abs(other.lane-r.lane)<3.2){blocked=true;blocker=other;break;}}
           const playerGap=totalProgress-r.progress;
           const playerClose=playerGap>0&&playerGap<15&&Math.abs(lateral-r.lane)<3.3;
-          if(blocked||playerClose){
+          const hazardAhead=hazards.find(h=>{const d=((h.t*trackLength-(r.progress%trackLength))+trackLength)%trackLength;return d>0&&d<22&&Math.abs(h.lane-r.lane)<3.2;});
+          if(blocked||playerClose||hazardAhead){
             const side=(r.index%2===0?1:-1);
+            const obstacleLane=hazardAhead?.lane??blocker?.lane??lateral;
             const options=[-6.2,-3.1,0,3.1,6.2].filter(v=>Math.abs(v-r.lane)>1.2);
             options.sort((a,b)=>Math.abs(a-r.lane)-Math.abs(b-r.lane));
-            r.targetLane=options.find(v=>Math.abs(v-(blocker?.lane??lateral))>3.1)??clamp(r.lane+side*3.2,-6.5,6.5);
+            r.targetLane=options.find(v=>Math.abs(v-obstacleLane)>3.1)??clamp(r.lane+side*3.2,-6.5,6.5);
             if(blocked&&r.aggression>.95)r.boost=Math.max(r.boost,.55);
           }else if(Math.sin(elapsed*.55+i*1.7)>.5){r.targetLane=[-5.8,-2.8,2.8,5.8][(i+Math.floor(elapsed/3))%4];}
           else r.targetLane=clamp(r.lane*.35,-2.5,2.5);
