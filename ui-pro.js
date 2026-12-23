@@ -45,6 +45,7 @@
       introPref.setAttribute("aria-pressed", String(!!prefs.intro));
     }
     window.dispatchEvent(new CustomEvent("na:graphics", { detail: { quality } }));
+    window.NAAudio?.setVolume(prefs.volume / 100);
   }
   function showToast(message) {
     const el = $("naUiToast");
@@ -257,6 +258,7 @@
     window.addEventListener("na:world-loaded", () => window.NASetLoading(false));
     window.addEventListener("na:world-failed", () => window.NASetLoading(false));
     window.addEventListener("na:world-loading", () => window.NASetLoading(true, "GENERANDO NIGHT CITY", "LOADING 3D DISTRICTS"));
+    window.addEventListener("na:race-audio", e => { if(e.detail?.active){window.NAAudio?.startMusic();window.NAAudio?.startEngine();}else{window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();} });
     window.addEventListener("storage", e => {
       if (["na-races","na-wins","na-best","na-car"].includes(e.key)) updateProfile();
     });
