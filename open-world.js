@@ -73,7 +73,7 @@ function createUI() {
   mapCtx = $("na-world-map").getContext("2d");
   $("na-world-exit").onclick = () => window.NAConfirm ? window.NAConfirm("Volverás al menú principal. La sesión de conducción libre terminará.", close, "¿SALIR DEL MUNDO ABIERTO?") : close();
   $("na-world-exit2").onclick = () => window.NAConfirm ? window.NAConfirm("Volverás al menú principal. La sesión de conducción libre terminará.", close, "¿SALIR DEL MUNDO ABIERTO?") : close();
-  $("na-world-resume").onclick = () => { paused = false; $("na-world-pause").classList.remove("show"); };
+  $("na-world-resume").onclick = () => { paused = false; window.NAAudio?.startMusic();window.NAAudio?.startEngine();$("na-world-pause").classList.remove("show"); };
   $("na-world-camera").onclick = toggleCamera; $("na-world-lights").onclick = toggleLights;
   $("na-world-weather").onchange = e => setWeather(e.target.value);
   $("na-world-transmission").onchange = e => { manual = e.target.value === "manual"; gear = 1; announce(manual ? "CAJA MANUAL · R/F PARA CAMBIAR" : "CAMBIO AUTOMÁTICO"); };
@@ -329,7 +329,7 @@ function interact(){
 function keyDown(e){
   if(!active)return;
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
-  if(e.code==="Escape"){$("na-world-pause").classList.toggle("show");paused=!paused;return;}
+  if(e.code==="Escape"){$("na-world-pause").classList.toggle("show");paused=!paused;if(paused){window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();}else{window.NAAudio?.startMusic();window.NAAudio?.startEngine();}return;}
   if(e.code==="KeyC")toggleCamera();if(e.code==="KeyH")toggleLights();if(e.code==="KeyE")interact();
   if(e.code==="KeyM"){manual=!manual;$("na-world-transmission").value=manual?"manual":"auto";gear=1;announce(manual?"CAJA MANUAL":"CAJA AUTOMÁTICA");}
   if(e.code==="KeyR"&&manual)gear= Math.min(6,gear+1);if(e.code==="KeyF"&&manual)gear=Math.max(1,gear-1);
