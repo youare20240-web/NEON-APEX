@@ -500,7 +500,8 @@
     const steering=(input.right?1:0)-(input.left?1:0);
     const accelerating=input.gas||(!input.brake&&false);
     const drifting=input.drift&&speed>9&&Math.abs(steering)>.05;
-    const boosting=(input.nitro&&nitro>0.5)||boostTimer>0||driftBoost>0;\n    if(boosting&&!turboAudioActive){window.NAAudio?.sfx("boost");turboAudioActive=true;}else if(!boosting)turboAudioActive=false;
+    const boosting=(input.nitro&&nitro>0.5)||boostTimer>0||driftBoost>0;
+    if(boosting&&!turboAudioActive){window.NAAudio?.sfx("boost");turboAudioActive=true;}else if(!boosting)turboAudioActive=false;
     const grip=data.grip/12;
     if(countdown<=0){
       if(accelerating)speed+=data.accel*dt;
