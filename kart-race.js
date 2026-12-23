@@ -83,7 +83,7 @@
   ];
   const pilotColors = [0x00cfff,0xff4d6d,0x9d63ff,0xffc83d,0x39d783,0xff6fc8,0x66aaff,0xf4f5ff];
   const wheelStyles = ["SPORT", "NEÓN", "TODO TERRENO"];
-  let trackGroup = null, player = null, racers = [], items = [], hazards = [], ramps = [], sparks = [];
+  let trackGroup = null, player = null, racers = [], items = [], hazards = [], ramps = [], shortcuts = [], sparks = [];
   let activeTrack = "jungle", activeTheme = themes.jungle, mode = "quick";
   let running = false, paused = false, gameOver = false, raf = 0, lastFrame = 0;
   let elapsed = 0, countdown = 3.4, totalProgress = 0, trackLength = 1, targetDistance = 1;
@@ -313,7 +313,7 @@
       strip.position.copy(p).add(new V(0,.92,0));strip.rotation.y=headingOf(tan);
       ramps.push({t,distance:t*trackLength,mesh:ramp});
     });
-    const obstacleFractions=[.105,.34,.47,.78,.9];
+    const obstacleFractions=mode==="challenge"?[.075,.16,.28,.34,.47,.56,.69,.78,.9,.95]:[.105,.34,.47,.78,.9];
     obstacleFractions.forEach((t,i)=>{
       const lane=(i%2===0?-1:1)*(2.4+(i%3)*1.4),loc=pointOnTrack(t*trackLength,lane);
       const obj=addMesh(trackGroup,new T.CylinderGeometry(.8,1,1.7,8),material(i%2?0xff7e34:0xffd34d,.62,.1,{emissive:0x6c2410,emissiveIntensity:.25}),loc.point.x,loc.point.y+1,loc.point.z);
@@ -328,6 +328,13 @@
       ring.rotation.x=Math.PI/2;
       items.push({group:g,box,active:true,t,lane,baseY:loc.point.y+2.7,respawn:0});
     }
+    [.42,.82].forEach((t,i)=>{
+      const lane=i===0?-7:7,loc=pointOnTrack(t*trackLength,lane),gate=new T.Group();gate.position.copy(loc.point);gate.position.y+=.15;gate.rotation.y=headingOf(loc.tangent);trackGroup.add(gate);
+      const glowMat=material(activeTheme.glow,.22,.2,{emissive:activeTheme.glow,emissiveIntensity:1.55});
+      addMesh(gate,new T.BoxGeometry(.42,5,.42),glowMat,-2.3,2.5,0);addMesh(gate,new T.BoxGeometry(.42,5,.42),glowMat,2.3,2.5,0);addMesh(gate,new T.BoxGeometry(5,.42,.42),glowMat,0,5,0);
+      addMesh(gate,new T.BoxGeometry(2.4,.45,.28),material(0xffffff,.2,.1,{emissive:0xffffff,emissiveIntensity:.7}),0,5.8,0);
+      shortcuts.push({t,lane,distance:t*trackLength,lap:-1,gate});
+    });
   }
 
   function createKart(index, pilotIndex, isPlayer) {
@@ -394,7 +401,7 @@
     if(player){scene.remove(player);player=null;}
     racers.forEach(r=>scene.remove(r.mesh));racers=[];
     sparks.forEach(s=>{scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();});sparks=[];
-    items=[];hazards=[];ramps=[];
+    items=[];hazards=[];ramps=[];shortcuts=[];
   }
   function makePauseLayer(){
     if($("kartPause"))return;
@@ -520,6 +527,14 @@
           if(shieldTimer<=0){speed*=.66;lateral=clamp(lateral+(lateral>=h.lane?3:-3),-7,7);for(let n=0;n<10;n++)addSpark(player.position.clone(),0xffa15c);}
         }
       }
+      shortcuts.forEach(shortcut=>{
+        let diff=Math.abs(mod-shortcut.distance);diff=Math.min(diff,trackLength-diff);
+        if(diff<4.2&&Math.abs(lateral-shortcut.lane)<2.9&&shortcut.lap!==lap){
+          shortcut.lap=lap;totalProgress+=16;nitro=Math.min(100,nitro+8);
+          for(let n=0;n<14;n++)addSpark(player.position.clone(),activeTheme.glow);
+          if(window.NAToast)window.NAToast("¡ATAJO SECRETO! +16 M");
+        }
+      });
       items.forEach(item=>{
         if(item.respawn>0){item.respawn-=dt;if(item.respawn<=0){item.active=true;item.group.visible=true;}}
         if(item.active){let diff=Math.abs(mod-item.t*trackLength);diff=Math.min(diff,trackLength-diff);if(diff<4.2&&Math.abs(lateral-item.lane)<3.1)collectItem(item);}
