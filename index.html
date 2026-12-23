@@ -712,6 +712,29 @@ body[data-na-screen="shop"] #lobbyShopScreen,body[data-na-screen="events"] #lobb
 }
 @media(prefers-reduced-motion:reduce){.lobby-mode-card,.shop-item button,.event-feature button{transition:none!important}}
 
+
+@media(max-width:760px){
+ #homeShowcase .hero-copy{left:15px;bottom:48px;top:auto;width:43%;max-width:175px}
+ #homeShowcase .hero-showcase h1,#homeShowcase h1{font-size:clamp(35px,9vw,48px);line-height:.84;letter-spacing:-.5px}
+ #homeShowcase .hero-eyebrow{font-size:7px;letter-spacing:.8px;gap:5px}
+ #homeShowcase .hero-eyebrow b{font-size:6px;padding:3px 4px}
+ #homeShowcase .hero-lead,#homeShowcase .hero-ctas{display:none}
+ .lobby-mode-panel{width:clamp(174px,47vw,205px);right:9px;top:76px}
+ .lobby-mode-card{grid-template-columns:34px minmax(0,1fr) 7px}
+ .mode-art{width:34px;height:32px}
+ .lobby-mode-card b{font-size:12px}
+ .lobby-mode-card small{font-size:5.5px;letter-spacing:.5px}
+ .lobby-world-link{display:none}
+}
+@media(max-width:390px){
+ .lobby-header .nav-link{padding:7px 9px;font-size:8px}
+ .lobby-mode-panel{width:174px}
+ #homeShowcase .hero-copy{width:42%;max-width:155px}
+ #homeShowcase .hero-showcase h1,#homeShowcase h1{font-size:34px}
+ .lobby-pilot-card{transform:scale(.78)}
+ .lobby-bottom-left{font-size:6px}
+}
+
 </style>
 </head>
 <body>
