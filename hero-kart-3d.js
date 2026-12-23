@@ -5,6 +5,7 @@
   const stage=canvas?.closest(".hero-stage");
   if(!canvas||!stage)return;
   let THREE,renderer,scene,camera,frame=0,last=0,visible=false;
+  let reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("na-reduce-motion");
   try {
     THREE=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
     const {Scene,PerspectiveCamera,WebGLRenderer,HemisphereLight,DirectionalLight,PointLight,Group,Mesh,BoxGeometry,CylinderGeometry,TorusGeometry,SphereGeometry,PlaneGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Color,Vector3,SRGBColorSpace,PCFSoftShadowMap}=THREE;
@@ -91,22 +92,19 @@
     function render(time){
       frame=0;if(!visible||document.hidden)return;
       const dt=last?Math.min(.04,(time-last)/1000):.016;last=time;
-      kart.rotation.y+=dt*.23;kart.position.y=.12+Math.sin(time*.00135)*.1;
-      kart.rotation.z=Math.sin(time*.0008)*.026;
-      wheelGroups.forEach(w=>w.rotation.x+=dt*1.1);
-      neonRing.rotation.z+=dt*.06;ring2.rotation.z-=dt*.045;
-      cyan.intensity=30+Math.sin(time*.0018)*6;violet.intensity=24+Math.cos(time*.0013)*5;
+      if(!reduceMotion){kart.rotation.y+=dt*.23;kart.position.y=.12+Math.sin(time*.00135)*.1;kart.rotation.z=Math.sin(time*.0008)*.026;wheelGroups.forEach(w=>w.rotation.x+=dt*1.1);neonRing.rotation.z+=dt*.06;ring2.rotation.z-=dt*.045;cyan.intensity=30+Math.sin(time*.0018)*6;violet.intensity=24+Math.cos(time*.0013)*5;}
       const arr=particleGeo.attributes.position.array;
       for(let i=0;i<count;i++){const j=i*3;arr[j+1]+=(velocities[i]*dt);arr[j+2]+=velocities[i]*dt*.8;if(arr[j+1]>7)arr[j+1]=0;if(arr[j+2]>4){arr[j+2]=-18;arr[j]=((Math.random()-.5)*14);}}
       particleGeo.attributes.position.needsUpdate=true;
       renderer.render(scene,camera);
-      frame=requestAnimationFrame(render);
+      if(!reduceMotion)frame=requestAnimationFrame(render);
     }
     const io=new IntersectionObserver(entries=>{visible=!!entries[0]?.isIntersecting;if(visible&&!frame){last=0;size();frame=requestAnimationFrame(render);}else if(!visible&&frame){cancelAnimationFrame(frame);frame=0;}},{threshold:.03});
     io.observe(stage);
     const ro=new ResizeObserver(size);ro.observe(stage);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}else if(!document.hidden&&visible&&!frame){last=0;frame=requestAnimationFrame(render);}});
-    window.addEventListener("na:graphics",e=>{const q=e.detail?.quality||"standard";renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==="low"?.85:q==="high"?1.5:1.2));size();});
+    window.addEventListener("na:graphics",e=>{const q=e.detail?.quality||"standard";renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==="low"?.85:q==="high"?1.5:1.2));reduceMotion=document.documentElement.classList.contains("na-reduce-motion")||matchMedia("(prefers-reduced-motion: reduce)").matches;size();if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",()=>{reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
     size();
   } catch(error) {
     console.warn("NEON APEX hero 3D scene unavailable:",error);
