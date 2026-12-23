@@ -359,6 +359,7 @@
       wheelGroup.push(wg);
     }
     const spoiler=addMesh(group,new T.BoxGeometry(w*.95,.13,.42),accentMat,0,1.22,-l*.49);
+    if(isPlayer){const pattern=$("kartPattern")?.value||"stripe";if(pattern==="classic")spoiler.visible=false;if(pattern==="wing")spoiler.scale.x=1.45;if(pattern==="stripe")addMesh(group,new T.BoxGeometry(w*.22,.075,l*.63),accentMat,0,1.07,.05);}
     addMesh(group,new T.BoxGeometry(.14,.46,.13),darkMat,-w*.31,1.03,-l*.48);
     addMesh(group,new T.BoxGeometry(.14,.46,.13),darkMat,w*.31,1.03,-l*.48);
     for(const x of [-w*.3,w*.3]){
@@ -557,7 +558,7 @@
   }
   function updateEffects(dt,time){
     hazards.forEach(h=>{h.mesh.rotation.y+=dt*.75;h.mesh.position.y=h.mesh.userData.baseY+Math.sin(time*2+h.t*20)*.16;});
-    items.forEach(it=>{if(it.active){it.group.rotation.y+=dt*1.5;it.group.position.y+=Math.sin(time*2+it.t*20)*dt*.45;it.box.rotation.x+=dt*.5;}});
+    items.forEach(it=>{it.group.rotation.y+=dt*1.5;it.group.position.y=it.baseY+Math.sin(time*2+it.t*20)*.4;if(it.active)it.box.rotation.x+=dt*.5;});
     sparks.forEach((s,i)=>{s.life-=dt;s.mesh.position.addScaledVector(s.velocity,dt);s.velocity.y-=7*dt;s.mesh.scale.setScalar(Math.max(.02,s.life*1.8));if(s.life<=0){scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();sparks.splice(i,1);}});
     if(activeTrack==="neon")scene.fog.density?.value;
   }
@@ -637,7 +638,8 @@
     if((mode==="cup"||mode==="tournament")&&cupRound<2){
       cupRound++;
       const select=$("track");
-      const next=[...select.options].findIndex((opt)=>!opt.disabled&&opt.value!==activeTrack);
+      const current=[...select.options].findIndex(opt=>opt.value===activeTrack);
+      let next=-1;for(let step=1;step<select.options.length;step++){const candidate=(current+step)%select.options.length;if(!select.options[candidate].disabled){next=candidate;break;}}
       if(next>=0)select.selectedIndex=next;
       launchRace();
     }else exitRace();
