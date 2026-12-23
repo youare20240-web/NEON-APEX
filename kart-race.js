@@ -22,7 +22,7 @@
   }
 
   const V = T.Vector3;
-  const scene = new T.Scene();
+  scene = new T.Scene();
   scene.background = new T.Color(0x71d8ed);
   scene.fog = new T.Fog(0x71d8ed, 150, 440);
   camera = new T.PerspectiveCamera(66, 1, .1, 1200);
@@ -326,7 +326,7 @@
       const box=addMesh(g,new T.BoxGeometry(1.7,1.7,1.7),material([0x4deaff,0xffe25a,0xff78d3,0x8fff7a][i%4],.24,.3,{emissive:[0x159dbd,0x9b7018,0x9e2772,0x317d27][i%4],emissiveIntensity:.65}));
       const ring=addMesh(g,new T.TorusGeometry(1.25,.1,8,24),material(0xffffff,.25,.2,{emissive:0xffffff,emissiveIntensity:.5}));
       ring.rotation.x=Math.PI/2;
-      items.push({group:g,box,active:true,t,lane,respawn:0});
+      items.push({group:g,box,active:true,t,lane,baseY:loc.point.y+2.7,respawn:0});
     }
   }
 
@@ -414,8 +414,8 @@
     mode=$("gameMode")?.value||"quick";
     if(mode!=="cup"&&mode!=="tournament")cupRound=0;
     activeTrack=$("track")?.value||"jungle";
-    buildTrack(activeTrack);
     clearKarts();
+    buildTrack(activeTrack);
     const selected=clamp(Number(localStorage.getItem("na-car")||0),0,11);
     player=createKart(selected,getPilot(),true);scene.add(player);
     const diff=$("difficulty")?.value||"pro";
@@ -427,7 +427,7 @@
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
       racers.push({mesh,progress:-5-i*4.4,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,lap:0,index:i});
     }
-    elapsed=0;countdown=3.4;totalProgress=0;speed=0;nitro=100;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
+    elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
     items.forEach(item=>{item.active=true;item.group.visible=true;item.respawn=0;});
     $("race").classList.add("show");$("menu").style.display="none";$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
@@ -584,7 +584,7 @@
   function finishRace(){
     running=false;gameOver=true;cancelAnimationFrame(raf);
     const final=formatTime(elapsed),old=Number(localStorage.getItem("na-kart-best")||0);
-    if(!old||elapsed<old){bestLap=elapsed;localStorage.setItem("na-kart-best",String(elapsed));}
+    if(!old||elapsed<old){bestLap=elapsed;localStorage.setItem("na-kart-best",String(elapsed));localStorage.setItem("na-best",String(elapsed));}
     const wins=Number(localStorage.getItem("na-wins")||0);
     localStorage.setItem("na-races",String(Number(localStorage.getItem("na-races")||0)+1));
     if(playerPos===1)localStorage.setItem("na-wins",String(wins+1));
@@ -662,8 +662,6 @@
     const up=e=>{if(e)e.preventDefault();input[key]=false;el.classList.remove("pressed");};
     el.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(name=>el.addEventListener(name,up));
   });
-  $("itemTouch")?.addEventListener("click",useItem);
-  $("jumpTouch")?.addEventListener("click",doJump);
   window.addEventListener("keydown",e=>{if((e.code==="KeyE"||e.code==="KeyQ")&&running&&!paused)useItem();if(e.code==="KeyX"&&running&&!paused)doJump();});
   window.addEventListener("resize",()=>{
     if(!renderer)return;
