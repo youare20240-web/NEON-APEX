@@ -88,7 +88,7 @@
   let activeTrack = "jungle", activeTheme = themes.jungle, mode = "quick";
   let running = false, paused = false, gameOver = false, raf = 0, lastFrame = 0;
   let elapsed = 0, countdown = 3.4, totalProgress = 0, trackLength = 1, targetDistance = 1;
-  let speed = 0, nitro = 100, lateral = 0, driftCharge = 0, driftBoost = 0, jumpVelocity = 0, jumpHeight = 0, jumpCooldown = 0;
+  let speed = 0, nitro = 100, lateral = 0, driftCharge = 0, driftBoost = 0, jumpVelocity = 0, jumpHeight = 0, jumpCooldown = 0, turboAudioActive = false;
   let boostTimer = 0, shieldTimer = 0, heldItem = "", itemCooldown = 0, playerPos = 1, lastSpark = 0;
   let cupRound = 0, cupPoints = 0, bestLap = Number(localStorage.getItem("na-kart-best") || 0);
   const input = { left:false, right:false, gas:false, brake:false, drift:false, nitro:false, jump:false, item:false };
@@ -447,7 +447,7 @@
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
       racers.push({mesh,progress:-5-i*4.4,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,lap:0,index:i,aggression:.65+rand(i+41)*.7,think:rand(i+91)*1.5});
     }
-    elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
+    elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;turboAudioActive=false;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
     items.forEach(item=>{item.active=true;item.group.visible=true;item.respawn=0;});
     $("race").classList.add("show");$("menu").style.display="none";$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
@@ -479,7 +479,7 @@
   function useItem(){
     if(!heldItem){if(window.NAToast)window.NAToast("PASA POR UNA CAJA PARA CONSEGUIR UN OBJETO");return;}
     window.NAAudio?.sfx("item");
-    const used=heldItem;heldItem="";updateItemBadge();
+    const used=heldItem;heldItem="";updateItemBadge();if(used==="boost")window.NAAudio?.sfx("boost");
     if(used==="boost"){boostTimer=2.2;nitro=Math.min(100,nitro+18);}
     if(used==="shield"){shieldTimer=7;}
     if(used==="bubble"){
@@ -500,7 +500,7 @@
     const steering=(input.right?1:0)-(input.left?1:0);
     const accelerating=input.gas||(!input.brake&&false);
     const drifting=input.drift&&speed>9&&Math.abs(steering)>.05;
-    const boosting=(input.nitro&&nitro>0.5)||boostTimer>0||driftBoost>0;
+    const boosting=(input.nitro&&nitro>0.5)||boostTimer>0||driftBoost>0;\n    if(boosting&&!turboAudioActive){window.NAAudio?.sfx("boost");turboAudioActive=true;}else if(!boosting)turboAudioActive=false;
     const grip=data.grip/12;
     if(countdown<=0){
       if(accelerating)speed+=data.accel*dt;
