@@ -55,20 +55,33 @@
     if(info&&data)info.textContent=data.copy;
   }
   function bindHeroActions(){
-    const heroPlay=$("heroPlay"),start=$("start"),heroGarage=$("heroGarage");
+    const heroPlay=$("heroPlay"),start=$("start"),heroGarage=$("heroGarage"),lobbyPlay=$("lobbyPlay");
     if(heroPlay&&start){
-      const sync=()=>{heroPlay.disabled=!!start.disabled;};
+      const sync=()=>{heroPlay.disabled=!!start.disabled;if(lobbyPlay)lobbyPlay.disabled=!!start.disabled;};
       sync();
       new MutationObserver(sync).observe(start,{attributes:true,attributeFilter:["disabled"]});
-      heroPlay.addEventListener("click",()=>{
+      const launch=()=>{
         if(start.disabled){if(window.NAToast)window.NAToast("EL MOTOR 3D TODAVÍA SE ESTÁ CARGANDO");return;}
         start.click();
-      });
+      };
+      heroPlay.addEventListener("click",launch);
+      lobbyPlay?.addEventListener("click",launch);
     }
-    heroGarage?.addEventListener("click",()=>{
-      $("garageSection")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-      $("navGarage")?.classList.add("active");
-    });
+    heroGarage?.addEventListener("click",()=>window.NASetScreen?.("garage"));
+    document.querySelectorAll("[data-lobby-mode]").forEach(card=>card.addEventListener("click",()=>{
+      const select=$("gameMode");if(select){select.value=card.dataset.lobbyMode;select.dispatchEvent(new Event("change",{bubbles:true}));}
+      document.querySelectorAll("[data-lobby-mode]").forEach(el=>el.classList.toggle("active",el===card));
+    }));
+    const syncKart=()=>{
+      if($("lobbyKartName")&&$("carName"))$("lobbyKartName").textContent=$("carName").textContent;
+    };
+    const syncPilot=()=>{
+      const select=$("pilotSelect"),label=select?.selectedOptions?.[0]?.textContent;
+      if(label&&$("lobbyPilotName"))$("lobbyPilotName").textContent=label;
+    };
+    syncKart();syncPilot();
+    if($("carName"))new MutationObserver(syncKart).observe($("carName"),{childList:true,characterData:true,subtree:true});
+    $("pilotSelect")?.addEventListener("change",syncPilot);
   }
   function init(){buildTrackCards();bindHeroActions();$("track")?.addEventListener("change",syncTrackCards);window.addEventListener("na:tracks-updated",syncTrackCards);window.addEventListener("storage",e=>{if(e.key==="na-wins")syncTrackCards();});}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
