@@ -497,17 +497,27 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 #garageSection .kart-custom-grid .track-select option{background:#0d1628;color:#eff8ff}
 @media(min-width:1200px){.hero-showcase{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}.hero-copy{padding-right:10px}.hero-stage{min-height:475px}}
 @media(max-width:800px){.world-entry:after{right:-10%;width:68%;height:55%;opacity:.2}.track-gallery-heading{margin-top:10px}.track-selected-note{font-size:10px}}
+
+/* Reuse the live 3D kart as the cinematic intro protagonist. */
+body.na-intro-open #heroKartCanvas{position:fixed;left:50%;top:66%;width:min(760px,88vw);height:38vh;inset:auto;transform:translate(-50%,-50%);z-index:31;pointer-events:none}
+body.na-intro-open .hero-stage{overflow:visible}
+body.na-intro-open .cinema-car{display:none!important}
+body.na-intro-open .cinema-center{z-index:33}
+body.na-intro-open .cinema-top,body.na-intro-open .cinema-bottom{z-index:34}
+body.na-intro-open .cinema-tagline{margin-top:7px}
+@media(max-width:700px){body.na-intro-open #heroKartCanvas{width:96vw;height:34vh;top:67%}}
+@media(max-height:650px){body.na-intro-open #heroKartCanvas{height:30vh;top:68%}}
 </style>
 </head>
 <body>
 <div id="intro" class="cinematic" role="dialog" aria-label="NEON APEX cinematic introduction">
  <div class="cinema-city" aria-hidden="true"><div class="cityline"></div><div class="city-glow"></div><div class="city-haze"></div></div>
- <div class="cinema-top"><div class="cinema-mark">NEON <b>APEX</b><span> // MIDNIGHT MOTORSPORT</span></div><button class="cinema-skip" id="skipIntro">SKIP INTRO <span>↗</span></button></div>
+ <div class="cinema-top"><div class="cinema-mark">NEON <b>APEX</b><span> // KART GRAND PRIX</span></div><button class="cinema-skip" id="skipIntro">SKIP INTRO <span>↗</span></button></div>
  <div class="cinema-center">
   <div class="cinema-overline">A NEW RACING EXPERIENCE</div>
   <div class="cinema-logo" aria-label="NEON APEX"><span>NEON</span> <b>APEX</b><i class="logo-sweep"></i></div>
-  <div class="cinema-subtitle">MIDNIGHT MOTORSPORT</div>
-  <div class="cinema-tagline">“THE NIGHT IS YOURS.”</div>
+  <div class="cinema-subtitle">ARCADE KART GRAND PRIX</div>
+  <div class="cinema-tagline">“DRIFT. BOOST. CONQUER.”</div>
   <div class="cinema-car-wrap" aria-hidden="true">
    <div class="car-smoke smoke-a"></div><div class="car-smoke smoke-b"></div><div class="car-sparks"></div>
    <svg class="cinema-car" viewBox="0 0 1000 480" role="img" aria-label="Coche futurista deportivo">
