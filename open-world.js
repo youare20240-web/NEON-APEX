@@ -113,7 +113,7 @@ function createBuilding(x, z, w, d, h, seed) {
   addBox(group,0,h/2,0,w,h,d,bodyMat); addBox(group,0,h+.22,0,w+1.3,.45,d+1.3,material(0x090f1d,.7,.3));
   const trimColors = [0x00e5ff,0x9b5cff,0xff5ec4,0xff8a24,0xa6ff4d], neon = trimColors[Math.floor(rand(seed+12)*trimColors.length)];
   const trim = new THREE.MeshStandardMaterial({color:neon,emissive:neon,emissiveIntensity:.65,roughness:.4});
-  addBox(group,0,h*.64,d/2+.03,w*.78,.16,.08,trim,false,false); addBox(group,0,h*.64,-d/2-.03,w*.78,.16,.08,trim,false,false);
+  addBox(group,0,h*.64,d/2+.03,w*.78,.16,.08,trim,false,false); addBox(group,0,h*.64,-d/2-.03,w*.78,.16,.08,trim,false,false);\n  addBox(group,-w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);\n  addBox(group,w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);\n  addBox(group,0,h+.7,0,.24,.55,.24,material(0x26374a,.38,.7),false,false);
   const win = new THREE.MeshStandardMaterial({color:0x142945,emissive:0x3c8aff,emissiveIntensity:.55,roughness:.25,metalness:.25});
   for(let row=0;row<Math.min(7,Math.floor(h/10));row++) for(let col=-1;col<=1;col++){
     if(rand(seed+row*9+col*4)<.24) continue;
@@ -352,8 +352,8 @@ function openWorld(){
     camera=new THREE.PerspectiveCamera(65,window.innerWidth/window.innerHeight,.1,1200);
     const quality=document.documentElement.dataset.quality||"standard";
     renderer=new THREE.WebGLRenderer({canvas:$("na-world-view"),antialias:quality==="high"&&window.innerWidth>700,powerPreference:"high-performance"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==="low"?.85:quality==="high"?1.8:1.35));renderer.setSize(window.innerWidth,window.innerHeight,false);
-    renderer.shadowMap.enabled=quality!=="low"&&window.innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==="low"?.85:quality==="high"?1.5:1.15));renderer.setSize(window.innerWidth,window.innerHeight,false);
+    renderer.shadowMap.enabled=quality==="high"&&window.innerWidth>850;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
     hemiLight=new THREE.HemisphereLight(0x9ab8e8,0x101927,1.2);scene.add(hemiLight);
     sunLight=new THREE.DirectionalLight(0x8db7ff,1.4);sunLight.position.set(-80,120,70);sunLight.castShadow=window.innerWidth>700;
     sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
@@ -361,7 +361,7 @@ function openWorld(){
     buildCity();createRain();player=createCar(localStorage.getItem("na-color")||0x00cfff,false);player.position.set(0,0,-5);
     for(let i=0;i<10;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3],mesh=createCar(colors[i%colors.length],true);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
     clock=new THREE.Clock();setWeather("clear");updateWorldLighting(0);
-    resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.8:1.35;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q!=="low"&&window.innerWidth>700;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
+    resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.5:1.15;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q==="high"&&window.innerWidth>850;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
     window.addEventListener("resize",resizeHandler);window.addEventListener("keydown",keyDown);window.addEventListener("keyup",keyUp);
     window.NAAudio?.startMusic();window.NAAudio?.startEngine();announce("MUNDO ABIERTO · EXPLORA NIGHT CITY");window.dispatchEvent(new Event("na:world-loaded"));raf=requestAnimationFrame(loop);
   }catch(error){console.error("NEON APEX open world:",error);window.dispatchEvent(new Event("na:world-failed"));announce("No se pudo iniciar el mundo 3D. Comprueba WebGL y la conexión.");setTimeout(close,2400);}
