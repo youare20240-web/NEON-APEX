@@ -555,7 +555,7 @@
         if(item.active){let diff=Math.abs(mod-item.t*trackLength);diff=Math.min(diff,trackLength-diff);if(diff<4.2&&Math.abs(lateral-item.lane)<3.1)collectItem(item);}
       });
     }
-    player.userData.wheels.forEach(w=>{w.rotation.x+=speed*dt*1.6;});
+    player.userData.wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*1.6;if(i%2===1)w.rotation.y=steering*.28;});
     window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);
     player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
     player.userData.driver.rotation.z=drifting?-.16*steering:0;
@@ -723,6 +723,11 @@
     if(!renderer)return;
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
     const q=document.documentElement.dataset.quality||"standard";renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="low"?.85:q==="high"?1.55:1.2));renderer.shadowMap.enabled=q==="high"&&innerWidth>850;renderer.setSize(innerWidth,innerHeight,false);
+  });
+  window.addEventListener("na:graphics",e=>{
+    if(!renderer)return;const q=e.detail?.quality||"standard";
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="low"?.85:q==="high"?1.55:1.2));
+    renderer.shadowMap.enabled=q==="high"&&innerWidth>850;
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)resumeOrPause();});
   makePauseLayer();
