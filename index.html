@@ -78,6 +78,46 @@ header{height:68px;border-bottom:1px solid #ffffff16;display:flex;align-items:ce
 @media(max-width:700px){.cinema-center{inset:18% 0 18%}.cinema-logo{font-size:clamp(55px,17vw,92px)}.cinema-subtitle{letter-spacing:4px}.cinema-tagline{letter-spacing:3px}.cinema-car-wrap{width:112vw;height:34%;bottom:4%;left:50%}.cinema-top,.cinema-bottom{left:13px;right:13px}.cinema-mark span{display:block;margin:4px 0 0;font-size:7px}.cinema-controls{gap:7px}.cinema-action{padding:10px 12px;font-size:9px}.cinema-hint{font-size:7px}.site-actions{gap:5px}.site-actions .status{display:none}.header-action{font-size:8px;padding:8px 7px}}
 @media(max-height:650px){.cinema-center{inset:13% 0 13%}.cinema-car-wrap{height:34%;width:min(530px,65vw);bottom:1%}.cinema-logo{font-size:clamp(54px,9vw,95px)}.cinema-tagline{margin-top:8px}.cinema-bottom{bottom:10px;gap:7px}.cinema-top{top:10px}}
 @media(prefers-reduced-motion:reduce){#intro.cinematic *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Replay-safe animation triggers: every intro can be replayed from its first frame. */
+#intro.cinematic .cinema-city:before,
+#intro.cinematic .cinema-overline,
+#intro.cinematic .cinema-logo,
+#intro.cinematic .logo-sweep,
+#intro.cinematic .cinema-subtitle,
+#intro.cinematic .cinema-tagline,
+#intro.cinematic .cinema-car,
+#intro.cinematic .car-floor-light,
+#intro.cinematic .car-smoke,
+#intro.cinematic .car-sparks,
+#intro.cinematic .cinema-progress span{animation:none}
+#intro.cinematic .cinema-overline,#intro.cinematic .cinema-logo,#intro.cinematic .cinema-subtitle,#intro.cinematic .cinema-tagline{opacity:0}
+#intro.cinematic .cinema-logo{transform:translateY(22px) scale(.9)}
+#intro.cinematic .cinema-car{opacity:0;transform:translate(-50%,55%) scale(.38)}
+#intro.cinematic .car-floor-light,#intro.cinematic .car-smoke,#intro.cinematic .car-sparks{opacity:0}
+#intro.cinematic.cinematic-run .cinema-city:before{animation:cityBreath 5s ease-in-out infinite alternate}
+#intro.cinematic.cinematic-run .cinema-overline{animation:cinemaFade .65s .2s forwards}
+#intro.cinematic.cinematic-run .cinema-logo{animation:logoReveal .9s .35s cubic-bezier(.16,.8,.24,1) forwards}
+#intro.cinematic.cinematic-run .logo-sweep{animation:logoSweep 1.05s 1.05s ease-out forwards}
+#intro.cinematic.cinematic-run .cinema-subtitle{animation:cinemaFade .8s 1s forwards}
+#intro.cinematic.cinematic-run .cinema-tagline{animation:cinemaFade .8s 1.4s forwards}
+#intro.cinematic.cinematic-run .cinema-car{animation:carRush 4.8s 1.05s cubic-bezier(.2,.72,.24,1) forwards}
+#intro.cinematic.cinematic-run .car-floor-light{animation:floorIgnite 3.9s 1.8s ease-out forwards}
+#intro.cinematic.cinematic-run .smoke-a{animation:smokeRise 4.4s 2s ease-out infinite}
+#intro.cinematic.cinematic-run .smoke-b{animation:smokeRise 4.4s 2.4s ease-out infinite}
+#intro.cinematic.cinematic-run .car-sparks{animation:sparkBurst 2.4s 2.5s ease-out infinite}
+#intro.cinematic.cinematic-run .cinema-progress span{animation:progressRun 6.1s linear forwards}
+#intro.cinematic.reduced .cinema-city:before,
+#intro.cinematic.reduced .cinema-overline,
+#intro.cinematic.reduced .cinema-logo,
+#intro.cinematic.reduced .logo-sweep,
+#intro.cinematic.reduced .cinema-subtitle,
+#intro.cinematic.reduced .cinema-tagline,
+#intro.cinematic.reduced .cinema-car,
+#intro.cinematic.reduced .car-floor-light,
+#intro.cinematic.reduced .car-smoke,
+#intro.cinematic.reduced .car-sparks,
+#intro.cinematic.reduced .cinema-progress span{animation:none!important}
 </style>
 </head>
 <body>
