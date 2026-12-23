@@ -145,8 +145,20 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
 
     let width = 1, height = 1, angle = .75, targetAngle = .75;
     let autoRotate = true, dragging = false, previousX = 0, lastTime = 0;
-    let frame = 0, paintHex = "#00e5ff", variant = 0;
+    let frame = 0, paintHex = "#00e5ff", variant = 0, inView = false;
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const intro = document.getElementById("intro");
+    const race = document.getElementById("race");
+    function shouldRender() {
+      return inView && !document.hidden &&
+        (!intro || intro.classList.contains("hide")) &&
+        (!race || !race.classList.contains("show")) &&
+        !document.getElementById("na-openworld");
+    }
+    function syncRenderLoop() {
+      if (shouldRender() && !frame) { lastTime = 0; frame = requestAnimationFrame(render); }
+      else if (!shouldRender() && frame) { cancelAnimationFrame(frame); frame = 0; }
+    }
 
     function getQuality() {
       return document.documentElement.dataset.quality || "standard";
@@ -234,13 +246,20 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     preview.classList.add("has-3d");
     const resizeObserver = new ResizeObserver(syncSize);
     resizeObserver.observe(preview);
+    const intersectionObserver = new IntersectionObserver(entries => {
+      inView = !!entries[0]?.isIntersecting;
+      syncRenderLoop();
+    }, { threshold: .02 });
+    intersectionObserver.observe(preview);
+    const classObserver = new MutationObserver(syncRenderLoop);
+    if (intro) classObserver.observe(intro, { attributes: true, attributeFilter: ["class"] });
+    if (race) classObserver.observe(race, { attributes: true, attributeFilter: ["class"] });
+    const bodyObserver = new MutationObserver(syncRenderLoop);
+    bodyObserver.observe(document.body, { childList: true });
     window.addEventListener("resize", syncSize);
     window.addEventListener("na:graphics", syncSize);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
-      else if (!frame) { lastTime = 0; frame = requestAnimationFrame(render); }
-    });
-    frame = requestAnimationFrame(render);
+    document.addEventListener("visibilitychange", syncRenderLoop);
+    syncRenderLoop();
   })
   .catch(error => {
     console.warn("NEON APEX: 3D garage preview unavailable; SVG fallback retained.", error);
