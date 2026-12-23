@@ -102,6 +102,8 @@
     }
     function syncIntroPresentation(){
       const introOpen=!!intro&&!intro.classList.contains("hide");
+      if(introOpen&&canvas.parentElement!==document.body)document.body.appendChild(canvas);
+      if(!introOpen&&canvas.parentElement!==stage)stage.appendChild(canvas);
       document.body.classList.toggle("na-intro-open",introOpen);
       visible=stageVisible||introOpen;
       if(visible&&!document.hidden&&!frame){last=0;size();frame=requestAnimationFrame(render);}
