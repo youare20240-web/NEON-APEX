@@ -589,16 +589,18 @@ body.na-intro-open .cinema-tagline{margin-top:7px}
  </div>
  <div class="cinema-bottom"><div class="cinema-progress"><span></span></div><div class="cinema-controls"><button class="cinema-action primary" id="enter">ENTER THE GRID <b>→</b></button><button class="cinema-action" id="audioIntro" aria-pressed="false">AUDIO: OFF</button><button class="cinema-action" id="introPreference" aria-pressed="true">INTRO: ON</button></div><div class="cinema-hint">INITIALIZING NIGHT DRIVE <span>•</span> PC & MOBILE</div></div>
 </div>
-<header class="app-header">
- <div class="logo">NEON <b>APEX</b></div>
+<header class="app-header lobby-header">
+ <div class="logo">NEON <b>APEX</b><span class="lobby-season">KART GRAND PRIX</span></div>
+ <div class="lobby-level"><span class="lobby-avatar-mini">✦</span><span><b>LV. <i id="lobbyLevel">05</i></b><small>ROOKIE DRIVER</small></span><i class="level-progress"><u></u></i></div>
  <nav class="main-nav" id="mainNav" aria-label="Menú principal">
-  <button id="navHome" class="nav-link active">INICIO</button>
-  <button id="navGarage" class="nav-link">GARAJE</button>
-  <button id="navWorld" class="nav-link">MUNDO 3D</button>
-  <button id="navSettings" class="nav-link">AJUSTES</button>
-  <button id="navProfile" class="nav-link">PILOTO</button>
+  <button id="navHome" class="nav-link active">LOBBY</button>
+  <button id="navGarage" class="nav-link">GARAGE</button>
+  <button id="navRacing" class="nav-link">RACING</button>
+  <button id="navShop" class="nav-link">SHOP</button>
+  <button id="navEvents" class="nav-link">EVENTS</button>
+  <button id="navWorld" class="nav-link">NIGHT CITY</button>
  </nav>
- <div class="site-actions"><div class="status">● SYSTEM ONLINE</div><button class="header-action" id="replayIntro">INTRO ↻</button><button class="header-action" id="toggleIntro" aria-pressed="true">INTRO: ON</button><button class="header-action" id="navFullscreen" aria-label="Pantalla completa">⛶</button><button class="header-action nav-menu-toggle" id="navMenuToggle" aria-expanded="false" aria-label="Abrir menú">☰</button></div>
+ <div class="site-actions lobby-actions"><div class="lobby-currency"><b>◆</b><span id="lobbyCoins">2,450</span></div><button class="header-action lobby-icon" id="navProfile" aria-label="Perfil del piloto" title="Perfil">♟</button><button class="header-action lobby-icon" id="navSettings" aria-label="Ajustes" title="Ajustes">⚙</button><button class="header-action lobby-icon" id="navFullscreen" aria-label="Pantalla completa" title="Pantalla completa">⛶</button><button class="header-action nav-menu-toggle" id="navMenuToggle" aria-expanded="false" aria-label="Abrir menú">☰</button></div>
 </header>
 <main id="menu">
  <section class="hero hero-showcase" id="homeShowcase">
@@ -616,6 +618,17 @@ body.na-intro-open .cinema-tagline{margin-top:7px}
    <div class="stage-label stage-bottom"><span>3D SHOWCASE</span><span>ORIGINAL KART // LIVE</span></div>
    <div class="stage-light"></div>
   </div>
+  <div class="lobby-pilot-card"><div class="pilot-chibi" aria-hidden="true"><i class="pilot-hair"></i><i class="pilot-face"><b></b><b></b></i><i class="pilot-suit"></i></div><div><small>YOUR DRIVER</small><b id="lobbyPilotName">KAI COMETA</b><span>READY TO RACE</span></div></div>
+  <aside class="lobby-mode-panel">
+   <div class="lobby-mode-head"><span>SELECT MODE</span><b>SEASON 01</b></div>
+   <button class="lobby-mode-card active" data-lobby-mode="quick"><span class="mode-art mode-speed">⚡</span><span><small>SOLO · 8 RACERS</small><b>SPEED MODE</b><i>Fast arcade race</i></span><em>›</em></button>
+   <button class="lobby-mode-card" data-lobby-mode="cup"><span class="mode-art mode-cup">🏆</span><span><small>3 ROUNDS · GRAND PRIX</small><b>CHAMPIONSHIP</b><i>Win the trophy</i></span><em>›</em></button>
+   <button class="lobby-mode-card" data-lobby-mode="time"><span class="mode-art mode-time">◷</span><span><small>SOLO · PERSONAL BEST</small><b>TIME TRIAL</b><i>Beat your record</i></span><em>›</em></button>
+   <button class="lobby-mode-card" data-lobby-mode="challenge"><span class="mode-art mode-event">✦</span><span><small>ROTATING CHALLENGE</small><b>EVENT RUN</b><i>Special objectives</i></span><em>›</em></button>
+   <div class="lobby-mode-footer"><span>ACTIVE KART</span><b id="lobbyKartName">VORTEX GT</b><button id="lobbyPlay" class="lobby-play" disabled>PLAY <strong>↗</strong></button></div>
+  </aside>
+  <div class="lobby-bottom-left"><span class="online-pip"></span> NIGHT CITY <i>•</i> 22:48 <i>•</i> CLEAR SKY</div>
+  <button class="lobby-world-link" id="lobbyWorldLink"><span>⌖</span> EXPLORE OPEN WORLD <b>↗</b></button>
  </section>
  <section class="world-entry panel">
   <div class="world-entry-copy"><div class="tag">NEW MODE · 3D FREE ROAM</div><h2>NIGHT CITY <span>OPEN WORLD</span></h2>
@@ -642,7 +655,21 @@ body.na-intro-open .cinema-tagline{margin-top:7px}
 <p class="garage-hint">Elige un tono para los detalles decorativos del kart.</p>
 </div>
 <div class="kart-custom-grid"><label><span class="setting-label">PILOTO</span><select id="pilotSelect" class="track-select"><option value="0">KAI COMETA</option><option value="1">PIXEL</option><option value="2">NOVA</option><option value="3">TIKKI</option><option value="4">BOLT</option><option value="5">MIRA</option><option value="6">ROKO</option><option value="7">ZIG</option></select></label><label><span class="setting-label">RUEDAS</span><select id="wheelStyle" class="track-select"><option value="sport">SPORT</option><option value="neon">NEÓN</option><option value="offroad">TODO TERRENO</option></select></label><label><span class="setting-label">MODO DE JUEGO</span><select id="gameMode" class="track-select"><option value="quick">CARRERA RÁPIDA · 8 KARTS</option><option value="cup">CAMPEONATO · 3 PRUEBAS</option><option value="tournament">TORNEO · 3 RONDAS</option><option value="time">CONTRARRELOJ</option><option value="challenge">DESAFÍO ESPECIAL</option><option value="online" disabled>MULTIJUGADOR ONLINE · PRÓXIMAMENTE</option></select><small class="garage-note">Multijugador online pendiente de servidor dedicado. Los modos disponibles funcionan localmente.</small></label></div><div class="tag">CIRCUITO</div><select class="track-select" id="track"><option value="jungle">JUNGLA TROPICAL</option><option value="temple">TEMPLO ANTIGUO</option><option value="beach">PLAYA PARADISÍACA</option><option value="volcano">VOLCÁN DE LAVA</option><option value="future">CIUDAD FUTURISTA</option><option value="neon">NEÓN NOCTURNO</option><option value="mountain">MONTAÑAS Y PUENTES</option></select><div class="track-gallery-heading"><span class="setting-label">SELECCIONA TU DESTINO</span><small>PREVISUALIZACIÓN DE CIRCUITOS</small></div><div class="track-gallery" id="trackGallery" aria-label="Galería visual de circuitos"></div><p class="track-selected-note" id="trackInfo">Vegetación tropical y curvas rápidas bajo la copa de la selva.</p><div class="setting-row"><div><label class="setting-label" for="difficulty">DIFICULTAD</label><select class="track-select" id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="elite">ELITE</option></select></div><div><span class="setting-label">RENDIMIENTO</span><div class="statbox"><div class="stat"><b id="statSpeed">86</b><small>VELOCIDAD</small><i class="stat-meter"><u id="speedBar" style="width:86%"></u></i></div><div class="stat"><b id="statAccel">96</b><small>ACELERACIÓN</small><i class="stat-meter"><u id="accelBar" style="width:96%"></u></i></div><div class="stat"><b id="statGrip">96</b><small>MANEJO</small><i class="stat-meter"><u id="gripBar" style="width:96%"></u></i></div></div></div></div><button class="start" id="start" disabled>CARGANDO MOTOR 3D…</button></div></div></section>
- <p class="muted" style="font-size:11px;margin-top:16px">12 KARTS ORIGINALES · 8 PILOTOS · 7 CIRCUITOS 3D · 8 PARTICIPANTES · DERRAPES · TURBO · OBJETOS · RÉCORDS LOCALES.</p>
+ <section class="lobby-extra-screen" id="lobbyShopScreen" aria-label="Tienda">
+  <div class="extra-screen-head"><div><small>NEON APEX · MARKET</small><h2>DRIVER <b>SHOP</b></h2><p>Personaliza tu kart con los estilos disponibles en tu garaje.</p></div><span class="shop-balance">◆ 2,450 CREDITS</span></div>
+  <div class="lobby-shop-grid">
+   <article class="shop-item"><div class="shop-swatch shop-cyan"></div><small>PAINT FINISH · FREE</small><h3>CYBER CYAN</h3><button data-shop-paint="#00e5ff">EQUIP</button></article>
+   <article class="shop-item"><div class="shop-swatch shop-violet"></div><small>PAINT FINISH · FREE</small><h3>PLASMA VIOLET</h3><button data-shop-paint="#9b5cff">EQUIP</button></article>
+   <article class="shop-item"><div class="shop-swatch shop-gold"></div><small>PAINT FINISH · FREE</small><h3>SOLAR GOLD</h3><button data-shop-paint="#ffe44d">EQUIP</button></article>
+   <article class="shop-item"><div class="shop-swatch shop-pink"></div><small>DECAL COLOR · FREE</small><h3>NEON PINK</h3><button data-shop-decal="#ff5ec4">EQUIP</button></article>
+  </div><p class="extra-note">Los artículos de esta selección son gratuitos y se aplican directamente a tu kart. No hay compras reales ni pagos.</p>
+ </section>
+ <section class="lobby-extra-screen" id="lobbyEventsScreen" aria-label="Eventos">
+  <div class="extra-screen-head"><div><small>SEASON 01 · LIVE CHALLENGES</small><h2>APEX <b>EVENTS</b></h2><p>Desafíos locales para poner a prueba tus habilidades.</p></div><span class="event-countdown">EVENT ROTATION · LOCAL</span></div>
+  <div class="event-feature"><div class="event-emblem">✦</div><div><small>WEEKLY SPOTLIGHT · SPECIAL CHALLENGE</small><h3>NEON NIGHT RUN</h3><p>Completa el desafío nocturno y busca tu mejor tiempo en el circuito NEÓN.</p><span>TRACK: NEON CIRCUIT · DIFFICULTY: PRO</span></div><button id="eventPlay">ENTER EVENT ↗</button></div>
+  <div class="event-feature event-secondary"><div class="event-emblem">🏆</div><div><small>GRAND PRIX SERIES</small><h3>THREE-RACE CUP</h3><p>Compite en una serie de tres carreras contra siete rivales IA.</p><span>MODE: CHAMPIONSHIP</span></div><button id="eventCup">JOIN CUP ↗</button></div>
+ </section>
+ <p class="muted lobby-legacy-note" style="font-size:11px;margin-top:16px">12 KARTS ORIGINALES · 8 PILOTOS · 7 CIRCUITOS 3D · 8 PARTICIPANTES · DERRAPES · TURBO · OBJETOS · RÉCORDS LOCALES.</p>
 </main>
 <section class="na-dialog-backdrop" id="settingsDialog" aria-hidden="true">
  <div class="na-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
