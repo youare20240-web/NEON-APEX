@@ -76,3 +76,10 @@ The online multiplayer mode needs an always-on real-time game server, WebSocket 
 The JavaScript modules and inline page script are checked for syntax. The page is also checked for duplicate HTML IDs and missing local JavaScript references. Adaptive pixel-ratio and shadow settings are applied from the graphics preference. This update has not been validated through a complete live browser playtest or on physical mobile devices; please treat runtime stability and frame-rate claims as unverified until tested.
 
 NEON APEX uses original kart names, pilot concepts and procedural track geometry. It is broadly inspired by arcade kart racing, without copying proprietary characters, branding, track layouts or art.
+
+
+## Full-screen lobby update
+
+The main menu now opens as a viewport-fitted arcade lobby: fixed top navigation, driver level/profile/credits HUD, the existing live Three.js kart-and-pilot showcase over a procedural 3D neon skyline, and a right-side mode selector. The lobby is locked to the available viewport height (`100dvh` layout) without page scrolling. Garage and race setup switch to their own scrollable screens; shop and events have working local actions that reuse the existing paint, decal, track, and game-mode controls. Night City remains launched through the existing 3D free-drive mode.
+
+Shop cosmetics in this screen are free local presets, not real-money purchases. Credits and racing-pass progression are not connected to a server. Full browser/device interaction testing is still required; static code checks do not prove runtime behavior or mobile frame rates.
