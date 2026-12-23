@@ -122,6 +122,7 @@
     return String(mins).padStart(2, "0") + ":" + (seconds % 60).toFixed(1).padStart(4, "0");
   }
   function fillSettingsForm() {
+    prefs.intro = localStorage.getItem("na-intro-enabled") !== "false";
     $("prefGraphics").value = prefs.graphics;
     $("prefVolume").value = prefs.volume;
     $("prefVolumeLabel").textContent = prefs.volume + "%";
