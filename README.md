@@ -46,9 +46,11 @@ The tracks use original procedural meshes and themed scenery rather than copied 
 
 ## Project files
 
-- index.html — menu, garage UI, kart and pilot selection, settings, race HUD and result UI.
+- index.html — responsive game portal, cinematic hero, garage UI, kart and pilot selection, settings, race HUD and result UI.
+- hero-kart-3d.js — animated Three.js kart hero with a procedural 3D driver, lighting, particles and a 360° showcase camera.
+- kart-ui-pro.js — interactive circuit preview cards and PLAY NOW / garage navigation.
 - kart-race.js — Three.js racing world, karts, AI, handling, track construction, pickups, lap logic and race modes.
-- garage-3d.js — interactive 3D kart preview with orbit controls and paint selection.
+- garage-3d.js — enlarged interactive 3D kart preview with orbit camera, pilot, wheels, shadows and live paint / wheel / body customization.
 - open-world.js — earlier separate Night City free-drive prototype.
 - ui-pro.js — navigation, settings, local driver profile, dialogs, loading and notifications.
 
