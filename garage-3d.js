@@ -198,7 +198,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       if (view === "auto") { autoRotate = true; targetAngle = angle; }
       else {
         autoRotate = false;
-        targetAngle = view === "front" ? 0 : view === "side" ? Math.PI/2 : Math.PI;
+        targetAngle = view === "front" ? 0 : view === "side" ? Math.PI/2 : view === "rear" ? Math.PI : angle;
         if (reduceMotion && shouldRender()) render(performance.now());
       }
     }
