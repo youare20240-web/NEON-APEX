@@ -468,8 +468,8 @@
     if(badge){badge.textContent=heldItem?({boost:"TURBO",bubble:"BURBUJA",gust:"RÁFAGA",shield:"ESCUDO"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
   }
   function collectItem(item){
-    window.NAAudio?.sfx("pickup");
     if(heldItem||!item.active)return;
+    window.NAAudio?.sfx("pickup");
     const choices=["boost","bubble","gust","shield"];
     heldItem=choices[Math.floor(Math.random()*choices.length)];
     item.active=false;item.group.visible=false;item.respawn=12;
@@ -477,8 +477,8 @@
     if(window.NAToast)window.NAToast("OBJETO CONSEGUIDO: "+heldItem.toUpperCase());
   }
   function useItem(){
-    window.NAAudio?.sfx("item");
     if(!heldItem){if(window.NAToast)window.NAToast("PASA POR UNA CAJA PARA CONSEGUIR UN OBJETO");return;}
+    window.NAAudio?.sfx("item");
     const used=heldItem;heldItem="";updateItemBadge();
     if(used==="boost"){boostTimer=2.2;nitro=Math.min(100,nitro+18);}
     if(used==="shield"){shieldTimer=7;}
@@ -492,9 +492,8 @@
     }
   }
   function doJump(){
-    window.NAAudio?.sfx("jump");
-    if(jumpHeight>.08){driftBoost=Math.max(driftBoost,1.25);nitro=Math.min(100,nitro+12);player.userData.driver.rotation.z=-.22;return;}
-    if(speed>8&&jumpCooldown<=0){jumpVelocity=9.4;jumpCooldown=1.15;}
+    if(jumpHeight>.08){window.NAAudio?.sfx("jump");driftBoost=Math.max(driftBoost,1.25);nitro=Math.min(100,nitro+12);player.userData.driver.rotation.z=-.22;return;}
+    if(speed>8&&jumpCooldown<=0){window.NAAudio?.sfx("jump");jumpVelocity=9.4;jumpCooldown=1.15;}
   }
   function updatePlayer(dt){
     const data=kartData[clamp(Number(localStorage.getItem("na-car")||0),0,11)];
