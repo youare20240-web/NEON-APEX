@@ -1,6 +1,6 @@
 # NEON APEX — Midnight Motorsport
 
-NEON APEX is an original futuristic driving-game prototype for the browser. The project includes its own neon visual identity, cinematic startup screen, arcade race mode, and a new 3D free-roam city prototype.
+NEON APEX is an original futuristic driving-game prototype for the browser. It combines an RGB neon menu, a cinematic intro, an arcade race mode, an interactive 3D garage preview, and a separate procedural 3D free-roam city prototype.
 
 ## Run or publish
 
@@ -13,30 +13,57 @@ To publish with GitHub Pages:
 4. Select branch `main` and folder `/(root)`, then Save.
 5. The public site will appear at https://youare20240-web.github.io/NEON-APEX/
 
-The open-world mode loads Three.js 0.185.0 from jsDelivr when the player opens Night City. An internet connection and WebGL 2 support are required for that mode. The classic arcade race remains available separately.
+Three.js 0.185.0 is loaded from jsDelivr for the garage preview and open-world mode. An internet connection and WebGL 2 support are required for these 3D views. If the garage preview cannot start, the original SVG car preview remains as a fallback. The arcade race remains available separately.
 
-## Current features
+## Main menu and navigation
 
-### Main menu and arcade racing
-- Cinematic intro with skip, replay, audio and intro preference controls.
-- RGB neon theme and a custom paint-color picker.
-- 12 fictional cars, five themed track choices, three difficulty settings.
-- Arcade race mode with three visual AI rivals, nitro, drift boost, countdown, rain visuals, keyboard and touch controls.
-- Local best-time storage in the browser.
+- Responsive navigation for Home, Garage, Night City, Settings and Driver Profile.
+- RGB neon design, animated gradients, glass-style panels and responsive layouts.
+- Cinematic intro with skip, replay, optional audio and a saved show/hide preference.
+- Settings dialog for graphics quality, interface sounds, volume, reduced motion and intro preference.
+- Driver profile with locally saved pilot name, race count, wins, best time and selected car.
+- Confirmation dialogs, loading transition, toast notifications and fullscreen control.
+- Settings and profile values are stored in the browser with localStorage; they are not online accounts.
 
-### Open World — Phase 1 prototype
+## Garage
+
+- 12 fictional selectable vehicles with individual stat profiles.
+- Ten preset paint colors plus a custom color picker.
+- Selected car and paint are stored locally.
+- Interactive procedural 3D garage model with orbit drag and front, side, rear and auto camera views.
+- A lightweight SVG preview is retained as a fallback if the 3D preview or WebGL cannot load.
+
+## Arcade racing
+
+- Five track themes and three difficulty settings.
+- Single-player arcade race with three AI rivals.
+- Countdown, speed HUD, nitro, drift boost, finish panel and local best-time storage.
+- Rival pace is tuned to the same approximate speed scale as the player's cars.
+- Keyboard and touch controls.
+
+Controls:
+- W / Arrow Up: accelerate
+- S / Arrow Down: brake
+- A / Arrow Left: steer left
+- D / Arrow Right: steer right
+- Shift: nitro
+- Space: drift
+- Touch buttons are shown on small screens.
+
+## Open World — Phase 1 prototype
+
 - Procedurally generated 3D night city with a grid of roads, buildings and neon details.
 - Free driving with keyboard and touch acceleration, braking and steering.
-- Third-person chase camera and a basic cockpit/first-person camera.
+- Third-person chase camera and a basic first-person/cockpit camera with a simple dashboard and steering wheel.
 - Ten traffic vehicles following an AI route around the city.
-- Automatic transmission and selectable manual gear shifting.
+- Automatic transmission and a selectable manual gear display/shift state.
 - Speed, RPM, gear, fuel, in-game clock and a minimap HUD.
 - Day/night cycle plus clear, rain and fog weather settings.
 - Collision response against buildings and traffic.
 - NOVA FUEL station interaction to refill the fuel meter, and APEX GARAGE service point.
+- Graphics quality follows the setting selected in the main menu.
 
-## Open World controls
-
+Open World controls:
 - W / Arrow Up: accelerate
 - S / Arrow Down: brake
 - A / Arrow Left: steer left
@@ -48,21 +75,32 @@ The open-world mode loads Three.js 0.185.0 from jsDelivr when the player opens N
 - M: switch automatic/manual transmission
 - R / F: shift up/down while in manual mode
 - Escape: pause
-- Touch buttons are available on small screens.
+- Touch controls are available on small screens.
 
-## Roadmap and honest scope
+## Review and validation
 
-The open-world work is being built in phases. Phase 1 is a playable technical prototype, not a finished commercial-scale simulator.
+The current repository is a small static project. The scripts are separated by responsibility:
+- `index.html`: page, race mode, intro and shared styles.
+- `open-world.js`: procedural 3D city, traffic and free-roam driving.
+- `garage-3d.js`: interactive 3D garage preview.
+- `ui-pro.js`: settings, profile, navigation, notifications, loading and confirmations.
+
+The project has been checked for JavaScript syntax errors, duplicate HTML IDs, unresolved static ID references, and missing local script files. A live visual/runtime test across physical PC and mobile devices has not been performed in this repository edit.
+
+## Honest scope and roadmap
+
+This is a playable browser prototype, not a finished commercial-scale driving simulator.
 
 Not implemented yet:
-- Detailed licensed-quality car models, realistic suspension/rigid-body physics, full vehicle interiors, working doors/hood/trunk, wipers, indicators and advanced damage.
+- Advanced rigid-body/suspension physics, tire grip simulation, full manual gearbox ratios and clutch.
+- Detailed production-quality GLB/GLTF car models, realistic complete interiors, functional doors/hood/trunk, wipers, indicators and advanced damage.
 - Walking character, entering/exiting vehicles, clothing and explorable building interiors.
 - Full parking tests, drift events, drag races, rally, missions, jobs, police/taxi/delivery systems, economy and vehicle ownership progression.
 - Online accounts, friends, chat, shared sessions, player trading and persistent world leaderboards.
 
-The 3D city and vehicles currently use procedural geometry rather than production 3D assets. Driving physics are lightweight arcade physics, not a full simulation engine.
+The 3D city and vehicles currently use procedural geometry rather than production 3D assets. The open-world driving model is lightweight arcade physics, not a full simulator. Manual mode currently lets the player shift and changes the RPM display; it does not yet model a real clutch or gear ratios.
 
-## What the next stages need
+## What later stages need
 
 - Better vehicles and city assets: optimized GLB/GLTF models, PBR textures, animations and level-of-detail versions.
 - More realistic physics: a physics engine, vehicle suspension and collision tuning, plus repeatable device testing.
