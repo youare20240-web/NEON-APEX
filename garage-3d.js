@@ -146,7 +146,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     let width = 1, height = 1, angle = .75, targetAngle = .75;
     let autoRotate = true, dragging = false, previousX = 0, lastTime = 0;
     let frame = 0, paintHex = "#00e5ff", variant = 0, inView = false;
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("na-reduce-motion");
     const intro = document.getElementById("intro");
     const race = document.getElementById("race");
     function shouldRender() {
@@ -158,6 +158,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     function syncRenderLoop() {
       if (shouldRender() && !frame) { lastTime = 0; frame = requestAnimationFrame(render); }
       else if (!shouldRender() && frame) { cancelAnimationFrame(frame); frame = 0; }
+    }
+    function applyMotionSetting() {
+      reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("na-reduce-motion");
+      syncRenderLoop();
     }
 
     function getQuality() {
@@ -195,6 +199,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       else {
         autoRotate = false;
         targetAngle = view === "front" ? 0 : view === "side" ? Math.PI/2 : Math.PI;
+        if (reduceMotion && shouldRender()) render(performance.now());
       }
     }
     document.querySelectorAll("[data-garage-view]").forEach(button => {
@@ -210,6 +215,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       previousX = e.clientX;
       angle += dx * .009;
       targetAngle = angle;
+      if (reduceMotion && shouldRender()) render(performance.now());
     });
     const finishDrag = () => { dragging = false; };
     canvas.addEventListener("pointerup", finishDrag);
@@ -223,12 +229,13 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     if (nameNode) nameObserver.observe(nameNode, { childList: true, characterData: true, subtree: true });
 
     function render(time) {
-      frame = requestAnimationFrame(render);
+      frame = 0;
+      if (!shouldRender()) return;
       const dt = lastTime ? Math.min(.04, (time - lastTime) / 1000) : .016;
       lastTime = time;
       if (autoRotate && !dragging && !reduceMotion) angle += dt * .16;
       const delta = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
-      if (!autoRotate && !dragging) angle += delta * Math.min(1, dt * 5);
+      if (!autoRotate && !dragging) angle += delta * (reduceMotion ? 1 : Math.min(1, dt * 5));
       const radius = 8.5;
       camera.position.set(Math.sin(angle) * radius, 3.5 + Math.sin(angle * .7) * .22, Math.cos(angle) * radius);
       camera.lookAt(0, .82, 0);
@@ -238,6 +245,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
         rimLight.intensity = 20 + Math.sin(time * .001) * 2;
       }
       renderer.render(scene, camera);
+      if (!reduceMotion && shouldRender()) frame = requestAnimationFrame(render);
     }
 
     syncSize();
@@ -257,8 +265,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     const bodyObserver = new MutationObserver(syncRenderLoop);
     bodyObserver.observe(document.body, { childList: true });
     window.addEventListener("resize", syncSize);
-    window.addEventListener("na:graphics", syncSize);
+    window.addEventListener("na:graphics", () => { syncSize(); applyMotionSetting(); });
     document.addEventListener("visibilitychange", syncRenderLoop);
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", applyMotionSetting);
+    document.querySelectorAll(".na-dialog-backdrop").forEach(dlg => classObserver.observe(dlg, { attributes: true, attributeFilter: ["class"] }));
     syncRenderLoop();
   })
   .catch(error => {
