@@ -117,10 +117,15 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     addBox(car, 0, 1.12, -.83, .96, .72, .2, accentMaterial);
     addBox(car, 0, .39, 1.66, 2.05, .16, .22, accentMaterial);
     addBox(car, 0, .38, -1.54, 1.95, .18, .2, accentMaterial);
+    const pilotSuitMaterial = new MeshStandardMaterial({color:0x7b5bff,roughness:.7,metalness:.05});
+    addBox(car,0,1.1,-.38,.72,.72,.58,pilotSuitMaterial);
+    const leftArm=addBox(car,-.42,1.18,.03,.22,.48,.24,pilotSuitMaterial);leftArm.rotation.z=-.38;
+    const rightArm=addBox(car,.42,1.18,.03,.22,.48,.24,pilotSuitMaterial);rightArm.rotation.z=.38;
     const driverHead = new Mesh(new SphereGeometry(.32, 20, 16), new MeshStandardMaterial({color:0xffd18c,roughness:.65}));
     driverHead.position.set(0,1.48,-.38);car.add(driverHead);
     const helmet = new Mesh(new SphereGeometry(.38, 20, 16), new MeshStandardMaterial({color:0xffdf55,roughness:.28,metalness:.18}));
     helmet.position.set(0,1.62,-.42);car.add(helmet);
+    addBox(car,0,1.62,-.075,.5,.13,.06,glassMaterial);
     addBox(car,0,1.56,-.06,.53,.12,.08,lampMaterial);
     const steering = new Mesh(new TorusGeometry(.23,.05,8,24),rimMaterial);
     steering.position.set(0,1.22,.42);steering.rotation.x=.72;car.add(steering);
@@ -217,8 +222,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       spoiler.visible=pattern==="wing"||(pattern==="stripe"&&[1,3,5,7,10,11].includes(variant));
       const pilotIndex=Number(document.getElementById("pilotSelect")?.value||0);
       const helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
+      const suitColors=[0x00b8dc,0xff5d9c,0x483eaa,0x218b50,0xf18a32,0xe9f3ff,0x9b542b,0x33394d];
       const helmet=car.children.find(child=>child.geometry?.type==="SphereGeometry"&&child.position.y>1.5);
       if(helmet?.material?.color)helmet.material.color.setHex(helmetColors[Math.max(0,Math.min(7,pilotIndex))]);
+      pilotSuitMaterial.color.setHex(suitColors[Math.max(0,Math.min(7,pilotIndex))]);
     }
     function applyVariant() {
       const names = ["COMETA MINI","BOOMER X","TURBO TIKI","RAPTOR R","CLOUD NINE","MAGMA M8","PIXEL POP","JUNGLE JET","AQUA DASH","NOVA BUG","THUNDER KID","APEX KART"];
