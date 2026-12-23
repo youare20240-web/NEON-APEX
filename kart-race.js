@@ -416,6 +416,7 @@
     if(!select)return;
     const unlocked=Math.min(7,Math.max(3,3+wins));
     [...select.options].forEach((opt,i)=>{opt.disabled=i>=unlocked;opt.textContent=opt.textContent.replace(/ · BLOQUEADO$/,"");if(i>=unlocked)opt.textContent+=" · BLOQUEADO";});
+    window.dispatchEvent(new Event("na:tracks-updated"));
   }
   function launchRace(){
     if(!renderer)return;
