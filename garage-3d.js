@@ -98,6 +98,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     const lampMaterial = new MeshStandardMaterial({
       color: 0xe9ffff, emissive: 0x00dfff, emissiveIntensity: 2.2
     });
+    const decalMaterial = new MeshStandardMaterial({ color: 0x00e5ff, metalness: .48, roughness: .28, emissive: 0x003344, emissiveIntensity: .35 });
     const rearLampMaterial = new MeshStandardMaterial({
       color: 0xffd0e7, emissive: 0xff2e79, emissiveIntensity: 1.5
     });
@@ -157,9 +158,9 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     const spoiler = new Group();
     car.add(spoiler);
     const decals=new Group();car.add(decals);
-    addBox(decals,-.58,.82,.12,.075,.035,2.2,rimMaterial);
-    addBox(decals,.58,.82,.12,.075,.035,2.2,rimMaterial);
-    const frontStripe=addBox(decals,0,.91,1.52,.12,.035,.68,lampMaterial);
+    addBox(decals,-.58,.82,.12,.075,.035,2.2,decalMaterial);
+    addBox(decals,.58,.82,.12,.075,.035,2.2,decalMaterial);
+    const frontStripe=addBox(decals,0,.91,1.52,.12,.035,.68,decalMaterial);
     frontStripe.rotation.x=-.06;
     addBox(spoiler, 0, 1.08, -1.35, 1.55, .08, .32, accentMaterial);
     addBox(spoiler, -.48, .92, -1.35, .07, .3, .07, rimMaterial);
@@ -216,6 +217,8 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     function syncCustomization() {
       const wheelStyle=document.getElementById("wheelStyle")?.value||"sport";
       const pattern=document.getElementById("kartPattern")?.value||"stripe";
+      const decalColor=document.getElementById("decalColor")?.value||localStorage.getItem("na-decal-color")||"#00e5ff";
+      try{decalMaterial.color.set(decalColor);decalMaterial.emissive.set(decalColor);}catch{}
       if(wheelStyle==="neon"){rimMaterial.color.set(0x7af6ff);rimMaterial.emissive.set(0x2bdfff);rimMaterial.emissiveIntensity=.9;}
       else if(wheelStyle==="offroad"){rimMaterial.color.set(0xb7b9a7);rimMaterial.emissive.set(0x302a1b);rimMaterial.emissiveIntensity=.12;}
       else{rimMaterial.color.set(0x9deaff);rimMaterial.emissive.set(0x164e79);rimMaterial.emissiveIntensity=.35;}
@@ -270,7 +273,8 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
 
     const observer = new MutationObserver(() => { paintFromSelection(); applyVariant(); });
     observer.observe(preview, { attributes: true, attributeFilter: ["style"] });
-    ["wheelStyle","kartPattern","pilotSelect"].forEach(id=>document.getElementById(id)?.addEventListener("change",syncCustomization));
+    ["wheelStyle","kartPattern","pilotSelect","decalColor"].forEach(id=>document.getElementById(id)?.addEventListener("change",syncCustomization));
+    window.addEventListener("na:decal-color",syncCustomization);
     const nameObserver = new MutationObserver(applyVariant);
     const nameNode = document.getElementById("carName");
     if (nameNode) nameObserver.observe(nameNode, { childList: true, characterData: true, subtree: true });
