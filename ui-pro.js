@@ -235,8 +235,9 @@
       } catch { showToast("EL MODO PANTALLA COMPLETA NO ESTÁ DISPONIBLE"); }
     });
 
-    $("exit")?.addEventListener("click", e => {
-      const btn = e.currentTarget;
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("#exit");
+      if (!btn) return;
       const original = btn.onclick;
       if (original) {
         e.preventDefault();
