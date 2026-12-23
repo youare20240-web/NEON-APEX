@@ -4,7 +4,8 @@
   const canvas=document.getElementById("heroKartCanvas");
   const stage=canvas?.closest(".hero-stage");
   if(!canvas||!stage)return;
-  let THREE,renderer,scene,camera,frame=0,last=0,visible=false;
+  let THREE,renderer,scene,camera,frame=0,last=0,visible=false,stageVisible=false;
+  const intro=document.getElementById("intro");
   let reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("na-reduce-motion");
   try {
     THREE=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
@@ -88,7 +89,7 @@
     for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*16;positions[i*3+1]=Math.random()*7;positions[i*3+2]=-12-Math.random()*16;velocities.push(.6+Math.random()*1.4);}
     const particleGeo=new BufferGeometry();particleGeo.setAttribute("position",new Float32BufferAttribute(positions,3));
     const particles=new Points(particleGeo,new PointsMaterial({color:0x91eaff,size:.075,transparent:true,opacity:.72,depthWrite:false}));scene.add(particles);
-    function size(){const rect=stage.getBoundingClientRect();const w=Math.max(1,rect.width),h=Math.max(1,rect.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<650?1:1.35));renderer.setSize(w,h,false);}
+    function size(){const rect=canvas.getBoundingClientRect();const w=Math.max(1,rect.width),h=Math.max(1,rect.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<650?1:1.35));renderer.setSize(w,h,false);}
     function render(time){
       frame=0;if(!visible||document.hidden)return;
       const dt=last?Math.min(.04,(time-last)/1000):.016;last=time;
@@ -99,13 +100,23 @@
       renderer.render(scene,camera);
       if(!reduceMotion)frame=requestAnimationFrame(render);
     }
-    const io=new IntersectionObserver(entries=>{visible=!!entries[0]?.isIntersecting;if(visible&&!frame){last=0;size();frame=requestAnimationFrame(render);}else if(!visible&&frame){cancelAnimationFrame(frame);frame=0;}},{threshold:.03});
+    function syncIntroPresentation(){
+      const introOpen=!!intro&&!intro.classList.contains("hide");
+      document.body.classList.toggle("na-intro-open",introOpen);
+      visible=stageVisible||introOpen;
+      if(visible&&!document.hidden&&!frame){last=0;size();frame=requestAnimationFrame(render);}
+      else if((!visible||document.hidden)&&frame){cancelAnimationFrame(frame);frame=0;}
+    }
+    const introObserver=new MutationObserver(syncIntroPresentation);
+    if(intro)introObserver.observe(intro,{attributes:true,attributeFilter:["class"]});
+    const io=new IntersectionObserver(entries=>{stageVisible=!!entries[0]?.isIntersecting;syncIntroPresentation();},{threshold:.03});
     io.observe(stage);
-    const ro=new ResizeObserver(size);ro.observe(stage);
-    document.addEventListener("visibilitychange",()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}else if(!document.hidden&&visible&&!frame){last=0;frame=requestAnimationFrame(render);}});
+    const ro=new ResizeObserver(size);ro.observe(stage);ro.observe(canvas);
+    document.addEventListener("visibilitychange",syncIntroPresentation);
     window.addEventListener("na:graphics",e=>{const q=e.detail?.quality||"standard";renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==="low"?.85:q==="high"?1.5:1.2));reduceMotion=document.documentElement.classList.contains("na-reduce-motion")||matchMedia("(prefers-reduced-motion: reduce)").matches;size();if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
     matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",()=>{reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
     size();
+    syncIntroPresentation();
   } catch(error) {
     console.warn("NEON APEX hero 3D scene unavailable:",error);
     stage?.classList.add("hero-stage-fallback");
