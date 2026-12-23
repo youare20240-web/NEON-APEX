@@ -329,7 +329,7 @@ function openWorld(){
     buildCity();createRain();player=createCar(localStorage.getItem("na-color")||0x00cfff,false);player.position.set(0,0,-5);
     for(let i=0;i<10;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3],mesh=createCar(colors[i%colors.length],true);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2});}
     clock=new THREE.Clock();setWeather("clear");updateWorldLighting(0);
-    resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(window.innerWidth,window.innerHeight,false);};
+    resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.8:1.35;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q!=="low"&&window.innerWidth>700;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
     window.addEventListener("resize",resizeHandler);window.addEventListener("keydown",keyDown);window.addEventListener("keyup",keyUp);
     announce("MUNDO ABIERTO · EXPLORA NIGHT CITY");window.dispatchEvent(new Event("na:world-loaded"));raf=requestAnimationFrame(loop);
   }catch(error){console.error("NEON APEX open world:",error);window.dispatchEvent(new Event("na:world-failed"));announce("No se pudo iniciar el mundo 3D. Comprueba WebGL y la conexión.");setTimeout(close,2400);}
@@ -352,6 +352,7 @@ window.addEventListener("na:graphics", event => {
   const ratio = quality === "low" ? .85 : quality === "high" ? 1.8 : 1.35;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
   renderer.shadowMap.enabled = quality !== "low" && window.innerWidth > 700;
+  if (sunLight) sunLight.castShadow = renderer.shadowMap.enabled;
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
 window.addEventListener("na:open-world",()=>openWorld());
