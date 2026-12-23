@@ -100,45 +100,50 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     }
 
     // Stylized original sport body built from 3D geometry, not a flat image.
-    const chassis = addBox(car, 0, .75, 0, 2.22, .58, 4.25, bodyMaterial);
-    const nose = addBox(car, 0, .73, 1.92, 2.08, .35, .6, bodyMaterial);
+    const chassis = addBox(car, 0, .62, 0, 1.82, .38, 2.95, bodyMaterial);
+    const nose = addBox(car, 0, .67, 1.34, 1.76, .28, .72, bodyMaterial);
     nose.rotation.x = -.06;
-    const cabin = addBox(car, 0, 1.27, -.28, 1.72, .68, 2.12, glassMaterial);
-    cabin.rotation.x = -.025;
-    addBox(car, 0, 1.63, -.32, 1.54, .12, 1.82, accentMaterial);
-    addBox(car, 0, .48, 2.04, 2.12, .16, .28, accentMaterial);
-    addBox(car, 0, .44, -2.05, 2.22, .2, .28, accentMaterial);
-    addBox(car, 0, .98, -2.02, 2.25, .16, .18, accentMaterial);
+    addBox(car, 0, .95, -.33, 1.02, .38, .92, accentMaterial);
+    addBox(car, 0, 1.12, -.83, .96, .72, .2, accentMaterial);
+    addBox(car, 0, .39, 1.66, 2.05, .16, .22, accentMaterial);
+    addBox(car, 0, .38, -1.54, 1.95, .18, .2, accentMaterial);
+    const driverHead = new Mesh(new SphereGeometry(.32, 20, 16), new MeshStandardMaterial({color:0xffd18c,roughness:.65}));
+    driverHead.position.set(0,1.48,-.38);car.add(driverHead);
+    const helmet = new Mesh(new SphereGeometry(.38, 20, 16), new MeshStandardMaterial({color:0xffdf55,roughness:.28,metalness:.18}));
+    helmet.position.set(0,1.62,-.42);car.add(helmet);
+    addBox(car,0,1.56,-.06,.53,.12,.08,lampMaterial);
+    const steering = new Mesh(new TorusGeometry(.23,.05,8,24),rimMaterial);
+    steering.position.set(0,1.22,.42);steering.rotation.x=.72;car.add(steering);
     const wheels = [];
-    for (const x of [-1.12, 1.12]) {
-      for (const z of [-1.42, 1.42]) {
-        const wheel = new Mesh(new CylinderGeometry(.48, .48, .32, 32), tireMaterial);
+    for (const x of [-1.02, 1.02]) {
+      for (const z of [-.98, .98]) {
+        const wheel = new Mesh(new CylinderGeometry(.43, .43, .36, 32), tireMaterial);
         wheel.rotation.z = Math.PI / 2;
         wheel.position.set(x, .48, z);
         car.add(wheel);
-        const rim = new Mesh(new CylinderGeometry(.27, .27, .34, 24), rimMaterial);
+        const rim = new Mesh(new CylinderGeometry(.24, .24, .38, 24), rimMaterial);
         rim.rotation.z = Math.PI / 2;
         rim.position.copy(wheel.position);
         car.add(rim);
-        const hub = new Mesh(new CylinderGeometry(.09, .09, .35, 16), accentMaterial);
+        const hub = new Mesh(new CylinderGeometry(.085, .085, .4, 16), accentMaterial);
         hub.rotation.z = Math.PI / 2;
         hub.position.copy(wheel.position);
         car.add(hub);
         wheels.push(wheel);
       }
     }
-    for (const x of [-.72, .72]) {
-      addBox(car, x, .86, 2.23, .42, .1, .06, lampMaterial);
-      addBox(car, x, .81, -2.23, .42, .12, .06, rearLampMaterial);
-      const sideGlow = new Mesh(new BoxGeometry(.06, .08, 2.7), lampMaterial);
-      sideGlow.position.set(x * 1.4, .44, 0);
+    for (const x of [-.56, .56]) {
+      addBox(car, x, .75, 1.72, .32, .1, .06, lampMaterial);
+      addBox(car, x, .66, -1.52, .28, .1, .06, rearLampMaterial);
+      const sideGlow = new Mesh(new BoxGeometry(.055, .07, 1.85), lampMaterial);
+      sideGlow.position.set(x * 1.65, .43, 0);
       car.add(sideGlow);
     }
     const spoiler = new Group();
     car.add(spoiler);
-    addBox(spoiler, 0, 1.48, -1.88, 1.9, .09, .46, accentMaterial);
-    addBox(spoiler, -.62, 1.27, -1.88, .08, .42, .08, rimMaterial);
-    addBox(spoiler, .62, 1.27, -1.88, .08, .42, .08, rimMaterial);
+    addBox(spoiler, 0, 1.08, -1.35, 1.55, .08, .32, accentMaterial);
+    addBox(spoiler, -.48, .92, -1.35, .07, .3, .07, rimMaterial);
+    addBox(spoiler, .48, .92, -1.35, .07, .3, .07, rimMaterial);
 
     camera.position.set(6.7, 4.1, 7.4);
     camera.lookAt(0, .8, 0);
