@@ -71,7 +71,8 @@ function createUI() {
   `;
   document.getElementById("na-openworld-style")?.remove(); document.head.appendChild(style); document.body.appendChild(root);
   mapCtx = $("na-world-map").getContext("2d");
-  $("na-world-exit").onclick = close; $("na-world-exit2").onclick = close;
+  $("na-world-exit").onclick = () => window.NAConfirm ? window.NAConfirm("Volverás al menú principal. La sesión de conducción libre terminará.", close, "¿SALIR DEL MUNDO ABIERTO?") : close();
+  $("na-world-exit2").onclick = () => window.NAConfirm ? window.NAConfirm("Volverás al menú principal. La sesión de conducción libre terminará.", close, "¿SALIR DEL MUNDO ABIERTO?") : close();
   $("na-world-resume").onclick = () => { paused = false; $("na-world-pause").classList.remove("show"); };
   $("na-world-camera").onclick = toggleCamera; $("na-world-lights").onclick = toggleLights;
   $("na-world-weather").onchange = e => setWeather(e.target.value);
@@ -309,16 +310,18 @@ function keyUp(e){
 }
 function openWorld(){
   if(active)return;
-  if(!window.WebGL2RenderingContext){alert("Este navegador necesita WebGL 2 para abrir el mundo 3D.");return;}
+  window.dispatchEvent(new Event("na:world-loading"));
+  if(!window.WebGL2RenderingContext){window.dispatchEvent(new Event("na:world-failed"));alert("Este navegador necesita WebGL 2 para abrir el mundo 3D.");return;}
   active=true;paused=false;speed=0;fuel=100;gear=1;worldSeconds=22*3600+40*60;held=Object.create(null);firstPerson=false;headlights=false;
   createUI();
   try{
     if(!THREE)throw new Error("No se ha cargado el motor 3D.");
     scene=new THREE.Scene();scene.background=new THREE.Color(0x07101d);scene.fog=new THREE.FogExp2(0x07101d,.00135);
     camera=new THREE.PerspectiveCamera(65,window.innerWidth/window.innerHeight,.1,1200);
-    renderer=new THREE.WebGLRenderer({canvas:$("na-world-view"),antialias:window.innerWidth>700,powerPreference:"high-performance"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(window.innerWidth,window.innerHeight,false);
-    renderer.shadowMap.enabled=window.innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+    const quality=document.documentElement.dataset.quality||"standard";
+    renderer=new THREE.WebGLRenderer({canvas:$("na-world-view"),antialias:quality==="high"&&window.innerWidth>700,powerPreference:"high-performance"});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==="low"?.85:quality==="high"?1.8:1.35));renderer.setSize(window.innerWidth,window.innerHeight,false);
+    renderer.shadowMap.enabled=quality!=="low"&&window.innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
     hemiLight=new THREE.HemisphereLight(0x9ab8e8,0x101927,1.2);scene.add(hemiLight);
     sunLight=new THREE.DirectionalLight(0x8db7ff,1.4);sunLight.position.set(-80,120,70);sunLight.castShadow=window.innerWidth>700;
     sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
@@ -328,8 +331,8 @@ function openWorld(){
     clock=new THREE.Clock();setWeather("clear");updateWorldLighting(0);
     resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(window.innerWidth,window.innerHeight,false);};
     window.addEventListener("resize",resizeHandler);window.addEventListener("keydown",keyDown);window.addEventListener("keyup",keyUp);
-    announce("MUNDO ABIERTO · EXPLORA NIGHT CITY");raf=requestAnimationFrame(loop);
-  }catch(error){console.error("NEON APEX open world:",error);announce("No se pudo iniciar el mundo 3D. Comprueba WebGL y la conexión.");setTimeout(close,2400);}
+    announce("MUNDO ABIERTO · EXPLORA NIGHT CITY");window.dispatchEvent(new Event("na:world-loaded"));raf=requestAnimationFrame(loop);
+  }catch(error){console.error("NEON APEX open world:",error);window.dispatchEvent(new Event("na:world-failed"));announce("No se pudo iniciar el mundo 3D. Comprueba WebGL y la conexión.");setTimeout(close,2400);}
 }
 function loop(t){
   if(!active||!renderer)return;raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.045);
@@ -342,14 +345,23 @@ function close(){
   if(renderer){renderer.dispose();scene?.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}
   root?.remove();document.getElementById("na-openworld-style")?.remove();root=renderer=scene=camera=player=rainPoints=null;traffic=[];buildings=[];buildingBounds.length=0;held=Object.create(null);
 }
+
+window.addEventListener("na:graphics", event => {
+  if (!renderer) return;
+  const quality = event.detail?.quality || document.documentElement.dataset.quality || "standard";
+  const ratio = quality === "low" ? .85 : quality === "high" ? 1.8 : 1.35;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
+  renderer.shadowMap.enabled = quality !== "low" && window.innerWidth > 700;
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+});
 window.addEventListener("na:open-world",()=>openWorld());
 document.addEventListener("DOMContentLoaded",()=>{
   const launch=document.getElementById("openWorld");
   if(launch)launch.addEventListener("click",()=>{
-    if(!THREE){const wait=setInterval(()=>{if(THREE){clearInterval(wait);openWorld();}else if(window.NAOpenWorldReady===false){clearInterval(wait);alert("No se pudo cargar el motor 3D. Revisa tu conexión a Internet.");}},120);setTimeout(()=>{if(!THREE){clearInterval(wait);alert("El motor 3D tardó demasiado en cargar. Reintenta con conexión estable.");}},12000);}
+    if(!THREE){window.dispatchEvent(new Event("na:world-loading"));const wait=setInterval(()=>{if(THREE){clearInterval(wait);openWorld();}else if(window.NAOpenWorldReady===false){clearInterval(wait);window.dispatchEvent(new Event("na:world-failed"));alert("No se pudo cargar el motor 3D. Revisa tu conexión a Internet.");}},120);setTimeout(()=>{if(!THREE){clearInterval(wait);window.dispatchEvent(new Event("na:world-failed"));alert("El motor 3D tardó demasiado en cargar. Reintenta con conexión estable.");}},12000);}
     else openWorld();
   });
 });
 import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
   .then(module=>{THREE=module;window.NAOpenWorldReady=true;})
-  .catch(error=>{console.error("Three.js no pudo cargarse",error);window.NAOpenWorldReady=false;});
+  .catch(error=>{console.error("Three.js no pudo cargarse",error);window.NAOpenWorldReady=false;window.dispatchEvent(new Event("na:world-failed"));});
