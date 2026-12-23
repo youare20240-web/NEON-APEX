@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#05090d"><title>NEON APEX — Midnight Motorsport</title>
+<meta name="theme-color" content="#05090d"><title>NEON APEX — 3D Kart Grand Prix</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;600;700;800&display=swap');
 :root{--bg:#05090d;--panel:#0b141c;--cyan:#00e5ff;--red:#ff385b;--muted:#91a7b2;--white:#effbff}
@@ -286,6 +286,84 @@ html[data-quality=high] .panel{box-shadow:0 18px 55px #0009,0 0 26px #795cff25}
 @media(max-width:980px){.app-header{height:auto;min-height:68px;grid-template-columns:auto 1fr;gap:10px}.main-nav{grid-row:2;grid-column:1/-1;justify-content:flex-start;overflow:auto}.site-actions{justify-self:end}.nav-link{padding:8px 10px}}
 @media(max-width:650px){header.app-header{height:auto;min-height:60px;grid-template-columns:auto 1fr;padding:9px 12px;gap:6px}.app-header>.logo{align-self:center}.main-nav{display:none;grid-row:2;grid-column:1/-1;flex-wrap:wrap;padding:6px 0}.main-nav.open{display:flex}.nav-menu-toggle{display:inline-block}.site-actions{gap:4px}.site-actions .status{display:none}.header-action{font-size:8px;padding:8px 7px}.settings-grid{grid-template-columns:1fr}.na-dialog-backdrop{padding:8px}.na-dialog{padding:18px;max-height:92vh}.profile-stats b{font-size:22px}.na-ui-toast{bottom:14px}.dialog-secondary,.dialog-primary{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){.loading-orbit span,.loading-line i{animation:none!important}.na-loading,.na-ui-toast,.na-dialog-backdrop{transition:none!important}}
+
+/* NEON APEX — 3D KART GRAND PRIX */
+:root{--kart-yellow:#ffe45c;--kart-pink:#ff65bd;--kart-green:#70ff99}
+#menu .hero h1 span{color:var(--kart-yellow);text-shadow:0 0 34px #ffcf4b66}
+#menu .hero .tag{color:#7cffb6}
+#garageSection{background:linear-gradient(145deg,#132536,#121528 55%,#21162b);border-color:#ffffff2b}
+#garageSection>h2{font-size:35px}
+#garageSection .start{background:linear-gradient(100deg,#ffe45c,#ff8f5a);color:#28160c;box-shadow:0 9px 30px #ff9a4055}
+.kart-custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kart-custom-grid label{min-width:0}
+.kart-custom-grid .track-select{margin:0}
+.kart-custom-grid .setting-label{margin-bottom:6px}
+#race{background:#071019;isolation:isolate;touch-action:none}
+#race #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#race .kart-hud{grid-template-columns:repeat(4,minmax(0,1fr));z-index:2;pointer-events:none}
+#race .hudbox{background:#061a24d9;border:1px solid #ffffff36;border-radius:12px;box-shadow:0 8px 26px #0005}
+#race .hudbox.center{text-align:center}
+#race .hudbox.right{text-align:right}
+#race .hudbox .big{font-size:clamp(20px,3vw,34px);color:#fff36c;text-shadow:0 0 16px #ffdb4b55}
+#race .hudbox span{color:#d8e8ed}
+#race .lap-number{font-size:clamp(14px,2vw,22px)!important;letter-spacing:1px}
+#race .progress-wrap{top:77px;left:22px;right:22px;height:7px;border:1px solid #fff5;background:#07101caa}
+#race .progress-fill{background:linear-gradient(90deg,#6effa4,#ffe45c,#ff69c5);box-shadow:0 0 16px #ffe45c}
+#race .race-track{top:91px;left:24px;padding:7px 11px;background:#06131bcc;border:1px solid #ffffff2a;border-radius:20px;color:#edfbff;font-weight:900}
+#race .nitro-ui{top:132px;left:22px;width:210px;border-radius:12px;background:#06131bdc;border-color:#ffe45c99;box-shadow:0 8px 25px #0005}
+#race .nitro-head b{color:#ffe45c}
+#race .nitro-track div{background:linear-gradient(90deg,#55e9ff,#ffe45c,#ff7c4c);box-shadow:0 0 14px #ffe45c}
+.kart-item-badge{position:absolute;top:132px;right:22px;z-index:2;min-width:140px;padding:12px 17px;border-radius:12px;text-align:center;background:#291b43dd;border:1px solid #d6a5ff;color:#fff;font:900 13px 'Barlow Condensed';letter-spacing:2px;box-shadow:0 6px 25px #0005}
+.kart-item-badge[data-item="boost"]{border-color:#ffe45c;color:#ffe45c}
+.kart-item-badge[data-item="shell"]{border-color:#ff6578;color:#ff9eae}
+.kart-item-badge[data-item="shield"]{border-color:#63eaff;color:#63eaff}
+.kart-item-badge[data-item="trap"]{border-color:#b89aff;color:#cebaff}
+#race .countdown{z-index:3;font-size:clamp(120px,24vw,240px);font-family:'Barlow Condensed';font-weight:900;color:#fff36c;text-shadow:0 0 18px #ff8e31,0 0 55px #ffdf57}
+#race .help{z-index:2;bottom:22px;left:22px;padding:12px 15px;border-radius:12px;border:1px solid #ffffff32;background:#07131dcc;color:#f0fbff;font-weight:800;letter-spacing:.5px;line-height:1.9}
+#race .exit{z-index:4;bottom:20px;right:22px;border-radius:30px;background:#281b2de8;border-color:#ffffff66}
+.kart-pause-button{position:absolute;z-index:4;right:22px;top:132px;width:46px;height:46px;border:1px solid #fff8;border-radius:50%;background:#07131dcc;color:white;font-size:20px}
+.kart-pause{position:absolute;z-index:12;inset:0;display:none;place-items:center;background:#07101bd9;backdrop-filter:blur(12px)}
+.kart-pause.show{display:grid}
+.kart-pause-card{width:min(360px,90vw);padding:30px;text-align:center;border-radius:22px;background:#14263a;border:1px solid #75eaff;box-shadow:0 18px 70px #0009}
+.kart-pause-card span{color:#ffe45c;font-weight:900;letter-spacing:4px}
+.kart-pause-card h2{font:900 54px 'Barlow Condensed';margin:12px}
+.kart-pause-card button{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:8px;background:#ffe45c;color:#181827;font-weight:900}
+.kart-engine-error{position:absolute;z-index:20;inset:0;display:grid;place-content:center;gap:12px;padding:25px;text-align:center;background:#07111d;color:#fff}
+.kart-engine-error b{font:900 34px 'Barlow Condensed';color:#ffdc58}
+.kart-engine-error span{max-width:500px;line-height:1.6;color:#c5d5e0}
+.kart-result{border-radius:20px;background:linear-gradient(145deg,#122c3e,#271b3d);border:2px solid #ffe45c;box-shadow:0 20px 70px #000b}
+.kart-result h2{font-size:clamp(54px,11vw,84px);color:#ffe45c;text-shadow:0 0 25px #ff9d4c77}
+.kart-result .start{border-radius:8px;background:linear-gradient(100deg,#ffe45c,#ff8d58);color:#2b1c12}
+#race .touch.kart-touch{z-index:3;display:none;left:12px;right:12px;bottom:14px;gap:8px;grid-template-columns:repeat(4,1fr);justify-items:center;pointer-events:none}
+#race .kart-touch button{pointer-events:auto;width:min(66px,18vw);height:min(66px,18vw);border:1px solid #8ceeffbb;background:#071a2cdd;color:#fff;border-radius:18px;font-size:25px;font-weight:900;box-shadow:0 7px 18px #0007;touch-action:none;user-select:none;-webkit-user-select:none}
+#race .kart-touch button.pressed{transform:scale(.94);background:#ffe45c;color:#24172b;border-color:#fff}
+#race #driftTouch{border-color:#d29aff;color:#e3c2ff}
+#race #nitroTouch{border-color:#ffe45c;color:#ffe45c}
+#race #itemTouch{border-color:#ff75c7;color:#ff98d6}
+#race #jumpTouch{border-color:#7cff9e;color:#a6ffba}
+@media(max-width:750px){
+ .kart-custom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #race .kart-hud{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;gap:5px}
+ #race .hudbox{padding:7px 5px}
+ #race .hudbox span{font-size:7px;letter-spacing:.5px;margin-top:3px}
+ #race .hudbox .big{font-size:18px}
+ #race .lap-number{font-size:11px!important}
+ #race .progress-wrap{top:64px;left:10px;right:10px}
+ #race .race-track{top:77px;left:10px;font-size:8px}
+ #race .nitro-ui{top:116px;left:10px;width:145px;padding:8px}
+ #race .kart-item-badge{top:116px;right:10px;min-width:100px;padding:8px 10px;font-size:10px}
+ #race .kart-pause-button{top:171px;right:10px;width:40px;height:40px}
+ #race .touch.kart-touch{display:grid}
+ #race .help{display:none}
+ #race .exit{bottom:165px;right:10px;padding:9px 13px;font-size:11px}
+ #race .kart-touch button{width:min(58px,19vw);height:min(58px,19vw);font-size:21px}
+}
+@media(max-width:400px){
+ #race .kart-hud .hudbox .big{font-size:15px}
+ #race .nitro-ui{width:128px}
+ #race .kart-item-badge{min-width:90px}
+ #race .kart-touch button{width:54px;height:54px}
+}
 </style>
 </head>
 <body>
@@ -330,7 +408,7 @@ html[data-quality=high] .panel{box-shadow:0 18px 55px #0009,0 0 26px #795cff25}
  <div class="site-actions"><div class="status">● SYSTEM ONLINE</div><button class="header-action" id="replayIntro">INTRO ↻</button><button class="header-action" id="toggleIntro" aria-pressed="true">INTRO: ON</button><button class="header-action" id="navFullscreen" aria-label="Pantalla completa">⛶</button><button class="header-action nav-menu-toggle" id="navMenuToggle" aria-expanded="false" aria-label="Abrir menú">☰</button></div>
 </header>
 <main id="menu">
- <section class="hero"><div><div class="tag">MIDNIGHT MOTORSPORT</div><h1>OWN THE <span>NIGHT.</span></h1><p class="muted">Carreras nocturnas. Máquinas de alto rendimiento. Una sola línea de meta.</p></div><svg class="hero-art" viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="#0b202b" stroke="#00e5ff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#103344" stroke="#6cf5ff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><path d="M48 143 L145 137 M470 136 L562 146" stroke="#ff385b" stroke-width="5"/></svg></section>
+ <section class="hero"><div><div class="tag">ARCADE KART GRAND PRIX · 3D</div><h1>RACE TO THE <span>APEX.</span></h1><p class="muted">Pilotos originales, karts personalizables y circuitos llenos de vida. Derrapa, salta, consigue objetos y lucha por el podio en un Grand Prix 3D.</p></div><svg class="hero-art" viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="#0b202b" stroke="#00e5ff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#103344" stroke="#6cf5ff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><path d="M48 143 L145 137 M470 136 L562 146" stroke="#ff385b" stroke-width="5"/></svg></section>
  <section class="world-entry panel">
   <div class="world-entry-copy"><div class="tag">NEW MODE · 3D FREE ROAM</div><h2>NIGHT CITY <span>OPEN WORLD</span></h2>
   <p>Sal de la parrilla y explora una ciudad futurista. Conduce libremente, descubre avenidas, encuentra tráfico y visita NOVA FUEL o APEX GARAGE.</p>
@@ -338,8 +416,8 @@ html[data-quality=high] .panel{box-shadow:0 18px 55px #0009,0 0 26px #795cff25}
   <div class="world-entry-action"><div class="world-orbit"><div class="world-orbit-core">3D</div></div>
   <button id="openWorld" class="world-launch">EXPLORAR NIGHT CITY <b>↗</b></button><small>PC · MÓVIL · TECLADO · CONTROLES TÁCTILES</small></div>
 </section>
-<section class="panel" id="garageSection"><div class="tag">01 / YOUR MACHINE</div><h2>ELIGE TU COCHE</h2><div class="garage"><div class="car-preview" id="preview"><svg viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="var(--car,#00e5ff)" stroke="#dffcff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#08212a" stroke="#bafaff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/></svg><canvas id="garage3d" aria-label="Vista 3D interactiva del coche"></canvas></div><div><div class="garage-view-controls" aria-label="Ángulos de cámara del garaje"><button class="view-chip active" data-garage-view="auto">AUTO</button><button class="view-chip" data-garage-view="front">FRONT</button><button class="view-chip" data-garage-view="side">SIDE</button><button class="view-chip" data-garage-view="rear">REAR</button></div><h2 id="carName">VORTEX GT</h2><p class="muted" id="carDesc">GT / BALANCE DEPORTIVO</p><div class="controls" id="cars"><button class="chip active">VORTEX GT</button><button class="chip">PHANTOM X</button><button class="chip">NOCTURNE R</button></div><div class="tag">COLOR</div><div class="controls palette" id="colors"><button class="swatch active" aria-label="Cian" title="Cian" style="background:#00e5ff"></button><button class="swatch" aria-label="Rojo" title="Rojo" style="background:#ff315b"></button><button class="swatch" aria-label="Blanco" title="Blanco" style="background:#e8f4f7"></button><button class="swatch" aria-label="Verde" title="Verde" style="background:#a6ff4d"></button><button class="swatch" aria-label="Amarillo" title="Amarillo" style="background:#ffe44d"></button><button class="swatch" aria-label="Naranja" title="Naranja" style="background:#ff8a24"></button><button class="swatch" aria-label="Morado" title="Morado" style="background:#9b5cff"></button><button class="swatch" aria-label="Rosa" title="Rosa" style="background:#ff5ec4"></button><button class="swatch" aria-label="Azul eléctrico" title="Azul eléctrico" style="background:#377dff"></button><button class="swatch" aria-label="Lima" title="Lima" style="background:#b8ff35"></button><label class="custom-swatch" title="Elegir color personalizado">＋<input id="customColor" type="color" value="#00e5ff" aria-label="Elegir color personalizado"></label></div><div class="tag">CIRCUITO</div><select class="track-select" id="track"><option value="coast">NEON COASTLINE · CIUDAD</option><option value="obsidian">OBSIDIAN RING · AUTOPISTA</option><option value="crimson">CRIMSON VALLEY · MONTAÑA</option><option value="rain">MONSOON DISTRICT · LLUVIA</option><option value="tunnel">INFINITY TUNNEL · NEÓN</option></select><div class="setting-row"><div><label class="setting-label" for="difficulty">DIFICULTAD</label><select class="track-select" id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="elite">ELITE</option></select></div><div><span class="setting-label">RENDIMIENTO</span><div class="statbox"><div class="stat"><b id="statSpeed">92</b><small>VEL. MAX</small></div><div class="stat"><b id="statAccel">86</b><small>ACEL.</small></div><div class="stat"><b id="statGrip">89</b><small>AGARRE</small></div></div></div></div><button class="start" id="start">INICIAR CARRERA　 →</button></div></div></section>
- <p class="muted" style="font-size:11px;margin-top:16px">DEMO LOCAL · 12 coches · 5 circuitos · Nitro y derrapes · Rivales IA · Récords en este dispositivo.</p>
+<section class="panel" id="garageSection"><div class="tag">01 / YOUR MACHINE</div><h2>ELIGE TU KART</h2><div class="garage"><div class="car-preview" id="preview"><svg viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="var(--car,#00e5ff)" stroke="#dffcff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#08212a" stroke="#bafaff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/></svg><canvas id="garage3d" aria-label="Vista 3D interactiva del coche"></canvas></div><div><div class="garage-view-controls" aria-label="Ángulos de cámara del garaje"><button class="view-chip active" data-garage-view="auto">AUTO</button><button class="view-chip" data-garage-view="front">FRONT</button><button class="view-chip" data-garage-view="side">SIDE</button><button class="view-chip" data-garage-view="rear">REAR</button></div><h2 id="carName">COMETA MINI</h2><p class="muted" id="carDesc">KART LIGERO / CONTROL ÁGIL</p><div class="controls" id="cars"><button class="chip active">VORTEX GT</button><button class="chip">PHANTOM X</button><button class="chip">NOCTURNE R</button></div><div class="tag">COLOR</div><div class="controls palette" id="colors"><button class="swatch active" aria-label="Cian" title="Cian" style="background:#00e5ff"></button><button class="swatch" aria-label="Rojo" title="Rojo" style="background:#ff315b"></button><button class="swatch" aria-label="Blanco" title="Blanco" style="background:#e8f4f7"></button><button class="swatch" aria-label="Verde" title="Verde" style="background:#a6ff4d"></button><button class="swatch" aria-label="Amarillo" title="Amarillo" style="background:#ffe44d"></button><button class="swatch" aria-label="Naranja" title="Naranja" style="background:#ff8a24"></button><button class="swatch" aria-label="Morado" title="Morado" style="background:#9b5cff"></button><button class="swatch" aria-label="Rosa" title="Rosa" style="background:#ff5ec4"></button><button class="swatch" aria-label="Azul eléctrico" title="Azul eléctrico" style="background:#377dff"></button><button class="swatch" aria-label="Lima" title="Lima" style="background:#b8ff35"></button><label class="custom-swatch" title="Elegir color personalizado">＋<input id="customColor" type="color" value="#00e5ff" aria-label="Elegir color personalizado"></label></div><div class="kart-custom-grid"><label><span class="setting-label">PILOTO</span><select id="pilotSelect" class="track-select"><option value="0">KAI COMETA</option><option value="1">PIXEL</option><option value="2">NOVA</option><option value="3">TIKKI</option><option value="4">BOLT</option><option value="5">MIRA</option><option value="6">ROKO</option><option value="7">ZIG</option></select></label><label><span class="setting-label">RUEDAS</span><select id="wheelStyle" class="track-select"><option value="sport">SPORT</option><option value="neon">NEÓN</option><option value="offroad">TODO TERRENO</option></select></label><label><span class="setting-label">DISEÑO</span><select id="kartPattern" class="track-select"><option value="stripe">RAYO</option><option value="classic">CLÁSICO</option><option value="wing">ALERÓN PRO</option></select></label><label><span class="setting-label">MODO DE JUEGO</span><select id="gameMode" class="track-select"><option value="quick">CARRERA RÁPIDA · 8 KARTS</option><option value="cup">CAMPEONATO · 3 PRUEBAS</option><option value="tournament">TORNEO · 3 RONDAS</option><option value="time">CONTRARRELOJ</option><option value="challenge">DESAFÍO ESPECIAL</option></select></label></div><div class="tag">CIRCUITO</div><select class="track-select" id="track"><option value="jungle">JUNGLA TROPICAL</option><option value="temple">TEMPLO ANTIGUO</option><option value="beach">PLAYA PARADISÍACA</option><option value="volcano">VOLCÁN DE LAVA</option><option value="future">CIUDAD FUTURISTA</option><option value="neon">NEÓN NOCTURNO</option><option value="mountain">MONTAÑAS Y PUENTES</option></select><div class="setting-row"><div><label class="setting-label" for="difficulty">DIFICULTAD</label><select class="track-select" id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="elite">ELITE</option></select></div><div><span class="setting-label">RENDIMIENTO</span><div class="statbox"><div class="stat"><b id="statSpeed">92</b><small>VEL. MAX</small></div><div class="stat"><b id="statAccel">86</b><small>ACEL.</small></div><div class="stat"><b id="statGrip">89</b><small>AGARRE</small></div></div></div></div><button class="start" id="start">¡JUGAR GRAND PRIX!　 →</button></div></div></section>
+ <p class="muted" style="font-size:11px;margin-top:16px">12 KARTS ORIGINALES · 8 PILOTOS · 7 CIRCUITOS 3D · 8 PARTICIPANTES · DERRAPES · TURBO · OBJETOS · RÉCORDS LOCALES.</p>
 </main>
 <section class="na-dialog-backdrop" id="settingsDialog" aria-hidden="true">
  <div class="na-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -372,11 +450,33 @@ html[data-quality=high] .panel{box-shadow:0 18px 55px #0009,0 0 26px #795cff25}
 </section>
 <div class="na-loading" id="naLoading" aria-hidden="true"><div class="loading-orbit"><span></span></div><b id="naLoadingTitle">PREPARANDO NIGHT CITY</b><small id="naLoadingSub">INITIALIZING SYSTEMS</small><div class="loading-line"><i></i></div></div>
 <div class="na-ui-toast" id="naUiToast" role="status" aria-live="polite"></div>
-<div id="race"><canvas id="game"></canvas><div class="hud"><div class="hudbox"><div class="big"><strong id="speed">000</strong> <small style="font-size:12px">KM/H</small></div><span>VELOCIDAD</span></div><div class="hudbox center"><div class="big" id="timer">00:00.0</div><span>TIEMPO</span></div><div class="hudbox right"><div class="big" id="place">01 / 04</div><span>POSICIÓN</span></div></div><div class="progress-wrap"><div class="progress-fill" id="progress"></div></div><div class="race-track" id="raceTrack">NEON COASTLINE · 2.2 KM</div><div class="nitro-ui"><div class="nitro-head"><span>NITRO</span><b id="nitroPct">100%</b></div><div class="nitro-track"><div id="nitroFill"></div></div><small>SHIFT / TURBO · SPACE / DERRAPE</small></div><div id="countdown" class="countdown">3</div><div class="help">W / ↑ ACELERAR　 S / ↓ FRENAR<br>A / ← GIRAR　 D / → GIRAR</div><div class="touch"><button id="left">‹</button><button id="brake">↓</button><button id="gas">↑</button><button id="right">›</button><button id="driftTouch">〰</button><button id="nitroTouch">⚡</button></div><button class="exit" id="exit">SALIR　 ↗</button><div class="modal" id="result"><div class="result"><div class="tag">SESSION COMPLETE</div><h2>FINISH</h2><p id="resultText">Buen pilotaje.</p><div class="result-stats"><div><b id="finalTime">00:00.0</b><small>TIEMPO FINAL</small></div><div><b id="bestTime">—</b><small>MEJOR TIEMPO</small></div></div><button class="start" id="again">VOLVER AL GARAJE</button></div></div></div>
+<div id="race" aria-label="Carrera 3D de karts"><canvas id="game" aria-label="Circuito 3D y carrera"></canvas>
+ <div class="hud kart-hud">
+  <div class="hudbox"><div class="big"><strong id="speed">000</strong> <small style="font-size:12px">KM/H</small></div><span>VELOCIDAD</span></div>
+  <div class="hudbox center"><div class="big" id="timer">00:00.00</div><span>TIEMPO</span></div>
+  <div class="hudbox right"><div class="big" id="place">01 / 08</div><span>POSICIÓN</span></div>
+  <div class="hudbox right"><div class="big lap-number" id="lapCount">VUELTA 1 / 3</div><span>VUELTA</span></div>
+ </div>
+ <div class="progress-wrap"><div class="progress-fill" id="progress"></div></div>
+ <div class="race-track" id="raceTrack">JUNGLA TROPICAL · 3 VUELTAS</div>
+ <div class="nitro-ui"><div class="nitro-head"><span>TURBO</span><b id="nitroPct">100%</b></div><div class="nitro-track"><div id="nitroFill"></div></div><small>SHIFT / ⚡ · SPACE / DERRAPE</small></div>
+ <div class="kart-item-badge" id="itemBadge" data-item="none">SIN OBJETO</div>
+ <div id="countdown" class="countdown">3</div>
+ <div class="help">WASD / FLECHAS · CONDUCIR<br>SPACE · DERRAPE　 SHIFT · TURBO<br>X · SALTO / TRUCO　 E · USAR OBJETO</div>
+ <div class="touch kart-touch">
+  <button id="left" aria-label="Girar a la izquierda">◀</button><button id="right" aria-label="Girar a la derecha">▶</button>
+  <button id="brake" aria-label="Frenar">▼</button><button id="gas" aria-label="Acelerar">▲</button>
+  <button id="driftTouch" aria-label="Derrapar">〰</button><button id="nitroTouch" aria-label="Turbo">⚡</button>
+  <button id="jumpTouch" aria-label="Saltar y hacer acrobacias">↟</button><button id="itemTouch" aria-label="Usar objeto">★</button>
+ </div>
+ <button class="kart-pause-button" id="pauseKart" aria-label="Pausar carrera">Ⅱ</button>
+ <button class="exit" id="exit">SALIR　 ↗</button>
+ <div class="modal" id="result"><div class="result kart-result"><div class="tag">NEON APEX · GRAND PRIX</div><h2 id="resultTitle">¡META!</h2><p id="resultText">Buen pilotaje.</p><div class="result-stats"><div><b id="finalTime">00:00.00</b><small>TIEMPO FINAL</small></div><div><b id="bestTime">—</b><small>MEJOR TIEMPO</small></div></div><button class="start" id="again">VOLVER AL GARAJE</button></div></div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 $('enter').onclick=()=>$('intro').classList.add('hide');
-const cars=[['VORTEX GT','GT / BALANCE DEPORTIVO',255,92,86,89],['PHANTOM X','HYPER / VELOCIDAD MÁXIMA',285,99,91,78],['NOCTURNE R','TRACK / AGILIDAD EXTREMA',265,95,84,98],['AURORA S','SPORT / CONTROL PRECISO',248,88,91,95],['TITAN X','MUSCLE / POTENCIA BRUTA',270,94,98,76],['SPECTRE GT','HYPER / MOTOR ELÉCTRICO',292,100,95,83],['DRAGON R','TRACK / AGARRE DE CIRCUITO',260,91,89,100],['NOVA RS','SPORT / ACELERACIÓN',275,96,99,84],['ECLIPSE','GT / EQUILIBRIO TOTAL',258,90,90,91],['VORTEX XR','RALLY / TRACCIÓN',245,86,93,97],['PHANTOM Z','HYPER / VELOCIDAD EXTREMA',300,100,97,79],['APEX ONE','ULTIMATE / EDICIÓN ESPECIAL',310,100,100,100]];
+const cars=[['COMETA MINI','KART LIGERO / CONTROL ÁGIL',152,86,96,96],['BOOMER X','KART MUSCLE / EMPUJE FUERTE',158,92,88,82],['TURBO TIKI','KART TROPICAL / ACELERACIÓN',145,90,99,92],['RAPTOR R','KART TRACK / PRECISIÓN',155,91,90,98],['CLOUD NINE','KART FLOTANTE / ESTABILIDAD',148,88,92,100],['MAGMA M8','KART VOLCÁN / VELOCIDAD',162,96,85,78],['PIXEL POP','KART URBANO / EQUILIBRIO',150,90,94,91],['JUNGLE JET','KART RALLY / AGARRE',146,87,98,97],['AQUA DASH','KART MARINO / MANEJO',156,93,91,88],['NOVA BUG','MINI KART / SALIDA RÁPIDA',142,95,96,95],['THUNDER KID','KART TURBO / VELOCIDAD PUNTA',166,98,86,80],['APEX KART','EDICIÓN FINAL / TODO TERRENO',164,97,98,94]];
 let car=Number(localStorage.getItem('na-car')||0),color=localStorage.getItem('na-color')||'#00e5ff';
 $('cars').innerHTML=cars.map((v,i)=>'<button class="chip" data-car="'+i+'">'+v[0]+'</button>').join('');const carButtons=[...$('cars').children],colorButtons=[...$('colors').children];
 function setCar(i){car=i;carButtons.forEach((b,j)=>b.classList.toggle('active',i===j));$('carName').textContent=cars[i][0];$('carDesc').textContent=cars[i][1];$('statSpeed').textContent=cars[i][3];$('statAccel').textContent=cars[i][4];$('statGrip').textContent=cars[i][5];localStorage.setItem('na-car',String(i));}
@@ -499,4 +599,4 @@ $('replayIntro').onclick=()=>{introEnabled=true;localStorage.setItem('na-intro-e
 syncIntroButtons();
 window.addEventListener('na:intro-preference',e=>{introEnabled=!!e.detail?.enabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();if(!introEnabled)closeIntro();});
 if(introEnabled)beginIntro(true);else closeIntro();
-</script><script type="module" src="./open-world.js"></script><script src="./ui-pro.js" defer></script><script type="module" src="./garage-3d.js"></script></body></html>
+</script><script type="module" src="./kart-race.js"></script><script type="module" src="./open-world.js"></script><script src="./ui-pro.js" defer></script><script type="module" src="./garage-3d.js"></script></body></html>
