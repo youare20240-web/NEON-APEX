@@ -27,7 +27,8 @@
   scene.fog = new T.Fog(0x71d8ed, 150, 440);
   camera = new T.PerspectiveCamera(66, 1, .1, 1200);
   camera.position.set(0, 10, -18);
-  const initialQuality=document.documentElement.dataset.quality||"standard";\n  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,initialQuality==="low"?.85:initialQuality==="high"?1.55:1.2));
+  const initialQuality=document.documentElement.dataset.quality||"standard";
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,initialQuality==="low"?.85:initialQuality==="high"?1.55:1.2));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.shadowMap.enabled = initialQuality==="high"&&window.innerWidth>850;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -348,7 +349,9 @@
     nose.rotation.x=-.12;
     addMesh(group,new T.BoxGeometry(w*1.16,.19,.28),accentMat,0,.43,l*.52);
     addMesh(group,new T.BoxGeometry(w*.9,.2,.26),darkMat,0,.38,-l*.52);
-    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),darkMat,0,1.08,-.18);\n    addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,-w*.45,.63,-.04);addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,w*.45,.63,-.04);\n    addMesh(group,new T.BoxGeometry(w*.94,.1,.22),darkMat,0,.52,-l*.44);
+    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),darkMat,0,1.08,-.18);
+    addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,-w*.45,.63,-.04);addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,w*.45,.63,-.04);
+    addMesh(group,new T.BoxGeometry(w*.94,.1,.22),darkMat,0,.52,-l*.44);
     addMesh(group,new T.BoxGeometry(w*.54,.5,.18),accentMat,0,1.29,-.46);
     const driver=new T.Group();group.add(driver);
     const pilot=pilots[(isPlayer?getPilot():pilotIndex)%pilots.length];
@@ -464,7 +467,8 @@
     const badge=$("itemBadge");
     if(badge){badge.textContent=heldItem?({boost:"TURBO",bubble:"BURBUJA",gust:"RÁFAGA",shield:"ESCUDO"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
   }
-  function collectItem(item){\n    window.NAAudio?.sfx("pickup");
+  function collectItem(item){
+    window.NAAudio?.sfx("pickup");
     if(heldItem||!item.active)return;
     const choices=["boost","bubble","gust","shield"];
     heldItem=choices[Math.floor(Math.random()*choices.length)];
@@ -472,7 +476,8 @@
     updateItemBadge();
     if(window.NAToast)window.NAToast("OBJETO CONSEGUIDO: "+heldItem.toUpperCase());
   }
-  function useItem(){\n    window.NAAudio?.sfx("item");
+  function useItem(){
+    window.NAAudio?.sfx("item");
     if(!heldItem){if(window.NAToast)window.NAToast("PASA POR UNA CAJA PARA CONSEGUIR UN OBJETO");return;}
     const used=heldItem;heldItem="";updateItemBadge();
     if(used==="boost"){boostTimer=2.2;nitro=Math.min(100,nitro+18);}
@@ -486,7 +491,8 @@
       if(target){target.slow=2.1;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
     }
   }
-  function doJump(){\n    window.NAAudio?.sfx("jump");
+  function doJump(){
+    window.NAAudio?.sfx("jump");
     if(jumpHeight>.08){driftBoost=Math.max(driftBoost,1.25);nitro=Math.min(100,nitro+12);player.userData.driver.rotation.z=-.22;return;}
     if(speed>8&&jumpCooldown<=0){jumpVelocity=9.4;jumpCooldown=1.15;}
   }
@@ -550,7 +556,8 @@
       });
     }
     player.userData.wheels.forEach(w=>{w.rotation.x+=speed*dt*1.6;});
-    window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);\n    player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
+    window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);
+    player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
     player.userData.driver.rotation.z=drifting?-.16*steering:0;
     const loc=pointOnTrack(totalProgress,lateral);
     player.position.copy(loc.point);player.position.y+=.78+jumpHeight;
@@ -647,7 +654,8 @@
     const next=$("again");
     if((mode==="cup"||mode==="tournament")&&cupRound<2){next.textContent="SIGUIENTE PRUEBA  →";}else{next.textContent="VOLVER AL GARAJE";}
     $("result").classList.add("show");
-    window.NAAudio?.stopEngine();window.NAAudio?.sfx(playerPos===1?"win":"lose");\n    if(playerPos===1&&window.NAToast)window.NAToast("¡CAMPEÓN DE LA CARRERA!");
+    window.NAAudio?.stopEngine();window.NAAudio?.sfx(playerPos===1?"win":"lose");
+    if(playerPos===1&&window.NAToast)window.NAToast("¡CAMPEÓN DE LA CARRERA!");
     updateTrackUnlocks();
     if($("profileRaces"))$("profileRaces").textContent=localStorage.getItem("na-races");
   }
@@ -719,7 +727,9 @@
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)resumeOrPause();});
   makePauseLayer();
   const playButton=$("start");if(playButton){playButton.disabled=false;playButton.textContent="¡JUGAR GRAND PRIX!　 →";}
-  $("pilotSelect")?.addEventListener("change",e=>localStorage.setItem("na-pilot",e.target.value));\n  ["wheelStyle","kartPattern"].forEach(id=>$(id)?.addEventListener("change",e=>localStorage.setItem("na-"+id,e.target.value)));\n  ["wheelStyle","kartPattern"].forEach(id=>{const el=$(id),saved=localStorage.getItem("na-"+id);if(el&&saved)el.value=saved;});
+  $("pilotSelect")?.addEventListener("change",e=>localStorage.setItem("na-pilot",e.target.value));
+  ["wheelStyle","kartPattern"].forEach(id=>$(id)?.addEventListener("change",e=>localStorage.setItem("na-"+id,e.target.value)));
+  ["wheelStyle","kartPattern"].forEach(id=>{const el=$(id),saved=localStorage.getItem("na-"+id);if(el&&saved)el.value=saved;});
   const savedPilot=$("pilotSelect");if(savedPilot)savedPilot.value=localStorage.getItem("na-pilot")||"0";
   updateTrackUnlocks();
   // Let the rest of the menu keep its profile/settings behavior, while replacing its race loop.
