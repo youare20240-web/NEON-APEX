@@ -1,6 +1,6 @@
 // NEON APEX — interactive 3D garage preview
 import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
-  .then(({ Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Mesh, BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry, SphereGeometry, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, Vector3, SRGBColorSpace }) => {
+  .then(({ Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Mesh, BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry, SphereGeometry, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, Vector3, SRGBColorSpace, PCFSoftShadowMap }) => {
     const preview = document.getElementById("preview");
     const canvas = document.getElementById("garage3d");
     if (!preview || !canvas) return;
@@ -11,8 +11,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       canvas,
       alpha: true,
       antialias: window.innerWidth > 650,
-      powerPreference: "low-power"
+      powerPreference: "high-performance"
     });
+    renderer.shadowMap.enabled = window.innerWidth > 700;
+    renderer.shadowMap.type = PCFSoftShadowMap;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getQuality() === "low" ? 1 : 1.6));
@@ -21,6 +23,9 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     scene.add(hemi);
     const keyLight = new DirectionalLight(0xffffff, 3.2);
     keyLight.position.set(-5, 8, 7);
+    keyLight.castShadow = window.innerWidth > 700;
+    keyLight.shadow.mapSize.set(1024,1024);
+    keyLight.shadow.camera.left=-12;keyLight.shadow.camera.right=12;keyLight.shadow.camera.top=12;keyLight.shadow.camera.bottom=-12;
     scene.add(keyLight);
     const rimLight = new PointLight(0x00dfff, 23, 24);
     rimLight.position.set(5, 3, -3);
@@ -33,27 +38,29 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     scene.add(pinkLight);
 
     const ground = new Mesh(
-      new PlaneGeometry(30, 30),
-      new MeshBasicMaterial({ color: 0x06101c, transparent: true, opacity: .48 })
+      new PlaneGeometry(38, 38),
+      new MeshStandardMaterial({ color: 0x071323, transparent: true, opacity: .64, roughness: .88, metalness: .18 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -.08;
     scene.add(ground);
 
     const platform = new Mesh(
-      new CylinderGeometry(4.7, 4.7, .12, 72),
+      new CylinderGeometry(5.1, 5.1, .16, 96),
       new MeshStandardMaterial({ color: 0x101b2c, metalness: .7, roughness: .35 })
     );
     platform.position.y = -.02;
     scene.add(platform);
 
     const ring = new Mesh(
-      new TorusGeometry(4.35, .035, 8, 96),
+      new TorusGeometry(4.72, .045, 10, 112),
       new MeshBasicMaterial({ color: 0x00ddff })
     );
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = .065;
+    ring.position.y = .085;
     scene.add(ring);
+    const outerRing=new Mesh(new TorusGeometry(5.02,.025,8,112),new MeshBasicMaterial({color:0xa45bff}));
+    outerRing.rotation.x=Math.PI/2;outerRing.position.y=.045;scene.add(outerRing);
 
     const glow = new Mesh(
       new PlaneGeometry(4.4, 6.1),
@@ -114,7 +121,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     addBox(car,0,1.56,-.06,.53,.12,.08,lampMaterial);
     const steering = new Mesh(new TorusGeometry(.23,.05,8,24),rimMaterial);
     steering.position.set(0,1.22,.42);steering.rotation.x=.72;car.add(steering);
-    const wheels = [];
+    const wheels = [], wheelRims = [];
     for (const x of [-1.02, 1.02]) {
       for (const z of [-.98, .98]) {
         const wheel = new Mesh(new CylinderGeometry(.43, .43, .36, 32), tireMaterial);
@@ -124,7 +131,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
         const rim = new Mesh(new CylinderGeometry(.24, .24, .38, 24), rimMaterial);
         rim.rotation.z = Math.PI / 2;
         rim.position.copy(wheel.position);
-        car.add(rim);
+        car.add(rim);wheelRims.push(rim);
         const hub = new Mesh(new CylinderGeometry(.085, .085, .4, 16), accentMaterial);
         hub.rotation.z = Math.PI / 2;
         hub.position.copy(wheel.position);
@@ -141,6 +148,11 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     }
     const spoiler = new Group();
     car.add(spoiler);
+    const decals=new Group();car.add(decals);
+    addBox(decals,-.58,.82,.12,.075,.035,2.2,rimMaterial);
+    addBox(decals,.58,.82,.12,.075,.035,2.2,rimMaterial);
+    const frontStripe=addBox(decals,0,.91,1.52,.12,.035,.68,lampMaterial);
+    frontStripe.rotation.x=-.06;
     addBox(spoiler, 0, 1.08, -1.35, 1.55, .08, .32, accentMaterial);
     addBox(spoiler, -.48, .92, -1.35, .07, .3, .07, rimMaterial);
     addBox(spoiler, .48, .92, -1.35, .07, .3, .07, rimMaterial);
@@ -190,14 +202,30 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
         paintHex = value;
       } catch { /* Leave the last valid paint if a color value is unavailable. */ }
     }
+    function syncCustomization() {
+      const wheelStyle=document.getElementById("wheelStyle")?.value||"sport";
+      const pattern=document.getElementById("kartPattern")?.value||"stripe";
+      if(wheelStyle==="neon"){rimMaterial.color.set(0x7af6ff);rimMaterial.emissive.set(0x2bdfff);rimMaterial.emissiveIntensity=.9;}
+      else if(wheelStyle==="offroad"){rimMaterial.color.set(0xb7b9a7);rimMaterial.emissive.set(0x302a1b);rimMaterial.emissiveIntensity=.12;}
+      else{rimMaterial.color.set(0x9deaff);rimMaterial.emissive.set(0x164e79);rimMaterial.emissiveIntensity=.35;}
+      wheels.forEach(w=>w.scale.setScalar(wheelStyle==="offroad"?1.09:1));
+      wheelRims.forEach(w=>w.scale.setScalar(wheelStyle==="offroad"?1.06:1));
+      decals.visible=pattern==="stripe";
+      spoiler.visible=pattern==="wing"||(pattern==="stripe"&&[1,3,5,7,10,11].includes(variant));
+      const pilotIndex=Number(document.getElementById("pilotSelect")?.value||0);
+      const helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
+      const helmet=car.children.find(child=>child.geometry?.type==="SphereGeometry"&&child.position.y>1.5);
+      if(helmet?.material?.color)helmet.material.color.setHex(helmetColors[Math.max(0,Math.min(7,pilotIndex))]);
+    }
     function applyVariant() {
-      const names = ["VORTEX GT","PHANTOM X","NOCTURNE R","AURORA S","TITAN X","SPECTRE GT","DRAGON R","NOVA RS","ECLIPSE","VORTEX XR","PHANTOM Z","APEX ONE"];
+      const names = ["COMETA MINI","BOOMER X","TURBO TIKI","RAPTOR R","CLOUD NINE","MAGMA M8","PIXEL POP","JUNGLE JET","AQUA DASH","NOVA BUG","THUNDER KID","APEX KART"];
       const name = document.getElementById("carName")?.textContent?.trim() || names[0];
       variant = Math.max(0, names.indexOf(name));
-      const scale = variant === 4 ? [1.08,1.02,1.04] : variant === 9 ? [1.03,.96,1.02] : variant === 11 ? [1.02,.98,1.04] : [1,1,1];
-      car.scale.set(...scale);
-      spoiler.visible = [1,2,4,5,6,7,9,10,11].includes(variant);
-      car.rotation.z = variant === 3 ? -.018 : 0;
+      const scales=[[.95,.96,.94],[1.08,1.02,1.08],[.92,.94,.9],[1.02,1,1.06],[1.02,1.03,.95],[1.1,1.02,1.1],[.96,1,.93],[1.04,1.02,1.03],[1,.98,1.05],[.91,.92,.9],[1.12,1.02,1.1],[1.05,1.04,1.08]];
+      car.scale.set(...(scales[variant]||scales[0]));
+      car.rotation.z=[0,.012,-.018,.016,0,-.012,.02,-.01,0,.018,-.012,0][variant]||0;
+      syncCustomization();
+      car.scale.multiplyScalar(1.035);
     }
     function setView(view) {
       if (view === "auto") { autoRotate = true; targetAngle = angle; }
@@ -229,6 +257,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
 
     const observer = new MutationObserver(() => { paintFromSelection(); applyVariant(); });
     observer.observe(preview, { attributes: true, attributeFilter: ["style"] });
+    ["wheelStyle","kartPattern","pilotSelect"].forEach(id=>document.getElementById(id)?.addEventListener("change",syncCustomization));
     const nameObserver = new MutationObserver(applyVariant);
     const nameNode = document.getElementById("carName");
     if (nameNode) nameObserver.observe(nameNode, { childList: true, characterData: true, subtree: true });
@@ -238,12 +267,12 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       if (!shouldRender()) return;
       const dt = lastTime ? Math.min(.04, (time - lastTime) / 1000) : .016;
       lastTime = time;
-      if (autoRotate && !dragging && !reduceMotion) angle += dt * .16;
+      if (autoRotate && !dragging && !reduceMotion) angle += dt * .24;
       const delta = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
       if (!autoRotate && !dragging) angle += delta * (reduceMotion ? 1 : Math.min(1, dt * 5));
-      const radius = 8.5;
-      camera.position.set(Math.sin(angle) * radius, 3.5 + Math.sin(angle * .7) * .22, Math.cos(angle) * radius);
-      camera.lookAt(0, .82, 0);
+      const radius = 7.25;
+      camera.position.set(Math.sin(angle) * radius, 3.1 + Math.sin(angle * .7) * .18, Math.cos(angle) * radius);
+      camera.lookAt(0, .95, 0);
       car.position.y = .03 + (reduceMotion ? 0 : Math.sin(time * .0014) * .035);
       if (!reduceMotion) {
         ring.rotation.z += dt * .08;
