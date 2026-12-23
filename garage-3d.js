@@ -24,7 +24,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     const keyLight = new DirectionalLight(0xffffff, 3.2);
     keyLight.position.set(-5, 8, 7);
     keyLight.castShadow = window.innerWidth > 700;
-    keyLight.shadow.mapSize.set(1024,1024);
+    keyLight.shadow.mapSize.set(768,768);
     keyLight.shadow.camera.left=-12;keyLight.shadow.camera.right=12;keyLight.shadow.camera.top=12;keyLight.shadow.camera.bottom=-12;
     scene.add(keyLight);
     const rimLight = new PointLight(0x00dfff, 23, 24);
@@ -148,6 +148,35 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
         wheels.push(wheel);
       }
     }
+    // Sculpted kart details: bucket seat, side pods, exposed suspension and tread blocks.
+    const seatMat=new MeshPhysicalMaterial({color:0x101827,roughness:.48,metalness:.18,clearcoat:.65});
+    const rubberDetail=new MeshStandardMaterial({color:0x0b0d12,roughness:.98});
+    addBox(car,0,.91,-.56,.82,.16,.9,seatMat);
+    addBox(car,0,1.15,-.93,.78,.62,.18,seatMat);
+    addBox(car,-.93,.55,-.02,.18,.2,2.25,accentMaterial);
+    addBox(car,.93,.55,-.02,.18,.2,2.25,accentMaterial);
+    for(const x of [-1.02,1.02])for(const z of [-.98,.98]){
+      for(let n=0;n<8;n++){
+        const tread=addBox(car,x,.48,z,.37,.075,.105,rubberDetail);
+        const a=n*Math.PI/4;tread.position.set(x+Math.cos(a)*.405,.48+Math.sin(a)*.405,z);
+        tread.rotation.x=a;
+      }
+      for(let n=0;n<5;n++){
+        const spoke=addBox(car,x+Math.sign(x)*.205,.48,z,.035,.035,.31,rimMaterial);
+        spoke.rotation.x=n*Math.PI/5;
+      }
+    }
+    const steeringSpokes=new Group();car.add(steeringSpokes);
+    addBox(steeringSpokes,0,1.22,.42,.045,.045,.42,accentMaterial);
+    const seatBelt=addBox(car,0,1.08,-.42,.09,.04,.62,rearLampMaterial);seatBelt.rotation.x=-.3;
+    const visorMat=new MeshPhysicalMaterial({color:0x66eaff,metalness:.55,roughness:.12,transparent:true,opacity:.72,clearcoat:1});
+    const visor=new Mesh(new SphereGeometry(.3,20,12),visorMat);visor.scale.set(1,.34,.3);visor.position.set(0,1.64,-.08);car.add(visor);
+    addBox(car,0,1.38,-.38,.55,.13,.48,accentMaterial);
+    const leftGlove=new Mesh(new SphereGeometry(.13,12,10),accentMaterial);leftGlove.position.set(-.48,1.06,.22);car.add(leftGlove);
+    const rightGlove=leftGlove.clone();rightGlove.position.x=.48;car.add(rightGlove);
+    addBox(car,0,.69,-1.23,.7,.35,.55,accentMaterial);
+    for(const x of [-.25,.25]){const exhaust=new Mesh(new CylinderGeometry(.09,.12,.34,12),rimMaterial);exhaust.rotation.x=Math.PI/2;exhaust.position.set(x,.72,-1.55);car.add(exhaust);}
+
     for (const x of [-.56, .56]) {
       addBox(car, x, .75, 1.72, .32, .1, .06, lampMaterial);
       addBox(car, x, .66, -1.52, .28, .1, .06, rearLampMaterial);
@@ -198,9 +227,9 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       const quality=getQuality();
-      renderer.shadowMap.enabled=quality!=="low"&&window.innerWidth>700;
+      renderer.shadowMap.enabled=quality==="high"&&window.innerWidth>850;
       keyLight.castShadow=renderer.shadowMap.enabled;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "low" ? 1 : quality === "high" ? 1.8 : 1.4));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "low" ? 1 : quality === "high" ? 1.55 : 1.2));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -215,8 +244,8 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       } catch { /* Leave the last valid paint if a color value is unavailable. */ }
     }
     function syncCustomization() {
-      const wheelStyle=document.getElementById("wheelStyle")?.value||"sport";
-      const pattern=document.getElementById("kartPattern")?.value||"stripe";
+      const wheelStyle=document.getElementById("wheelStyle")?.value||localStorage.getItem("na-wheelStyle")||"sport";
+      const pattern=document.getElementById("kartPattern")?.value||localStorage.getItem("na-kartPattern")||"stripe";
       const decalColor=document.getElementById("decalColor")?.value||localStorage.getItem("na-decal-color")||"#00e5ff";
       try{decalMaterial.color.set(decalColor);decalMaterial.emissive.set(decalColor);}catch{}
       if(wheelStyle==="neon"){rimMaterial.color.set(0x7af6ff);rimMaterial.emissive.set(0x2bdfff);rimMaterial.emissiveIntensity=.9;}
@@ -226,7 +255,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       wheelRims.forEach(w=>w.scale.setScalar(wheelStyle==="offroad"?1.06:1));
       decals.visible=pattern==="stripe";
       spoiler.visible=pattern==="wing"||(pattern==="stripe"&&[1,3,5,7,10,11].includes(variant));
-      const pilotIndex=Number(document.getElementById("pilotSelect")?.value||0);
+      const pilotIndex=Number(document.getElementById("pilotSelect")?.value||localStorage.getItem("na-pilot")||0);
       const helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
       const suitColors=[0x00b8dc,0xff5d9c,0x483eaa,0x218b50,0xf18a32,0xe9f3ff,0x9b542b,0x33394d];
       const helmet=car.children.find(child=>child.geometry?.type==="SphereGeometry"&&child.position.y>1.5);
@@ -275,6 +304,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     observer.observe(preview, { attributes: true, attributeFilter: ["style"] });
     ["wheelStyle","kartPattern","pilotSelect","decalColor"].forEach(id=>document.getElementById(id)?.addEventListener("change",syncCustomization));
     window.addEventListener("na:decal-color",syncCustomization);
+    ["wheelStyle","kartPattern","pilotSelect"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>localStorage.setItem("na-"+id,document.getElementById(id).value)));
     const nameObserver = new MutationObserver(applyVariant);
     const nameNode = document.getElementById("carName");
     if (nameNode) nameObserver.observe(nameNode, { childList: true, characterData: true, subtree: true });
@@ -292,6 +322,9 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       camera.lookAt(0, .95, 0);
       car.position.y = .03 + (reduceMotion ? 0 : Math.sin(time * .0014) * .035);
       if (!reduceMotion) {
+        car.rotation.x = Math.sin(time*.0007)*.012;
+        car.rotation.z = Math.sin(time*.0011)*.008;
+        steering.rotation.z = Math.sin(time*.0017)*.035;
         ring.rotation.z += dt * .08;
         rimLight.intensity = 20 + Math.sin(time * .001) * 2;
       }
