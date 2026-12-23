@@ -20,7 +20,7 @@ The project is static and can be served locally or published with GitHub Pages. 
 - Seven themed circuits: Tropical Jungle, Ancient Temple, Paradise Beach, Lava Volcano, Futuristic City, Neon Night and Mountain Bridges.
 - Curves, ramps, jumping, in-air trick input, animated obstacles, item boxes and secret shortcut gates.
 - Drift charge and release boost, nitro meter and kart trails / sparks.
-- Pickups: temporary boost, energy orb, decoy trap and shield.
+- Pickups: temporary boost, bubble, wind gust and shield.
 - Three AI difficulty levels: Rookie, Pro and Elite.
 - Modes: Quick Race, three-round Championship, Tournament, solo Time Trial and obstacle-heavy Challenge.
 - First three circuits are available initially. Winning races unlocks more tracks on the same browser.
