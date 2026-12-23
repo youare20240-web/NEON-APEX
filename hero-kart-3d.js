@@ -18,7 +18,7 @@
     renderer.outputColorSpace=SRGBColorSpace;
     renderer.setClearColor(0x000000,0);
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1:1.35));
-    renderer.shadowMap.enabled=innerWidth>700;
+    renderer.shadowMap.enabled=innerWidth>850&&(document.documentElement.dataset.quality||\"standard\")==\"high\";
     renderer.shadowMap.type=PCFSoftShadowMap;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.15;
@@ -56,16 +56,16 @@
     box(kart,2.0,.48,3.25,0,.72,0,bodyMat);
     const nose=box(kart,1.68,.34,1.15,0,.66,1.52,bodyMat);nose.rotation.x=-.1;
     box(kart,2.28,.17,.3,0,.42,2.05,trimMat);
-    box(kart,1.1,.22,.52,0,.88,-.4,seat);
+    box(kart,1.1,.22,.52,0,.88,-.4,seat);\n    box(kart,.82,.16,.9,0,.82,-.66,seat);box(kart,.86,.62,.18,0,1.15,-.91,seat);
     box(kart,.95,.55,.18,0,1.22,-.76,dark);
     box(kart,1.65,.16,.22,0,.42,-1.7,dark);
     // Driver is a distinct original helmeted racer, not a borrowed character.
     const torso=new Mesh(new SphereGeometry(.45,20,16),mat(0x9b63ff,.55,.12));torso.scale.set(.9,1.25,.78);torso.position.set(0,1.42,-.22);torso.castShadow=true;kart.add(torso);
     const neck=cyl(kart,.15,.15,.3,0,1.84,-.25,mat(0xffc28e,.8));
-    const head=new Mesh(new SphereGeometry(.42,24,18),mat(0xffc28e,.62));head.position.set(0,2.13,-.25);head.castShadow=true;kart.add(head);
+    const head=new Mesh(new SphereGeometry(.42,24,18),mat(0xffc28e,.62));head.position.set(0,2.13,-.25);head.castShadow=true;kart.add(head);\n    const armL=box(kart,.2,.55,.23,-.48,1.34,.1,mat(0x9b63ff,.55,.12));armL.rotation.z=-.42;\n    const armR=box(kart,.2,.55,.23,.48,1.34,.1,mat(0x9b63ff,.55,.12));armR.rotation.z=.42;\n    const gloveMat=mat(0x111a2b,.38,.35);const gloveL=new Mesh(new SphereGeometry(.13,12,10),gloveMat);gloveL.position.set(-.56,1.08,.32);kart.add(gloveL);const gloveR=gloveL.clone();gloveR.position.x=.56;kart.add(gloveR);
     const helmet=new Mesh(new SphereGeometry(.48,24,18),new MeshPhysicalMaterial({color:0x1c2446,roughness:.19,metalness:.4,clearcoat:1}));helmet.scale.set(1.05,.94,1.08);helmet.position.set(0,2.25,-.27);helmet.castShadow=true;kart.add(helmet);
     const visor=new Mesh(new SphereGeometry(.36,20,12),new MeshBasicMaterial({color:0x48f5ff,transparent:true,opacity:.8}));visor.scale.set(1,.42,.3);visor.position.set(0,2.18,.06);kart.add(visor);
-    const wheelGroups=[];
+    const wheelGroups=[];\n    const treadMat=mat(0x10131b,.98,.02),hubMat=mat(0x172b42,.22,.82,{emissive:0x123b59,emissiveIntensity:.3});\n    for(const x of [-1.12,1.12]){box(kart,.22,.18,2.1,x,.61,0,trimMat);box(kart,.11,.08,1.8,x*1.14,.55,0,dark);}
     for(const x of [-1.12,1.12])for(const z of [-1.08,1.2]){
       const group=new Group();group.position.set(x,.47,z);kart.add(group);
       const tire=cyl(group,.48,.48,.34,0,0,0,rubber,28);tire.rotation.z=Math.PI/2;
@@ -89,7 +89,7 @@
     for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*16;positions[i*3+1]=Math.random()*7;positions[i*3+2]=-12-Math.random()*16;velocities.push(.6+Math.random()*1.4);}
     const particleGeo=new BufferGeometry();particleGeo.setAttribute("position",new Float32BufferAttribute(positions,3));
     const particles=new Points(particleGeo,new PointsMaterial({color:0x91eaff,size:.075,transparent:true,opacity:.72,depthWrite:false}));scene.add(particles);
-    function size(){const rect=canvas.getBoundingClientRect();const w=Math.max(1,rect.width),h=Math.max(1,rect.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<650?1:1.35));renderer.setSize(w,h,false);}
+    function size(){const rect=canvas.getBoundingClientRect();const w=Math.max(1,rect.width),h=Math.max(1,rect.height),q=document.documentElement.dataset.quality||\"standard\";camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,q===\"low\"?.85:q===\"high\"?1.5:1.2));renderer.setSize(w,h,false);}
     function render(time){
       frame=0;if(!visible||document.hidden)return;
       const dt=last?Math.min(.04,(time-last)/1000):.016;last=time;
@@ -115,7 +115,7 @@
     io.observe(stage);
     const ro=new ResizeObserver(size);ro.observe(stage);ro.observe(canvas);
     document.addEventListener("visibilitychange",syncIntroPresentation);
-    window.addEventListener("na:graphics",e=>{const q=e.detail?.quality||"standard";renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==="low"?.85:q==="high"?1.5:1.2));reduceMotion=document.documentElement.classList.contains("na-reduce-motion")||matchMedia("(prefers-reduced-motion: reduce)").matches;size();if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
+    window.addEventListener("na:graphics",e=>{const q=e.detail?.quality||"standard";renderer.shadowMap.enabled=q==="high"&&innerWidth>850;key.castShadow=renderer.shadowMap.enabled;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==="low"?.85:q==="high"?1.5:1.2));reduceMotion=document.documentElement.classList.contains("na-reduce-motion")||matchMedia("(prefers-reduced-motion: reduce)").matches;size();if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
     matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",()=>{reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;if(visible&&!reduceMotion&&!frame){last=0;frame=requestAnimationFrame(render);}else if(reduceMotion&&frame){cancelAnimationFrame(frame);frame=0;}});
     size();
     syncIntroPresentation();
