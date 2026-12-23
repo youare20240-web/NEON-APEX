@@ -183,6 +183,7 @@
     });
     $("navWorld")?.addEventListener("click", () => {
       closeNavMenu();
+      document.querySelectorAll(".nav-link").forEach(btn => btn.classList.toggle("active", btn === $("navWorld")));
       const launch = $("openWorld");
       if (launch) launch.click();
       else showToast("EL MODO MUNDO ABIERTO NO ESTÁ DISPONIBLE");
@@ -219,7 +220,10 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         const open = document.querySelector(".na-dialog-backdrop.open");
-        if (open && open.id !== "confirmDialog") closeDialog(open.id);
+        if (open) {
+          if (open.id === "confirmDialog") activeConfirm = null;
+          closeDialog(open.id);
+        }
       }
     });
 
