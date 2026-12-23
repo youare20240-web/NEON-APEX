@@ -476,6 +476,27 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 @media(max-width:800px){#menu{width:calc(100% - 28px);padding-top:10px}.app-header{grid-template-columns:1fr auto;min-height:62px;padding:10px 16px}.main-nav{display:none;position:absolute;top:100%;left:10px;right:10px;grid-row:auto;grid-column:1/-1;padding:12px;flex-direction:column;align-items:stretch;background:#080e1eee;border:1px solid #8eaaff35;border-radius:12px;box-shadow:0 15px 40px #000a}.main-nav.open{display:flex}.main-nav .nav-link{text-align:left;padding:13px}.site-actions{grid-column:2;grid-row:1}.site-actions .status,.site-actions #replayIntro,.site-actions #toggleIntro{display:none}.nav-menu-toggle{display:inline-flex}.hero-showcase{grid-template-columns:1fr;gap:8px;padding:26px 22px 18px;min-height:0}.hero-showcase h1{font-size:clamp(65px,14vw,100px);margin:22px 0}.hero-lead{font-size:14px;margin-bottom:20px}.hero-stats{margin-top:25px}.hero-stage{min-height:310px;order:2}.stage-label{left:13px;right:13px}.panel{padding:20px;border-radius:14px}.world-entry{grid-template-columns:1fr;gap:15px}.world-entry-action{flex-direction:row;flex-wrap:wrap;justify-content:flex-start}.world-orbit{width:75px;height:75px}.world-orbit-core{width:37px;height:37px}.world-launch{flex:1}.garage{grid-template-columns:1fr}.garage>div:last-child{min-width:0}#preview{min-height:370px}.kart-custom-grid{grid-template-columns:1fr 1fr}#cars{grid-template-columns:repeat(2,minmax(0,1fr));max-height:260px}.track-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){#menu{width:calc(100% - 20px)}.app-header .logo{font-size:23px}.header-action{padding:9px 10px}.hero-showcase{padding:22px 17px 16px}.hero-eyebrow{font-size:8px;letter-spacing:1.6px;gap:7px}.hero-eyebrow b{font-size:7px;padding:5px}.hero-showcase h1{font-size:clamp(56px,16vw,76px)}.hero-ctas{display:grid;grid-template-columns:1fr}.hero-play,.hero-secondary{width:100%;justify-content:center;min-height:54px}.hero-stats{gap:15px}.hero-stats b{font-size:26px}.hero-stage{min-height:260px}.world-entry h2{font-size:39px}.world-entry-action{gap:10px}.world-launch{font-size:13px!important}.world-entry-action small{display:none}#garageSection{padding:18px 14px}#preview{min-height:300px}#cars{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kart-choice strong{font-size:16px}.kart-choice small{font-size:8px}.track-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.track-card{min-height:91px}.statbox{gap:6px}.stat{padding:9px 7px}.stat b{font-size:25px}.stat small{font-size:7px}.track-gallery-heading small{display:none}}
 @media(prefers-reduced-motion:reduce){.hero-showcase h1 span,.stage-grid{animation:none!important}.hero-play,.hero-secondary,.track-card,#cars .kart-choice{transition:none!important}}
+
+/* Expanded Night City showcase and selected-track feedback */
+.world-entry{min-height:270px;isolation:isolate}
+.world-entry:after{content:"";position:absolute;z-index:0;right:2%;bottom:0;width:47%;height:88%;opacity:.42;pointer-events:none;background:
+ linear-gradient(90deg,transparent 0 7%,#263d5d 7% 15%,transparent 15% 19%,#1a3150 19% 26%,transparent 26% 32%,#314365 32% 42%,transparent 42% 48%,#182844 48% 58%,transparent 58% 64%,#263858 64% 72%,transparent 72% 78%,#1a2c4a 78% 88%,transparent 88%),
+ repeating-linear-gradient(90deg,transparent 0 13px,#44dfff7a 14px 16px,transparent 17px 29px);
+ clip-path:polygon(0 42%,8% 42%,8% 20%,18% 20%,18% 36%,26% 36%,26% 0,38% 0,38% 29%,47% 29%,47% 12%,59% 12%,59% 38%,68% 38%,68% 18%,79% 18%,79% 33%,90% 33%,90% 8%,100% 8%,100% 100%,0 100%);
+}
+.world-entry:before{z-index:0;background:radial-gradient(circle at 85% 50%,#9b5cff3a,transparent 34%),radial-gradient(circle at 10% 12%,#00e5ff1c,transparent 34%),linear-gradient(0deg,#07111c88,transparent)}
+.world-entry-copy,.world-entry-action{z-index:2}
+.world-entry-action{min-width:0}
+.world-orbit{flex:0 0 auto}
+.track-selected-note{margin:-7px 0 17px;padding:10px 12px;border-left:2px solid #25eaff;background:linear-gradient(90deg,#25eaff0d,transparent);color:#92aaca;font-size:11px;line-height:1.55;border-radius:0 6px 6px 0}
+#cars::-webkit-scrollbar{width:7px}
+#cars::-webkit-scrollbar-thumb{background:linear-gradient(#25eaff,#9b63ff,#ff5fcf);border-radius:8px}
+#garageSection .track-gallery .track-card .track-symbol{line-height:1}
+#garageSection .track-gallery .track-card{box-shadow:inset 0 1px #ffffff18,0 6px 16px #0002}
+#garageSection .track-gallery .track-card.active:after{background:linear-gradient(180deg,#07101b15,#06101bdc)}
+#garageSection .kart-custom-grid .track-select option{background:#0d1628;color:#eff8ff}
+@media(min-width:1200px){.hero-showcase{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}.hero-copy{padding-right:10px}.hero-stage{min-height:475px}}
+@media(max-width:800px){.world-entry:after{right:-10%;width:68%;height:55%;opacity:.2}.track-gallery-heading{margin-top:10px}.track-selected-note{font-size:10px}}
 </style>
 </head>
 <body>
