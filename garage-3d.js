@@ -237,7 +237,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     window.addEventListener("resize", syncSize);
     window.addEventListener("na:graphics", syncSize);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) cancelAnimationFrame(frame);
+      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
       else if (!frame) { lastTime = 0; frame = requestAnimationFrame(render); }
     });
     frame = requestAnimationFrame(render);
