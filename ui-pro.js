@@ -176,7 +176,7 @@
       btn.classList.toggle("active",active);
     });
     closeNavMenu();
-    if(screen==="garage"||screen==="racing")$("menu")?.scrollTo({top:0,behavior:prefs.reducedMotion?"auto":"smooth"});
+    $("menu")?.scrollTo({top:0,behavior:prefs.reducedMotion?"auto":"smooth"});
     window.dispatchEvent(new CustomEvent("na:screen",{detail:{screen}}));
   }
   window.NASetScreen=setScreen;
