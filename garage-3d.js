@@ -196,7 +196,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
       const rect = preview.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getQuality() === "low" ? 1 : getQuality() === "high" ? 1.8 : 1.4));
+      const quality=getQuality();
+      renderer.shadowMap.enabled=quality!=="low"&&window.innerWidth>700;
+      keyLight.castShadow=renderer.shadowMap.enabled;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "low" ? 1 : quality === "high" ? 1.8 : 1.4));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
