@@ -1,6 +1,6 @@
 /* NEON APEX — procedural audio engine (no external audio files required). */
 (()=>{"use strict";
- let ctx=null,master=null,engine=null,music=null,volume=.35,unlocked=false;
+ let ctx=null,master=null,engine=null,music=null,musicTimer=0,musicStep=0,volume=.35,unlocked=false;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function ensure(){
   if(ctx)return ctx;
@@ -52,7 +52,7 @@
   const nodes=[110,164.81,220].map((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.value=i===0?.018:.009;o.connect(g);g.connect(master);o.start(t);return{o,g};});
   music=nodes;
  }
- function stopMusic(){if(!music)return;music.forEach(n=>{try{n.g.gain.setTargetAtTime(.0001,ctx.currentTime,.3);n.o.stop(ctx.currentTime+1);}catch{}});music=null;}
+ function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=0;}if(!music)return;music.forEach(n=>{try{n.g.gain.setTargetAtTime(.0001,ctx.currentTime,.3);n.o.stop(ctx.currentTime+1);}catch{}});music=null;}
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(master)master.gain.setTargetAtTime(volume,ctx.currentTime,.08);if(!volume)stopMusic();}
  window.NAAudio={unlock,startEngine,updateEngine,stopEngine,startMusic,stopMusic,sfx,setVolume,get unlocked(){return unlocked;}};
  document.addEventListener("pointerdown",unlock,{once:false,passive:true});
