@@ -65,7 +65,21 @@ for(let i=0;i<42;i++){const x=(i*173+dist*.12)%W,y=(i*83)%Math.max(1,H*.48);ctx.
 const horizon=H*.37,base=H*.99,center=W*.5+Math.sin(dist*.0011)*W*.08+Math.sin(dist*.00033)*W*.04;polygon([[center-W*.14,horizon],[center+W*.14,horizon],[center+W*.68,base],[center-W*.68,base]],theme.road);
 for(let i=0;i<18;i++){const p=((i/18+dist*.012)%1),y=horizon+(base-horizon)*p*p,ww=W*(.02+.52*p);ctx.fillStyle=i%2?'#e7f6f7':'#6d858e';ctx.fillRect(center-ww,y,ww*2,Math.max(1,p*5));if(i%2===0){ctx.fillStyle=theme.neon;ctx.fillRect(center-ww-5,y,3,Math.max(2,p*8));ctx.fillRect(center+ww+2,y,3,Math.max(2,p*8));}}
 for(let i=0;i<34;i++){const p=((i/34+dist*.009)%1),y=horizon+(base-horizon)*p*p,x=center+Math.sin(i*.7+dist*.003)*W*.7*p;ctx.fillStyle=i%2?theme.side:'#10202a';ctx.fillRect(x,y-48*p,8*p,48*p);ctx.fillStyle=theme.neon;ctx.fillRect(x-2*p,y-50*p,12*p,3*p);if(i%4===0){ctx.fillStyle='#fff';ctx.fillRect(x+5*p,y-37*p,2*p,15*p);}}
+// Efectos de velocidad: líneas de perspectiva, brillo y desenfoque lateral dinámico.
+const velocity=Math.min(1,speed/280);
+ctx.save();
+// Líneas de carril que refuerzan la profundidad de la pista.
+for(let laneMark=-1;laneMark<=1;laneMark+=2){ctx.beginPath();ctx.moveTo(center+laneMark*W*.045,horizon+8);ctx.lineTo(center+laneMark*W*.43,base);ctx.strokeStyle=theme.neon+(speed>120?'88':'35');ctx.lineWidth=1+velocity*2;ctx.setLineDash([12+velocity*18,18+velocity*20]);ctx.lineDashOffset=-dist*.22;ctx.stroke();}
+ctx.setLineDash([]);
+// Ráfagas en los bordes: se intensifican al acelerar.
+if(speed>85){for(let i=0;i<Math.floor(8+velocity*22);i++){const side=i%2===0?-1:1;const yy=(i*97+elapsed*(180+speed*2))%(H*.78);const xx=center+side*(W*.19+((i*37)%100)/100*W*.29);const streak=12+velocity*62;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-side*streak*.32,yy+streak);ctx.strokeStyle=theme.neon+(Math.floor(25+velocity*90)).toString(16).padStart(2,'0');ctx.lineWidth=1+velocity*1.6;ctx.stroke();}}
+// Viñeta y halo de velocidad en la zona inferior.
+const glow=ctx.createRadialGradient(center,base-H*.13,8,center,base-H*.13,W*.62);glow.addColorStop(0,'#00e5ff00');glow.addColorStop(1,'#00e5ff'+Math.round(velocity*27).toString(16).padStart(2,'0'));ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+const vignette=ctx.createRadialGradient(W/2,H*.48,Math.min(W,H)*.2,W/2,H*.48,Math.max(W,H)*.72);vignette.addColorStop(.55,'#00000000');vignette.addColorStop(1,'#00081299');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ctx.restore();
 for(let i=0;i<3;i++){const gap=rivalProgress[i]-dist;if(gap>-180&&gap<1350){const p=Math.max(.06,Math.min(.94,.16+gap/1600)),y=horizon+(base-horizon)*p*p,w=14+60*p,x=center+rivalLanes[i]*W*.44*p;drawCar(x,y,w,w*1.05,['#ff385b','#d9e7ed','#a6ff4d'][i],true);}}
+// Halo y estela bajo el coche del jugador al alcanzar velocidad alta.
+if(speed>110){ctx.save();ctx.globalAlpha=Math.min(.48,(speed-110)/330);const trail=ctx.createLinearGradient(0,base-H*.02,0,base+30);trail.addColorStop(0,theme.neon+'00');trail.addColorStop(1,theme.neon+'aa');ctx.fillStyle=trail;ctx.fillRect(center+lane*W*.32-W*.12,base-H*.04,W*.24,H*.08);ctx.restore();}
 drawCar(center+lane*W*.32,base-H*.18,Math.min(125,W*.22),Math.min(145,H*.23),color,false);
 const standing=[{d:dist,id:0},...rivalProgress.map((d,i)=>({d,id:i+1}))].sort((a,b)=>b.d-a.d);const playerPos=standing.findIndex(v=>v.id===0)+1;
 $('speed').textContent=String(Math.round(speed)).padStart(3,'0');$('place').textContent=String(playerPos).padStart(2,'0')+' / 04';$('timer').textContent=fmt(elapsed);$('progress').style.width=(Math.min(100,dist/raceLength*100))+'%';
