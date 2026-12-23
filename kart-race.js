@@ -453,11 +453,11 @@
   }
   function updateItemBadge(){
     const badge=$("itemBadge");
-    if(badge){badge.textContent=heldItem?({boost:"TURBO",shell:"ORBE",trap:"TRAMPA",shield:"ESCUDO"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
+    if(badge){badge.textContent=heldItem?({boost:"TURBO",bubble:"BURBUJA",gust:"RÁFAGA",shield:"ESCUDO"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
   }
   function collectItem(item){
     if(heldItem||!item.active)return;
-    const choices=["boost","shell","trap","shield"];
+    const choices=["boost","bubble","gust","shield"];
     heldItem=choices[Math.floor(Math.random()*choices.length)];
     item.active=false;item.group.visible=false;item.respawn=12;
     updateItemBadge();
@@ -468,11 +468,11 @@
     const used=heldItem;heldItem="";updateItemBadge();
     if(used==="boost"){boostTimer=2.2;nitro=Math.min(100,nitro+18);}
     if(used==="shield"){shieldTimer=7;}
-    if(used==="shell"){
+    if(used==="bubble"){
       const target=racers.filter(r=>r.progress>totalProgress-4).sort((a,b)=>a.progress-b.progress)[0]||racers[0];
       if(target){target.slow=2.8;for(let i=0;i<12;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0xff6852);}
     }
-    if(used==="trap"){
+    if(used==="gust"){
       const target=racers.slice().sort((a,b)=>Math.abs(a.progress-totalProgress)-Math.abs(b.progress-totalProgress))[0];
       if(target){target.slow=2.1;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
     }
