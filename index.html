@@ -21,18 +21,96 @@ header{height:68px;border-bottom:1px solid #ffffff16;display:flex;align-items:ce
 .nitro-ui{position:absolute;left:22px;top:125px;width:min(220px,42vw);padding:10px 12px;background:#041018bd;border:1px solid #00e5ff45;backdrop-filter:blur(8px)}.nitro-head{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#c5eaf2}.nitro-head b{color:#00e5ff}.nitro-track{height:8px;background:#ffffff25;margin:7px 0;overflow:hidden;border-radius:20px}.nitro-track div{height:100%;width:100%;background:linear-gradient(90deg,#00e5ff,#a6ff4d);box-shadow:0 0 12px #00e5ff;transition:width .1s}.nitro-ui small{font-size:8px;letter-spacing:1px;color:#91a7b2}.countdown{display:none;position:absolute;inset:0;place-items:center;background:#02060955;color:white;font:900 clamp(100px,24vw,220px)/1 Barlow Condensed;text-shadow:0 0 35px #00e5ff}.countdown.show{display:grid}.touch #nitroTouch{border-color:#ffdc57;color:#ffdc57}.touch #driftTouch{border-color:#d68bff;color:#d68bff}.panel{border-radius:8px;box-shadow:0 18px 48px #0007}.car-preview{border-radius:6px;border:1px solid #00e5ff25}.car-preview svg{transition:filter .25s,transform .25s}.car-preview:hover svg{transform:scale(1.035);filter:drop-shadow(0 10px 24px #00e5ff88)}
 .setting-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.setting-label{display:block;color:#89a1ad;font-size:10px;font-weight:800;letter-spacing:2px;margin:4px 0 7px}.statbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{padding:10px;background:#061119;border:1px solid #ffffff12}.stat b{display:block;font:800 22px 'Barlow Condensed';color:var(--cyan)}.stat small{color:#8ba3ad;font-size:9px;letter-spacing:1px}.garage-note{font-size:10px;color:#90a8b3;line-height:1.55;margin-top:8px}.hud{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;gap:10px}.hud .hudbox{background:#041018bd;border:1px solid #00e5ff35;padding:9px 13px;min-width:0;backdrop-filter:blur(8px)}.hud .hudbox.center{text-align:center}.hud .hudbox.right{text-align:right}.hud .big{font:900 clamp(22px,4vw,36px)/1 'Barlow Condensed';color:var(--cyan);white-space:nowrap}.hud span{display:block;color:#9eb4bf;font-size:9px;letter-spacing:2px;margin-top:5px}.progress-wrap{position:absolute;top:82px;left:22px;right:22px;height:5px;background:#ffffff2b;border-radius:20px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#fff);box-shadow:0 0 14px var(--cyan);transition:width .1s}.race-track{position:absolute;top:96px;left:22px;color:#b5cbd4;font-size:9px;letter-spacing:2px;text-shadow:0 2px 6px #000}.result .result-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.result-stats div{padding:12px;background:#061119}.result-stats b{display:block;color:var(--cyan);font:800 26px 'Barlow Condensed'}.result-stats small{color:#91a7b2;font-size:9px;letter-spacing:1px}.chip:focus-visible,.swatch:focus-visible,.start:focus-visible,.enter:focus-visible,.exit:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-width:750px){.setting-row{grid-template-columns:1fr}.hud{padding:10px;gap:5px}.hud .hudbox{padding:7px}.hud span{font-size:8px;letter-spacing:1px}.progress-wrap{top:73px;left:10px;right:10px}.race-track{top:84px;left:10px}.touch{bottom:76px}.touch button{width:55px;height:55px}.nitro-ui{top:116px;left:10px}.countdown{font-size:clamp(110px,32vw,200px)}}
+
+/* CINEMATIC INTRO — NEON APEX */
+#intro.cinematic{display:block;inset:0;padding:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 77%,#102d50 0,#080c1d 34%,#03050d 72%);opacity:1;transform:none;transition:opacity .85s ease,transform .85s ease;z-index:30}
+#intro.cinematic:before,#intro.cinematic:after{display:none}
+#intro.cinematic.hide{opacity:0;transform:scale(1.08);pointer-events:none}
+.cinema-city{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#040612 0%,#10132e 48%,#07111d 78%,#02050a 100%)}
+.cinema-city:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#24376b77 0,transparent 46%),linear-gradient(90deg,transparent 10%,#00dfff20 10.1%,transparent 10.4%,transparent 87%,#a45bff25 87.2%,transparent 87.5%);animation:cityBreath 5s ease-in-out infinite alternate}
+.cityline{position:absolute;left:0;right:0;bottom:15%;height:43%;opacity:.8;background:linear-gradient(90deg,transparent 0 2%,#091324 2% 5%,transparent 5% 7%,#0b1930 7% 11%,transparent 11% 13%,#0b1830 13% 17%,transparent 17% 21%,#101d37 21% 25%,transparent 25% 30%,#0a1429 30% 35%,transparent 35% 39%,#0c1932 39% 45%,transparent 45% 50%,#111b36 50% 54%,transparent 54% 60%,#0b1930 60% 65%,transparent 65% 70%,#101b35 70% 76%,transparent 76% 81%,#0b162b 81% 87%,transparent 87% 90%,#111d36 90% 96%,transparent 96%);clip-path:polygon(0 28%,4% 28%,4% 6%,9% 6%,9% 33%,13% 33%,13% 17%,17% 17%,17% 0,21% 0,21% 31%,27% 31%,27% 13%,31% 13%,31% 35%,37% 35%,37% 12%,43% 12%,43% 29%,48% 29%,48% 3%,54% 3%,54% 30%,60% 30%,60% 14%,65% 14%,65% 34%,70% 34%,70% 7%,75% 7%,75% 29%,82% 29%,82% 12%,87% 12%,87% 32%,93% 32%,93% 4%,97% 4%,97% 28%,100% 28%,100% 100%,0 100%)}
+.cityline:after{content:"";position:absolute;inset:10% 0 0;background:repeating-linear-gradient(90deg,transparent 0 18px,#00e5ff88 19px 21px,transparent 22px 49px);mask-image:linear-gradient(180deg,transparent,#000)}
+.city-glow{position:absolute;left:-10%;right:-10%;bottom:12%;height:2px;background:linear-gradient(90deg,transparent,#00e5ff,#fff,#a34dff,transparent);box-shadow:0 0 35px 9px #00cfff66}
+.city-haze{position:absolute;inset:20% 0 0;background:radial-gradient(ellipse at 50% 80%,#00b8ff22,transparent 56%),linear-gradient(0deg,#02050a 0,transparent 50%);filter:blur(12px)}
+.cinema-top,.cinema-bottom{position:absolute;z-index:8;left:clamp(16px,4vw,58px);right:clamp(16px,4vw,58px);display:flex;align-items:center;justify-content:space-between}
+.cinema-top{top:clamp(16px,3vw,34px)}
+.cinema-mark{font:900 15px 'Barlow Condensed';letter-spacing:3px;color:#f2fbff}.cinema-mark b{color:#00e5ff}.cinema-mark span{margin-left:10px;color:#93a6c1;font:700 9px 'DM Sans';letter-spacing:2px}
+.cinema-skip{border:1px solid #c2d7ee66;color:#d9e8ff;background:#06102099;padding:10px 14px;font:800 10px 'DM Sans';letter-spacing:2px;backdrop-filter:blur(10px)}
+.cinema-skip span{color:#00e5ff;margin-left:10px}
+.cinema-center{position:absolute;inset:12% 0 16%;display:flex;align-items:center;flex-direction:column;text-align:center;z-index:3;perspective:900px}
+.cinema-overline{font-size:10px;letter-spacing:5px;font-weight:800;color:#9eb4d1;opacity:0;animation:cinemaFade .65s .2s forwards}
+.cinema-logo{position:relative;margin-top:12px;font:900 clamp(58px,11vw,132px)/.9 'Barlow Condensed';letter-spacing:2px;color:#eaffff;text-shadow:0 0 8px #fff,0 0 24px #00d9ff,0 0 60px #00aaff99;opacity:0;transform:translateY(22px) scale(.9);animation:logoReveal .9s .35s cubic-bezier(.16,.8,.24,1) forwards}
+.cinema-logo b{color:#b6a2ff;text-shadow:0 0 10px #fff,0 0 30px #9b5bff,0 0 72px #753cffaa}
+.logo-sweep{position:absolute;top:-25%;bottom:-15%;left:-30%;width:18%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#fff,transparent);filter:blur(7px);opacity:0;animation:logoSweep 1.05s 1.05s ease-out forwards}
+.cinema-subtitle{margin-top:13px;font-size:clamp(9px,1.5vw,13px);font-weight:800;letter-spacing:clamp(4px,1.1vw,10px);color:#c5d6ec;opacity:0;animation:cinemaFade .8s 1s forwards}
+.cinema-tagline{margin-top:16px;font:800 clamp(12px,2vw,17px) 'DM Sans';letter-spacing:5px;color:#fff;text-shadow:0 0 20px #9d68ff;opacity:0;animation:cinemaFade .8s 1.4s forwards}
+.cinema-car-wrap{position:absolute;left:50%;bottom:-5%;width:min(750px,88vw);height:45%;transform:translateX(-50%);z-index:4;filter:drop-shadow(0 0 24px #00cfff55)}
+.cinema-car{position:absolute;left:50%;bottom:0;width:100%;height:100%;object-fit:contain;transform:translate(-50%,55%) scale(.38);opacity:0;filter:drop-shadow(0 0 20px #00cfff);animation:carRush 4.8s 1.05s cubic-bezier(.2,.72,.24,1) forwards}
+.car-floor-light{position:absolute;left:15%;right:15%;bottom:2%;height:5px;background:linear-gradient(90deg,transparent,#00e5ff,#e5fbff,#a34dff,transparent);box-shadow:0 0 35px 12px #00bfff88;opacity:0;animation:floorIgnite 3.9s 1.8s ease-out forwards}
+.car-smoke{position:absolute;bottom:4%;width:45%;height:70%;border-radius:50%;filter:blur(28px);background:radial-gradient(ellipse,#d1edff33 0,transparent 70%);opacity:0;animation:smokeRise 4.4s 2s ease-out infinite}
+.smoke-a{left:0}.smoke-b{right:0;animation-delay:2.4s}
+.car-sparks{position:absolute;inset:20% 6% 0;background:radial-gradient(circle,#fff 0 1px,transparent 2px);background-size:61px 48px;opacity:0;filter:drop-shadow(0 0 5px #00dfff);animation:sparkBurst 2.4s 2.5s ease-out infinite}
+.cinema-bottom{bottom:clamp(16px,3vw,34px);display:grid;grid-template-columns:1fr;gap:12px}
+.cinema-progress{height:2px;background:#a7bad733;overflow:hidden}.cinema-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#00e5ff,#b69aff);box-shadow:0 0 12px #00dfff;animation:progressRun 6.1s linear forwards}
+.cinema-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.cinema-action{border:1px solid #a6c6e766;background:#091425bb;color:#eaf6ff;padding:12px 17px;font:800 10px 'DM Sans';letter-spacing:2px;backdrop-filter:blur(12px)}
+.cinema-action.primary{background:linear-gradient(100deg,#00cde8,#8872ff);border:0;color:#06101e;box-shadow:0 0 25px #00cfff55}
+.cinema-action b{margin-left:15px}.cinema-action[aria-pressed="true"]{border-color:#00e5ff;color:#00e5ff}
+.cinema-hint{text-align:center;color:#7187a6;font-size:8px;letter-spacing:3px}.cinema-hint span{color:#00e5ff;margin:0 8px}
+.site-actions{display:flex;gap:8px;align-items:center}.site-actions .status{margin-right:8px}
+.header-action{border:1px solid #ffffff25;background:#0a151f;color:#b9d1dc;padding:8px 10px;font-size:9px;font-weight:800;letter-spacing:1px}
+.header-action[aria-pressed="true"]{border-color:#00e5ff;color:#00e5ff}
+#menu.menu-enter{animation:menuReveal .85s cubic-bezier(.2,.7,.2,1) both}
+@keyframes cinemaFade{to{opacity:1}}
+@keyframes logoReveal{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes logoSweep{0%{left:-30%;opacity:0}20%{opacity:1}100%{left:125%;opacity:0}}
+@keyframes carRush{0%{opacity:0;transform:translate(-50%,58%) scale(.35);filter:blur(7px) drop-shadow(0 0 8px #00dfff)}20%{opacity:1}72%{opacity:1;transform:translate(-50%,8%) scale(1.08);filter:blur(0) drop-shadow(0 0 35px #00dfff)}100%{opacity:1;transform:translate(-50%,-2%) scale(1.2);filter:blur(0) drop-shadow(0 0 48px #9c58ff)}}
+@keyframes floorIgnite{0%{opacity:0;transform:scaleX(.2)}45%{opacity:1;transform:scaleX(1.2)}100%{opacity:.55;transform:scaleX(1)}}
+@keyframes smokeRise{0%{opacity:0;transform:translateY(20px) scale(.6)}35%{opacity:.8}100%{opacity:0;transform:translateY(-65px) scale(1.5)}}
+@keyframes sparkBurst{0%{opacity:0;transform:translateY(18px)}20%{opacity:.8}100%{opacity:0;transform:translateY(-60px)}}
+@keyframes progressRun{to{width:100%}}
+@keyframes cityBreath{to{opacity:.55;filter:hue-rotate(25deg)}}
+@keyframes menuReveal{from{opacity:.3;transform:translateY(16px)}to{opacity:1;transform:none}}
+#intro.cinematic.reduced *{animation:none!important;transition:none!important}
+#intro.cinematic.reduced .cinema-overline,#intro.cinematic.reduced .cinema-logo,#intro.cinematic.reduced .cinema-subtitle,#intro.cinematic.reduced .cinema-tagline{opacity:1;transform:none}
+#intro.cinematic.reduced .cinema-car{opacity:1;transform:translate(-50%,0) scale(.85);filter:drop-shadow(0 0 20px #00dfff)}
+#intro.cinematic.reduced .car-floor-light{opacity:.6}
+@media(max-width:700px){.cinema-center{inset:18% 0 18%}.cinema-logo{font-size:clamp(55px,17vw,92px)}.cinema-subtitle{letter-spacing:4px}.cinema-tagline{letter-spacing:3px}.cinema-car-wrap{width:112vw;height:34%;bottom:4%;left:50%}.cinema-top,.cinema-bottom{left:13px;right:13px}.cinema-mark span{display:block;margin:4px 0 0;font-size:7px}.cinema-controls{gap:7px}.cinema-action{padding:10px 12px;font-size:9px}.cinema-hint{font-size:7px}.site-actions{gap:5px}.site-actions .status{display:none}.header-action{font-size:8px;padding:8px 7px}}
+@media(max-height:650px){.cinema-center{inset:13% 0 13%}.cinema-car-wrap{height:34%;width:min(530px,65vw);bottom:1%}.cinema-logo{font-size:clamp(54px,9vw,95px)}.cinema-tagline{margin-top:8px}.cinema-bottom{bottom:10px;gap:7px}.cinema-top{top:10px}}
+@media(prefers-reduced-motion:reduce){#intro.cinematic *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div id="intro">
- <div class="intro-head"><div class="logo">NEON <b>APEX</b></div><div>EST. 2026 ／ MIDNIGHT MOTORSPORT</div></div>
- <div class="intro-main"><div class="kicker">NIGHT RACING EXPERIENCE</div><div class="intro-title">OWN THE<br><span>NIGHT.</span></div><p class="intro-copy">La ciudad duerme. El circuito despierta. Elige tu máquina y conquista la noche.</p>
- <button class="enter" id="enter">ENTRAR AL CIRCUITO　 ↗</button>
- <svg class="car-art" viewBox="0 0 900 260" role="img" aria-label="Silueta de coche deportivo"><path d="M75 175 L130 151 230 139 310 78 Q350 48 423 47 L574 54 Q625 60 680 126 L795 145 Q830 151 842 180 L831 207 68 207Z" fill="#07151e" stroke="#90f8ff" stroke-width="4"/><path d="M326 129 L370 76 Q394 61 430 62 L565 68 Q611 72 650 128Z" fill="#0b2c39" stroke="#00e5ff" stroke-width="3"/><path d="M92 177 L220 170 270 157 690 157 820 176" fill="none" stroke="#ff385b" stroke-width="4"/><path d="M107 183 H190 M735 183 H820" stroke="#00e5ff" stroke-width="8" stroke-linecap="round"/><circle cx="238" cy="199" r="44" fill="#020609" stroke="#8da8b4" stroke-width="8"/><circle cx="238" cy="199" r="20" fill="#00e5ff"/><circle cx="690" cy="199" r="44" fill="#020609" stroke="#8da8b4" stroke-width="8"/><circle cx="690" cy="199" r="20" fill="#00e5ff"/></svg>
+<div id="intro" class="cinematic" role="dialog" aria-label="NEON APEX cinematic introduction">
+ <div class="cinema-city" aria-hidden="true"><div class="cityline"></div><div class="city-glow"></div><div class="city-haze"></div></div>
+ <div class="cinema-top"><div class="cinema-mark">NEON <b>APEX</b><span> // MIDNIGHT MOTORSPORT</span></div><button class="cinema-skip" id="skipIntro">SKIP INTRO <span>↗</span></button></div>
+ <div class="cinema-center">
+  <div class="cinema-overline">A NEW RACING EXPERIENCE</div>
+  <div class="cinema-logo" aria-label="NEON APEX"><span>NEON</span> <b>APEX</b><i class="logo-sweep"></i></div>
+  <div class="cinema-subtitle">MIDNIGHT MOTORSPORT</div>
+  <div class="cinema-tagline">“THE NIGHT IS YOURS.”</div>
+  <div class="cinema-car-wrap" aria-hidden="true">
+   <div class="car-smoke smoke-a"></div><div class="car-smoke smoke-b"></div><div class="car-sparks"></div>
+   <svg class="cinema-car" viewBox="0 0 1000 480" role="img" aria-label="Coche futurista deportivo">
+    <defs><linearGradient id="bodyGlow" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d9ffff"/><stop offset=".32" stop-color="#00d9ff"/><stop offset=".72" stop-color="#173c72"/><stop offset="1" stop-color="#a34dff"/></linearGradient><linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#9dfaff" stop-opacity=".85"/><stop offset="1" stop-color="#061421"/></linearGradient></defs>
+    <ellipse cx="500" cy="414" rx="390" ry="34" fill="#00dfff" opacity=".22"/>
+    <path d="M118 332 L156 272 Q177 244 278 220 L360 156 Q394 128 500 126 Q606 128 640 156 L722 220 Q823 244 844 272 L882 332 L852 390 L148 390Z" fill="url(#bodyGlow)" stroke="#bafcff" stroke-width="8"/>
+    <path d="M337 222 L393 151 Q500 122 607 151 L663 222 L620 244 L380 244Z" fill="url(#glass)" stroke="#9cfaff" stroke-width="5"/>
+    <path d="M180 285 Q310 250 500 260 Q690 250 820 285 L790 319 Q645 298 500 305 Q355 298 210 319Z" fill="#07131e" stroke="#38e9ff" stroke-width="5"/>
+    <path d="M168 324 L326 309 L365 327 L250 350 L154 353Z" fill="#f3ffff"/><path d="M832 324 L674 309 L635 327 L750 350 L846 353Z" fill="#f3ffff"/>
+    <path d="M270 356 L730 356 L690 390 L310 390Z" fill="#09121d" stroke="#a35dff" stroke-width="4"/>
+    <path d="M363 390 L390 415 L610 415 L637 390" fill="#03070b" stroke="#00e5ff" stroke-width="5"/>
+    <path d="M190 265 L123 302 L137 365 L188 374 L223 333Z" fill="#050b12" stroke="#9aaebc" stroke-width="7"/>
+    <path d="M810 265 L877 302 L863 365 L812 374 L777 333Z" fill="#050b12" stroke="#9aaebc" stroke-width="7"/>
+    <path d="M220 355 L312 342 M780 355 L688 342" stroke="#ff416f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M392 160 L405 105 L500 91 L595 105 L608 160" fill="none" stroke="#a8faff" stroke-opacity=".5" stroke-width="4"/>
+   </svg>
+   <div class="car-floor-light"></div>
+  </div>
  </div>
- <div class="intro-foot"><span>01 / DRIVE THE FUTURE</span><span>PC & MOBILE READY</span></div>
+ <div class="cinema-bottom"><div class="cinema-progress"><span></span></div><div class="cinema-controls"><button class="cinema-action primary" id="enter">ENTER THE GRID <b>→</b></button><button class="cinema-action" id="audioIntro" aria-pressed="false">AUDIO: OFF</button><button class="cinema-action" id="introPreference" aria-pressed="true">INTRO: ON</button></div><div class="cinema-hint">INITIALIZING NIGHT DRIVE <span>•</span> PC & MOBILE</div></div>
 </div>
-<header><div class="logo">NEON <b>APEX</b></div><div class="status">● SYSTEM ONLINE</div></header>
+<header><div class="logo">NEON <b>APEX</b></div><div class="site-actions"><div class="status">● SYSTEM ONLINE</div><button class="header-action" id="replayIntro">REPLAY INTRO</button><button class="header-action" id="toggleIntro" aria-pressed="true">INTRO: ON</button></div></header>
 <main id="menu">
  <section class="hero"><div><div class="tag">MIDNIGHT MOTORSPORT</div><h1>OWN THE <span>NIGHT.</span></h1><p class="muted">Carreras nocturnas. Máquinas de alto rendimiento. Una sola línea de meta.</p></div><svg class="hero-art" viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="#0b202b" stroke="#00e5ff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#103344" stroke="#6cf5ff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><path d="M48 143 L145 137 M470 136 L562 146" stroke="#ff385b" stroke-width="5"/></svg></section>
  <section class="panel"><div class="tag">01 / YOUR MACHINE</div><h2>ELIGE TU COCHE</h2><div class="garage"><div class="car-preview" id="preview"><svg viewBox="0 0 600 220"><path d="M35 145 L110 120 190 112 245 62 385 56 458 110 555 130 575 166 32 166Z" fill="var(--car,#00e5ff)" stroke="#dffcff" stroke-width="3"/><path d="M250 112 L274 70 380 67 431 112" fill="#08212a" stroke="#bafaff" stroke-width="2"/><circle cx="160" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/><circle cx="462" cy="165" r="29" fill="#030609" stroke="#91a7b2" stroke-width="7"/></svg></div><div><h2 id="carName">VORTEX GT</h2><p class="muted" id="carDesc">GT / BALANCE DEPORTIVO</p><div class="controls" id="cars"><button class="chip active">VORTEX GT</button><button class="chip">PHANTOM X</button><button class="chip">NOCTURNE R</button></div><div class="tag">COLOR</div><div class="controls" id="colors"><button class="swatch active" style="background:#00e5ff"></button><button class="swatch" style="background:#ff315b"></button><button class="swatch" style="background:#e8f4f7"></button><button class="swatch" style="background:#a6ff4d"></button></div><div class="tag">CIRCUITO</div><select class="track-select" id="track"><option value="coast">NEON COASTLINE · CIUDAD</option><option value="obsidian">OBSIDIAN RING · AUTOPISTA</option><option value="crimson">CRIMSON VALLEY · MONTAÑA</option><option value="rain">MONSOON DISTRICT · LLUVIA</option><option value="tunnel">INFINITY TUNNEL · NEÓN</option></select><div class="setting-row"><div><label class="setting-label" for="difficulty">DIFICULTAD</label><select class="track-select" id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="elite">ELITE</option></select></div><div><span class="setting-label">RENDIMIENTO</span><div class="statbox"><div class="stat"><b id="statSpeed">92</b><small>VEL. MAX</small></div><div class="stat"><b id="statAccel">86</b><small>ACEL.</small></div><div class="stat"><b id="statGrip">89</b><small>AGARRE</small></div></div></div></div><button class="start" id="start">INICIAR CARRERA　 →</button></div></div></section>
@@ -94,10 +172,71 @@ if(dist>=raceLength&&!finished){finished=true;cancelAnimationFrame(raf);const fi
 $('enter').onclick=()=>$('intro').classList.add('hide');$('start').onclick=start;$('exit').onclick=()=>{cancelAnimationFrame(raf);keys={};$('race').classList.remove('show');$('menu').style.display='block';};$('again').onclick=()=>{$('race').classList.remove('show');$('menu').style.display='block';};
 window.addEventListener('keydown',e=>{if(['ArrowUp','KeyW','ArrowDown','KeyS','Space','ArrowLeft','KeyA','ArrowRight','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(['ArrowUp','KeyW'].includes(e.code))keys.gas=true;if(['ArrowDown','KeyS'].includes(e.code))keys.brake=true;if(e.code==='Space')keys.drift=true;if(e.code.startsWith('Shift'))keys.nitro=true;if(['ArrowLeft','KeyA'].includes(e.code))keys.left=true;if(['ArrowRight','KeyD'].includes(e.code))keys.right=true;});window.addEventListener('keyup',e=>{if(['ArrowUp','KeyW'].includes(e.code))keys.gas=false;if(['ArrowDown','KeyS'].includes(e.code))keys.brake=false;if(e.code==='Space')keys.drift=false;if(e.code.startsWith('Shift'))keys.nitro=false;if(['ArrowLeft','KeyA'].includes(e.code))keys.left=false;if(['ArrowRight','KeyD'].includes(e.code))keys.right=false;});
 [['left','left'],['right','right'],['gas','gas'],['brake','brake'],['nitroTouch','nitro'],['driftTouch','drift']].forEach(([id,k])=>{const el=$(id);el.onpointerdown=e=>{e.preventDefault();keys[k]=true};el.onpointerup=el.onpointerleave=el.onpointercancel=()=>keys[k]=false;});window.addEventListener('resize',()=>{if($('race').classList.contains('show'))resize();});
+
+/* Intro controls, persistent preference and optional generated engine sound. */
+let introEnabled=localStorage.getItem('na-intro-enabled')!=='false';
+let introTimer=null,audioContext=null,engineMaster=null,engineOsc=null,engineSub=null,engineLfo=null,audioOn=false;
+const reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function syncIntroButtons(){
+ const label=introEnabled?'INTRO: ON':'INTRO: OFF';
+ ['toggleIntro','introPreference'].forEach(id=>{const el=$(id);if(el){el.textContent=label;el.setAttribute('aria-pressed',String(introEnabled));}});
+ const audio=$('audioIntro');if(audio){audio.textContent=audioOn?'AUDIO: ON':'AUDIO: OFF';audio.setAttribute('aria-pressed',String(audioOn));}
+}
+function stopEngineAudio(){
+ if(audioContext&&engineMaster){try{engineMaster.gain.setTargetAtTime(0,audioContext.currentTime,.12);}catch(e){}}
+ audioOn=false;syncIntroButtons();
+}
+async function toggleEngineAudio(){
+ try{
+  if(audioOn){stopEngineAudio();return;}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){$('audioIntro').textContent='AUDIO NO DISPONIBLE';return;}
+  if(!audioContext){
+   audioContext=new AC();
+   engineMaster=audioContext.createGain();engineMaster.gain.value=0;
+   const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;filter.Q.value=1.1;
+   engineOsc=audioContext.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=48;
+   engineSub=audioContext.createOscillator();engineSub.type='triangle';engineSub.frequency.value=24;
+   const subGain=audioContext.createGain();subGain.gain.value=.28;
+   engineLfo=audioContext.createOscillator();engineLfo.type='sine';engineLfo.frequency.value=1.4;
+   const wobble=audioContext.createGain();wobble.gain.value=13;
+   engineLfo.connect(wobble);wobble.connect(engineOsc.frequency);
+   engineOsc.connect(filter);engineSub.connect(subGain);subGain.connect(filter);filter.connect(engineMaster);engineMaster.connect(audioContext.destination);
+   engineOsc.start();engineSub.start();engineLfo.start();
+  }
+  await audioContext.resume();
+  const now=audioContext.currentTime;
+  engineMaster.gain.cancelScheduledValues(now);engineMaster.gain.setTargetAtTime(.055,now,.18);
+  engineOsc.frequency.setTargetAtTime(82,now,.7);
+  audioOn=true;syncIntroButtons();
+ }catch(e){audioOn=false;syncIntroButtons();}
+}
+function closeIntro(){
+ if(introTimer){clearTimeout(introTimer);introTimer=null;}
+ $('intro').classList.add('hide');$('intro').classList.remove('cinematic-run');
+ stopEngineAudio();
+ const menu=$('menu');if(menu){menu.classList.remove('menu-enter');requestAnimationFrame(()=>menu.classList.add('menu-enter'));setTimeout(()=>menu.classList.remove('menu-enter'),1000);}
+}
+function beginIntro(force){
+ if(!force&&!introEnabled){closeIntro();return;}
+ const overlay=$('intro');overlay.classList.remove('hide','reduced');
+ if(reduceMotion)overlay.classList.add('reduced');
+ overlay.classList.remove('cinematic-run');void overlay.offsetWidth;overlay.classList.add('cinematic-run');
+ if(introTimer)clearTimeout(introTimer);
+ introTimer=setTimeout(closeIntro,reduceMotion?1700:6200);
+}
+$('enter').onclick=closeIntro;
+$('skipIntro').onclick=closeIntro;
+$('audioIntro').onclick=toggleEngineAudio;
+$('introPreference').onclick=()=>{
+ introEnabled=!introEnabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();
+ if(!introEnabled)closeIntro();
+};
+$('toggleIntro').onclick=()=>{
+ introEnabled=!introEnabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();
+ if(introEnabled)beginIntro(true);else closeIntro();
+};
+$('replayIntro').onclick=()=>{introEnabled=true;localStorage.setItem('na-intro-enabled','true');syncIntroButtons();beginIntro(true);};
+syncIntroButtons();
+if(introEnabled)beginIntro(true);else closeIntro();
 </script></body></html>
-<style>
-/* Intro fit: keep the entry action visible on laptop and mobile screens. */
-@media (max-height: 950px){#intro{padding:clamp(14px,3vw,38px)}.intro-title{font-size:clamp(64px,10vw,132px);margin:17px 0}.intro-copy{margin:10px 0}.car-art{width:min(520px,48vw);margin:8px auto -5px}.enter{margin-top:10px;padding:13px 23px}}
-@media (max-width:750px){.car-art{width:min(430px,82vw);max-height:145px}.intro-title{font-size:clamp(68px,17vw,112px)}.intro-main{margin:14px 0}.intro-foot{font-size:9px}}
-@media (max-height:700px){.car-art{display:none}.intro-main{margin:8px 0}.intro-title{font-size:clamp(58px,9vw,100px);margin:12px 0}.intro-copy{font-size:13px}}
-</style>
