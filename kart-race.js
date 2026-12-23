@@ -610,7 +610,8 @@
     }
     const title=playerPos===1?"¡VICTORIA!":playerPos<=3?"¡BUENA CARRERA!":"¡SIGUIENTE RETO!";
     $("resultTitle") && ($("resultTitle").textContent=title);
-    $("resultText").textContent="Puesto "+playerPos+" de "+(racers.length+1)+" · "+kartData[Number(localStorage.getItem("na-car")||0)].name+" · "+activeTheme.name+".";
+    $("resultText").textContent="Puesto "+playerPos+" de "+(racers.length+1)+" · "+kartData[Number(localStorage.getItem("na-car")||0)].name+" · "+activeTheme.name+((mode==="cup"||mode==="tournament")?" · PUNTOS: "+cupPoints:"")+".";
+    if(player){player.userData.driver.rotation.z=playerPos===1?-.36:.24;player.rotation.z=playerPos===1?-.12:.06;}
     $("finalTime").textContent=final;
     $("bestTime").textContent=bestLap?formatTime(bestLap):"—";
     const next=$("again");
