@@ -9,7 +9,7 @@
   let T, renderer, scene, camera, clock;
   try {
     T = await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
-    renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer = new T.WebGLRenderer({ canvas, antialias: window.innerWidth>850, powerPreference: "high-performance" });
   } catch (error) {
     console.error("NEON APEX 3D engine could not start:", error);
     const msg = document.createElement("div");
@@ -27,9 +27,9 @@
   scene.fog = new T.Fog(0x71d8ed, 150, 440);
   camera = new T.PerspectiveCamera(66, 1, .1, 1200);
   camera.position.set(0, 10, -18);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
+  const initialQuality=document.documentElement.dataset.quality||"standard";\n  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,initialQuality==="low"?.85:initialQuality==="high"?1.55:1.2));
   renderer.setSize(innerWidth, innerHeight, false);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = initialQuality==="high"&&window.innerWidth>850;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -40,7 +40,7 @@
   const sun = new T.DirectionalLight(0xfff4d6, 3.25);
   sun.position.set(-80, 120, 55);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
   sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
   scene.add(sun);
@@ -344,19 +344,27 @@
     const darkMat=material(0x202431,.78,.12),rubber=material(0x171923,.96),rimMat=material(getWheelColor(),.24,.72,{metalness:.72});
     const w=data.width,l=data.length;
     addMesh(group,new T.BoxGeometry(w,.58,l),bodyMat,0,.76,0);
-    const nose=addMesh(group,new T.BoxGeometry(w*.9,.32,.72),bodyMat,0,.68,l*.42);
+    const nose=addMesh(group,new T.BoxGeometry(w*.82,.29,.88),bodyMat,0,.69,l*.43);
     nose.rotation.x=-.12;
     addMesh(group,new T.BoxGeometry(w*1.16,.19,.28),accentMat,0,.43,l*.52);
     addMesh(group,new T.BoxGeometry(w*.9,.2,.26),darkMat,0,.38,-l*.52);
-    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),darkMat,0,1.08,-.18);
+    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),darkMat,0,1.08,-.18);\n    addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,-w*.45,.63,-.04);addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,w*.45,.63,-.04);\n    addMesh(group,new T.BoxGeometry(w*.94,.1,.22),darkMat,0,.52,-l*.44);
     addMesh(group,new T.BoxGeometry(w*.54,.5,.18),accentMat,0,1.29,-.46);
     const driver=new T.Group();group.add(driver);
     const pilot=pilots[(isPlayer?getPilot():pilotIndex)%pilots.length];
-    addMesh(driver,new T.SphereGeometry(.53,16,12),material(pilot.helmet,.25,.2),0,1.85,-.13);
-    addMesh(driver,new T.BoxGeometry(.72,.74,.56),material(pilot.suit,.7,.08),0,1.3,-.25);
-    addMesh(driver,new T.BoxGeometry(.5,.2,.08),material(0x263044,.18,.3,{emissive:0x4befff,emissiveIntensity:.2}),0,1.9,.34);
-    addMesh(driver,new T.SphereGeometry(.075,8,6),material(0x171928),-.19,1.88,.4);
-    addMesh(driver,new T.SphereGeometry(.075,8,6),material(0x171928),.19,1.88,.4);
+    const suitMat=material(pilot.suit,.62,.12),helmetMat=new T.MeshPhysicalMaterial({color:pilot.helmet,roughness:.2,metalness:.34,clearcoat:1,clearcoatRoughness:.1});
+    const visorMat=new T.MeshPhysicalMaterial({color:0x61eaff,roughness:.12,metalness:.45,transparent:true,opacity:.78,clearcoat:1});
+    const torso=addMesh(driver,new T.SphereGeometry(.43,20,16),suitMat,0,1.35,-.25);torso.scale.set(.9,1.25,.78);
+    addMesh(driver,new T.SphereGeometry(.16,12,10),material(0xffc28e,.78),0,1.72,-.25);
+    const helmet=addMesh(driver,new T.SphereGeometry(.48,24,18),helmetMat,0,2.02,-.2);helmet.scale.set(1.05,.95,1.08);
+    const visor=addMesh(driver,new T.SphereGeometry(.35,20,14),visorMat,0,1.99,.105);visor.scale.set(1,.48,.34);
+    const shoulderL=addMesh(driver,new T.SphereGeometry(.23,14,10),suitMat,-.39,1.52,-.18);shoulderL.scale.set(1,.9,1);
+    const shoulderR=addMesh(driver,new T.SphereGeometry(.23,14,10),suitMat,.39,1.52,-.18);shoulderR.scale.set(1,.9,1);
+    const armL=addMesh(driver,new T.CapsuleGeometry(.105,.38,4,8),suitMat,-.43,1.28,.04);armL.rotation.z=-.42;
+    const armR=addMesh(driver,new T.CapsuleGeometry(.105,.38,4,8),suitMat,.43,1.28,.04);armR.rotation.z=.42;
+    const gloves=material(0x101827,.45,.25);addMesh(driver,new T.SphereGeometry(.12,12,8),gloves,-.49,1.08,.22);addMesh(driver,new T.SphereGeometry(.12,12,8),gloves,.49,1.08,.22);
+    const wheelRim=addMesh(group,new T.TorusGeometry(.24,.045,8,24),material(0xbdeeff,.2,.8),0,1.16,.5);wheelRim.rotation.x=.8;
+    addMesh(group,new T.BoxGeometry(.07,.07,.45),darkMat,0,1.16,.5);
     const wheelGroup=[];
     for(const x of [-w*.58,w*.58]) for(const z of [-l*.34,l*.34]){
       const wg=new T.Group();wg.position.set(x,.48,z);group.add(wg);
@@ -434,7 +442,7 @@
     for(let i=0;i<rivalCount;i++){
       const kartIndex=(selected+i+1)%12;
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
-      racers.push({mesh,progress:-5-i*4.4,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,lap:0,index:i});
+      racers.push({mesh,progress:-5-i*4.4,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,lap:0,index:i,aggression:.65+rand(i+41)*.7,think:rand(i+91)*1.5});
     }
     elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
@@ -450,13 +458,13 @@
     const startPos=pointOnTrack(0,0);
     player.position.copy(startPos.point);player.position.y+=.9;player.rotation.y=headingOf(startPos.tangent);
     camera.position.copy(startPos.point).add(new V(0,8,-17));camera.lookAt(startPos.point);
-    clock.start();raf=requestAnimationFrame(loop);
+    clock.start();window.dispatchEvent(new CustomEvent("na:race-audio",{detail:{active:true}}));raf=requestAnimationFrame(loop);
   }
   function updateItemBadge(){
     const badge=$("itemBadge");
     if(badge){badge.textContent=heldItem?({boost:"TURBO",bubble:"BURBUJA",gust:"RÁFAGA",shield:"ESCUDO"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
   }
-  function collectItem(item){
+  function collectItem(item){\n    window.NAAudio?.sfx("pickup");
     if(heldItem||!item.active)return;
     const choices=["boost","bubble","gust","shield"];
     heldItem=choices[Math.floor(Math.random()*choices.length)];
@@ -464,7 +472,7 @@
     updateItemBadge();
     if(window.NAToast)window.NAToast("OBJETO CONSEGUIDO: "+heldItem.toUpperCase());
   }
-  function useItem(){
+  function useItem(){\n    window.NAAudio?.sfx("item");
     if(!heldItem){if(window.NAToast)window.NAToast("PASA POR UNA CAJA PARA CONSEGUIR UN OBJETO");return;}
     const used=heldItem;heldItem="";updateItemBadge();
     if(used==="boost"){boostTimer=2.2;nitro=Math.min(100,nitro+18);}
@@ -478,7 +486,7 @@
       if(target){target.slow=2.1;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
     }
   }
-  function doJump(){
+  function doJump(){\n    window.NAAudio?.sfx("jump");
     if(jumpHeight>.08){driftBoost=Math.max(driftBoost,1.25);nitro=Math.min(100,nitro+12);player.userData.driver.rotation.z=-.22;return;}
     if(speed>8&&jumpCooldown<=0){jumpVelocity=9.4;jumpCooldown=1.15;}
   }
@@ -495,10 +503,10 @@
       if(input.brake)speed-=8*dt;
       if(boosting)speed+=(input.nitro?13:8)*dt;
       speed=clamp(speed,0,data.max*(boosting?1.19:1));
-      if(input.nitro&&nitro>0){nitro=Math.max(0,nitro-33*dt);}
+      if(input.nitro&&nitro>0){nitro=Math.max(0,nitro-33*dt);if(nitro>0)window.NAAudio?.updateEngine(speed,true,drifting,true);}
       else nitro=Math.min(100,nitro+(drifting?4:1.5)*dt);
       if(drifting){driftCharge=clamp(driftCharge+dt*(.9+Math.abs(steering)*.7),0,1.35);nitro=Math.min(100,nitro+dt*5);}
-      else if(driftCharge>.36){driftBoost=1.05+driftCharge*.25;nitro=Math.min(100,nitro+driftCharge*10);driftCharge=0;}
+      else if(driftCharge>.36){driftBoost=1.05+driftCharge*.25;nitro=Math.min(100,nitro+driftCharge*10);driftCharge=0;window.NAAudio?.sfx("drift");}
       lateral+=steering*dt*(3.1+speed*.13)*grip*(drifting?1.42:1);
       lateral*=Math.max(0,1-dt*(drifting?.08:.72));
       lateral=clamp(lateral,-7.2,7.2);
@@ -525,7 +533,7 @@
         let diff=Math.abs(mod-h.t*trackLength);diff=Math.min(diff,trackLength-diff);
         if(diff<3.6&&Math.abs(lateral-h.lane)<2.7&&h.lap!==lap){
           h.lap=lap;
-          if(shieldTimer<=0){speed*=.66;lateral=clamp(lateral+(lateral>=h.lane?3:-3),-7,7);for(let n=0;n<10;n++)addSpark(player.position.clone(),0xffa15c);}
+          if(shieldTimer<=0){window.NAAudio?.sfx("hit");speed*=.66;lateral=clamp(lateral+(lateral>=h.lane?3:-3),-7,7);for(let n=0;n<10;n++)addSpark(player.position.clone(),0xffa15c);}
         }
       }
       shortcuts.forEach(shortcut=>{
@@ -542,7 +550,7 @@
       });
     }
     player.userData.wheels.forEach(w=>{w.rotation.x+=speed*dt*1.6;});
-    player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
+    window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);\n    player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
     player.userData.driver.rotation.z=drifting?-.16*steering:0;
     const loc=pointOnTrack(totalProgress,lateral);
     player.position.copy(loc.point);player.position.y+=.78+jumpHeight;
@@ -556,20 +564,41 @@
     racers.forEach((r,i)=>{
       if(countdown<=0){
         let pace=r.speed;
-        if(r.slow>0){r.slow=Math.max(0,r.slow-dt);pace*=.55;}
-        if(r.boost>0){r.boost-=dt;pace+=7;}
-        if(Math.sin(elapsed*.7+i*2.7)>.995)r.boost=.75;
-        const playerAhead=totalProgress-r.progress;
-        if(playerAhead>65&&playerAhead<190)pace+=1.2;
-        r.progress+=pace*dt;
-        if(Math.sin(elapsed*.8+i*1.9)>.88)r.targetLane=([-5,-2,2,5][(i+Math.floor(elapsed/4))%4]);
-        r.lane+=(r.targetLane-r.lane)*dt*.6;
+        if(r.slow>0){r.slow=Math.max(0,r.slow-dt);pace*=.48;}
+        if(r.boost>0){r.boost=Math.max(0,r.boost-dt);pace+=7.5;}
+        const gap=totalProgress-r.progress;
+        // Rubber-banding is deliberately modest: rivals recover when trailing, not teleporting.
+        if(gap>18&&gap<95)pace+=Math.min(3.2,(gap-18)*.035)*r.aggression;
+        if(gap>95)pace+=1.1*r.aggression;
+        // Look ahead for nearby racers and choose a passing lane instead of random lane changes.
+        r.think-=dt;
+        if(r.think<=0){
+          r.think=1.0+rand(i+Math.floor(elapsed*3))*1.6;
+          let blocked=false,blocker=null;
+          for(const other of racers){if(other===r)continue;const d=other.progress-r.progress;if(d>0&&d<17&&Math.abs(other.lane-r.lane)<3.2){blocked=true;blocker=other;break;}}
+          const playerGap=totalProgress-r.progress;
+          const playerClose=playerGap>0&&playerGap<15&&Math.abs(lateral-r.lane)<3.3;
+          if(blocked||playerClose){
+            const side=(r.index%2===0?1:-1);
+            const options=[-6.2,-3.1,0,3.1,6.2].filter(v=>Math.abs(v-r.lane)>1.2);
+            options.sort((a,b)=>Math.abs(a-r.lane)-Math.abs(b-r.lane));
+            r.targetLane=options.find(v=>Math.abs(v-(blocker?.lane??lateral))>3.1)??clamp(r.lane+side*3.2,-6.5,6.5);
+            if(blocked&&r.aggression>.95)r.boost=Math.max(r.boost,.55);
+          }else if(Math.sin(elapsed*.55+i*1.7)>.5){r.targetLane=[-5.8,-2.8,2.8,5.8][(i+Math.floor(elapsed/3))%4];}
+          else r.targetLane=clamp(r.lane*.35,-2.5,2.5);
+          if(Math.abs(gap)<10&&r.aggression>1.05)r.boost=Math.max(r.boost,.4);
+        }
+        r.lane+=(r.targetLane-r.lane)*Math.min(1,dt*(r.boost>0?2.8:1.65));
         r.lane=clamp(r.lane,-7,7);
+        pace*=1+Math.sin(elapsed*1.3+i*2.2)*.012;
+        r.progress+=pace*dt;
       }
       const loc=pointOnTrack(r.progress,r.lane);
       r.mesh.position.copy(loc.point);r.mesh.position.y+=.76;
-      r.mesh.rotation.y=headingOf(loc.tangent)+(r.targetLane-r.lane)*.025;
+      r.mesh.rotation.y=headingOf(loc.tangent)+(r.targetLane-r.lane)*.035;
+      r.mesh.rotation.z=clamp((r.targetLane-r.lane)*.025,-.12,.12);
       r.mesh.userData.wheels.forEach(w=>{w.rotation.x+=r.speed*dt*1.2;});
+      r.mesh.userData.driver.rotation.z=Math.sin(elapsed*2+i)*.025;
     });
   }
   function updateEffects(dt,time){
@@ -618,7 +647,7 @@
     const next=$("again");
     if((mode==="cup"||mode==="tournament")&&cupRound<2){next.textContent="SIGUIENTE PRUEBA  →";}else{next.textContent="VOLVER AL GARAJE";}
     $("result").classList.add("show");
-    if(playerPos===1&&window.NAToast)window.NAToast("¡CAMPEÓN DE LA CARRERA!");
+    window.NAAudio?.stopEngine();window.NAAudio?.sfx(playerPos===1?"win":"lose");\n    if(playerPos===1&&window.NAToast)window.NAToast("¡CAMPEÓN DE LA CARRERA!");
     updateTrackUnlocks();
     if($("profileRaces"))$("profileRaces").textContent=localStorage.getItem("na-races");
   }
@@ -685,12 +714,12 @@
   window.addEventListener("resize",()=>{
     if(!renderer)return;
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.55));renderer.setSize(innerWidth,innerHeight,false);
+    const q=document.documentElement.dataset.quality||"standard";renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="low"?.85:q==="high"?1.55:1.2));renderer.shadowMap.enabled=q==="high"&&innerWidth>850;renderer.setSize(innerWidth,innerHeight,false);
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)resumeOrPause();});
   makePauseLayer();
   const playButton=$("start");if(playButton){playButton.disabled=false;playButton.textContent="¡JUGAR GRAND PRIX!　 →";}
-  $("pilotSelect")?.addEventListener("change",e=>localStorage.setItem("na-pilot",e.target.value));
+  $("pilotSelect")?.addEventListener("change",e=>localStorage.setItem("na-pilot",e.target.value));\n  ["wheelStyle","kartPattern"].forEach(id=>$(id)?.addEventListener("change",e=>localStorage.setItem("na-"+id,e.target.value)));\n  ["wheelStyle","kartPattern"].forEach(id=>{const el=$(id),saved=localStorage.getItem("na-"+id);if(el&&saved)el.value=saved;});
   const savedPilot=$("pilotSelect");if(savedPilot)savedPilot.value=localStorage.getItem("na-pilot")||"0";
   updateTrackUnlocks();
   // Let the rest of the menu keep its profile/settings behavior, while replacing its race loop.
