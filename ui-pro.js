@@ -166,26 +166,33 @@
     $("mainNav")?.classList.remove("open");
     $("navMenuToggle")?.setAttribute("aria-expanded", "false");
   }
+  function setScreen(screen) {
+    const allowed=["lobby","garage","racing","shop","events"];
+    if(!allowed.includes(screen))screen="lobby";
+    document.body.dataset.naScreen=screen;
+    document.querySelectorAll(".nav-link").forEach(btn=>{
+      const active=(screen==="lobby"&&btn.id==="navHome")||(screen==="garage"&&btn.id==="navGarage")||(screen==="racing"&&btn.id==="navRacing")||(screen==="shop"&&btn.id==="navShop")||(screen==="events"&&btn.id==="navEvents");
+      btn.classList.toggle("active",active);
+    });
+    closeNavMenu();
+    if(screen==="garage"||screen==="racing")$("menu")?.scrollTo({top:0,behavior:prefs.reducedMotion?"auto":"smooth"});
+    window.dispatchEvent(new CustomEvent("na:screen",{detail:{screen}}));
+  }
+  window.NASetScreen=setScreen;
 
   function init() {
+    document.body.dataset.naScreen="lobby";
     applyPrefs();
     fillSettingsForm();
     updateProfile();
 
-    $("navHome")?.addEventListener("click", () => {
-      closeNavMenu();
-      window.scrollTo({ top: 0, behavior: prefs.reducedMotion ? "auto" : "smooth" });
-      $("navHome").classList.add("active");
-      document.querySelectorAll(".nav-link").forEach(btn => btn.classList.toggle("active", btn === $("navHome")));
-    });
-    $("navGarage")?.addEventListener("click", () => {
-      closeNavMenu();
-      $("garageSection")?.scrollIntoView({ behavior: prefs.reducedMotion ? "auto" : "smooth", block: "start" });
-      document.querySelectorAll(".nav-link").forEach(btn => btn.classList.toggle("active", btn === $("navGarage")));
-    });
+    $("navHome")?.addEventListener("click", () => setScreen("lobby"));
+    $("navGarage")?.addEventListener("click", () => setScreen("garage"));
+    $("navRacing")?.addEventListener("click", () => setScreen("racing"));
+    $("navShop")?.addEventListener("click", () => setScreen("shop"));
+    $("navEvents")?.addEventListener("click", () => setScreen("events"));
     $("navWorld")?.addEventListener("click", () => {
       closeNavMenu();
-      document.querySelectorAll(".nav-link").forEach(btn => btn.classList.toggle("active", btn === $("navWorld")));
       const launch = $("openWorld");
       if (launch) launch.click();
       else showToast("EL MODO MUNDO ABIERTO NO ESTÁ DISPONIBLE");
@@ -197,6 +204,28 @@
       $("navMenuToggle").setAttribute("aria-expanded", String(open));
     });
 
+    document.querySelectorAll("[data-shop-paint]").forEach(btn=>btn.addEventListener("click",()=>{
+      const index={"#00e5ff":0,"#9b5cff":6,"#ffe44d":4}[btn.dataset.shopPaint.toLowerCase()];
+      const swatch=$("colors")?.querySelectorAll(".swatch")[index];
+      if(swatch)swatch.click();
+      setScreen("garage");
+      showToast("PINTURA EQUIPADA EN TU KART");
+    }));
+    document.querySelectorAll("[data-shop-decal]").forEach(btn=>btn.addEventListener("click",()=>{
+      const input=$("decalColor");if(input){input.value=btn.dataset.shopDecal;input.dispatchEvent(new Event("input",{bubbles:true}));}
+      setScreen("garage");$("decalColor")?.scrollIntoView({block:"center",behavior:"smooth"});
+      showToast("COLOR DE DISEÑO ACTUALIZADO");
+    }));
+    $("eventPlay")?.addEventListener("click",()=>{
+      if($("gameMode")){$("gameMode").value="challenge";$("gameMode").dispatchEvent(new Event("change",{bubbles:true}));}
+      if($("track")){$("track").value="neon";$("track").dispatchEvent(new Event("change",{bubbles:true}));}
+      setScreen("racing");showToast("DESAFÍO NEON NIGHT RUN SELECCIONADO");
+    });
+    $("eventCup")?.addEventListener("click",()=>{
+      if($("gameMode")){$("gameMode").value="cup";$("gameMode").dispatchEvent(new Event("change",{bubbles:true}));}
+      setScreen("racing");showToast("CAMPEONATO DE TRES CARRERAS SELECCIONADO");
+    });
+    $("lobbyWorldLink")?.addEventListener("click",()=>$("openWorld")?.click());
     $("prefVolume")?.addEventListener("input", e => $("prefVolumeLabel").textContent = e.target.value + "%");
     $("saveSettings")?.addEventListener("click", saveSettings);
     $("saveProfile")?.addEventListener("click", () => {
