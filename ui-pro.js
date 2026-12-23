@@ -33,6 +33,7 @@
     document.documentElement.classList.toggle("na-reduce-motion",
       prefs.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches);
     localStorage.setItem("na-intro-enabled", String(!!prefs.intro));
+    window.dispatchEvent(new CustomEvent("na:intro-preference", { detail: { enabled: !!prefs.intro } }));
     const introToggle = $("toggleIntro");
     if (introToggle) {
       introToggle.textContent = prefs.intro ? "INTRO: ON" : "INTRO: OFF";
