@@ -107,7 +107,7 @@
     const races = Number(localStorage.getItem("na-races") || 0);
     const wins = Number(localStorage.getItem("na-wins") || 0);
     const best = Number(localStorage.getItem("na-best") || 0);
-    const cars = ["VORTEX GT","PHANTOM X","NOCTURNE R","AURORA S","TITAN X","SPECTRE GT","DRAGON R","NOVA RS","ECLIPSE","VORTEX XR","PHANTOM Z","APEX ONE"];
+    const cars = ["COMETA MINI","BOOMER X","TURBO TIKI","RAPTOR R","CLOUD NINE","MAGMA M8","PIXEL POP","JUNGLE JET","AQUA DASH","NOVA BUG","THUNDER KID","APEX KART"];
     const car = cars[Math.min(cars.length - 1, Math.max(0, Number(localStorage.getItem("na-car") || 0)))];
     if ($("profileNameDisplay")) $("profileNameDisplay").textContent = name;
     if ($("profileName")) $("profileName").value = name === "NIGHT DRIVER" ? "" : name;
