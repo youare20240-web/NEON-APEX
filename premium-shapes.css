@@ -602,3 +602,26 @@ body[data-na-screen="lobby"] #menu{
   .control-binding-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .profile-progression{grid-template-columns:1fr}
 }
+
+
+/* Career unlock states: readable lock indication without flattening the kart cards. */
+#garageSection .kart-choice.locked{
+  opacity:.56;
+  filter:saturate(.55);
+  border-style:dashed;
+  border-color:#8c9fb755;
+  background:linear-gradient(135deg,#142238d9,#101629df);
+  cursor:not-allowed;
+  box-shadow:inset 0 1px #ffffff08;
+}
+#garageSection .kart-choice.locked:hover{
+  transform:none;
+  border-color:#8c9fb755;
+  box-shadow:inset 0 1px #ffffff08;
+}
+#garageSection .kart-choice.locked small{
+  color:#ffca81;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+#garageSection #pilotSelect option:disabled{color:#8293a8}
