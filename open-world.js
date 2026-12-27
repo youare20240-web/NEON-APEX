@@ -113,10 +113,10 @@ function makeRoad(x, z, width, length, alongX, mat) {
 }
 function createBuilding(x, z, w, d, h, seed) {
   const group = new THREE.Group(), palette = [0x142238,0x1b2038,0x172b3b,0x24213d,0x182b31,0x20283a];
-  const bodyMat = material(palette[Math.floor(rand(seed) * palette.length)]);
+  const bodyMat = new THREE.MeshPhysicalMaterial({color:palette[Math.floor(rand(seed) * palette.length)],roughness:.28,metalness:.48,clearcoat:.8,clearcoatRoughness:.12});
   addBox(group,0,h/2,0,w,h,d,bodyMat); addBox(group,0,h+.22,0,w+1.3,.45,d+1.3,material(0x090f1d,.7,.3));
   const trimColors = [0x00e5ff,0x9b5cff,0xff5ec4,0xff8a24,0xa6ff4d], neon = trimColors[Math.floor(rand(seed+12)*trimColors.length)];
-  const trim = new THREE.MeshStandardMaterial({color:neon,emissive:neon,emissiveIntensity:.65,roughness:.4});
+  const trim = new THREE.MeshStandardMaterial({color:neon,emissive:neon,emissiveIntensity:.65,roughness:.26,metalness:.3});
   addBox(group,0,h*.64,d/2+.03,w*.78,.16,.08,trim,false,false); addBox(group,0,h*.64,-d/2-.03,w*.78,.16,.08,trim,false,false);
   addBox(group,-w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);
   addBox(group,w*.46,h*.48,d/2+.075,.12,h*.68,.08,trim,false,false);
@@ -156,7 +156,7 @@ function createService(x,z,kind) {
   buildingBounds.push({x,z,w:24,d:16});
 }
 function createCar(color, trafficCar=false) {
-  const g=new THREE.Group(), paint=material(color,.28,.72,{emissive:color,emissiveIntensity:.06}), dark=material(0x0b1521,.28,.4);
+  const g=new THREE.Group(), paint=new THREE.MeshPhysicalMaterial({color,roughness:.18,metalness:.62,clearcoat:1,clearcoatRoughness:.07,emissive:color,emissiveIntensity:.025}), dark=material(0x0b1521,.62,.22);
   if(!trafficCar){
     const selected=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
     const profiles=[[1,1,1],[1.08,1.02,1.1],[.96,.96,.94],[1.04,1.04,1.12],[1.02,1,.98],[1.12,1.05,1.08],[.98,.97,.94],[1.05,1.02,1.02],[1,.98,1.04],[.94,.94,.92],[1.12,1.03,1.1],[1.08,1.05,1.12]];
@@ -165,14 +165,14 @@ function createCar(color, trafficCar=false) {
     addBox(g,0,.82,1.42,1.7,.28,.92,paint);
     addBox(g,0,.97,-.38,1.08,.24,1.02,dark);
     addBox(g,0,.98,-1.25,1.5,.18,.26,dark);
-    const seat=material(0x121a2a,.42,.3),suitColors=[0x00b8dc,0xff5d9c,0x483eaa,0x218b50,0xf18a32,0xe9f3ff,0x9b542b,0x33394d],helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
+    const seat=new THREE.MeshPhysicalMaterial({color:0x121a2a,roughness:.87,metalness:.02,clearcoat:.07,clearcoatRoughness:.76}),suitColors=[0x00b8dc,0xff5d9c,0x483eaa,0x218b50,0xf18a32,0xe9f3ff,0x9b542b,0x33394d],helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
     const pilotIndex=Math.max(0,Math.min(7,Number(localStorage.getItem("na-pilot")||0)));
     addBox(g,0,1.13,-.42,.78,.62,.56,material(suitColors[pilotIndex],.66,.08));
     const helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,20,16),material(helmetColors[pilotIndex],.22,.3));helmet.position.set(0,1.67,-.38);g.add(helmet);
     const visor=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),new THREE.MeshPhysicalMaterial({color:0x5deaff,roughness:.12,metalness:.5,transparent:true,opacity:.76,clearcoat:1}));visor.scale.set(1,.42,.32);visor.position.set(0,1.64,-.05);g.add(visor);
     addBox(g,0,.92,-.72,.84,.16,.9,seat);addBox(g,0,1.14,-1.08,.82,.58,.18,seat);
-    const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,24),material(0xbdeeff,.2,.8));steeringWheel.position.set(0,1.22,.48);steeringWheel.rotation.x=.72;g.add(steeringWheel);
-    const wheelMat=material(0x080b12,.98,.02),rimMat=material(localStorage.getItem("na-wheelStyle")==="neon"?0x58eaff:0x9bb7c9,.22,.82),wheels=[];
+    const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,24),new THREE.MeshPhysicalMaterial({color:0xbdeeff,roughness:.14,metalness:.92,clearcoat:.45}));steeringWheel.position.set(0,1.22,.48);steeringWheel.rotation.x=.72;g.add(steeringWheel);
+    const wheelMat=material(0x080b12,.99,.005),rimMat=new THREE.MeshPhysicalMaterial({color:localStorage.getItem("na-wheelStyle")==="neon"?0x58eaff:0x9bb7c9,roughness:.12,metalness:.94,clearcoat:.55,clearcoatRoughness:.09}),wheels=[];
     for(const x of [-1.12,1.12])for(const z of [-1.05,1.05]){
       const wg=new THREE.Group();wg.position.set(x,.49,z);g.add(wg);
       const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.34,24),wheelMat);tire.rotation.z=Math.PI/2;wg.add(tire);
@@ -186,7 +186,7 @@ function createCar(color, trafficCar=false) {
     for(const x of [-.68,.68]){const lamp=new THREE.SpotLight(0x9ceeff,0,48,Math.PI/7,.45,1.2);lamp.position.set(x,.92,1.55);lamp.target.position.set(x,.1,24);g.add(lamp,lamp.target);lamps.push(lamp);}
     g.scale.set(sx,sy,sz);g.userData={wheels,lamps,paint:color,trafficCar:false,steeringWheel,pilotIndex,selectedKart:selected,seatMat:seat,wheelMat};scene.add(g);return g;
   }
-  const glass=new THREE.MeshStandardMaterial({color:0x64b9d1,metalness:.55,roughness:.16,transparent:true,opacity:.48});
+  const glass=new THREE.MeshPhysicalMaterial({color:0x64b9d1,metalness:.34,roughness:.09,transparent:true,opacity:.48,clearcoat:1,clearcoatRoughness:.05});
   addBox(g,0,.82,0,2.3,.7,4.5,paint);
   const cabin=addBox(g,0,1.48,-.35,1.75,.78,2.25,glass); cabin.castShadow=false;
   addBox(g,0,1.9,-.35,1.55,.12,1.95,dark,false,false);
@@ -227,13 +227,13 @@ function ringPoint(progress,lane=0){
 }
 function buildCity(){
   const worldScene=scene;
-  const groundMat=material(0x101b28,.96,.02);
+  const groundMat=material(0x101b28,.99,.005);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(CITY,CITY),groundMat);
   const groundUv=ground.geometry.attributes.uv;
   for(let i=0;i<groundUv.count;i++)groundUv.setXY(i,groundUv.getX(i)*CITY/14,groundUv.getY(i)*CITY/14);
   groundUv.needsUpdate=true;
   ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-  const roadMat=material(0x1b2533,.95,.08),lineMat=new THREE.MeshStandardMaterial({color:0x8a9db2,emissive:0x26374a,emissiveIntensity:.15});
+  const roadMat=material(0x1b2533,.97,.01),lineMat=new THREE.MeshStandardMaterial({color:0x8a9db2,emissive:0x26374a,emissiveIntensity:.15});
   PBR?.loadPbrMaps(THREE,"asphalt",1,1,renderer?.capabilities?.getMaxAnisotropy?.()||4).then(maps=>{
     if(scene!==worldScene)return;
     PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(0x8795a7);
