@@ -122,6 +122,7 @@ Promise.all([
     }
 
     let bodyGroup = null, spoiler = null;
+    const wheelAssemblies = [];
     function setBodyVariant(index) {
       if (bodyGroup) {
         car.remove(bodyGroup);
@@ -129,12 +130,17 @@ Promise.all([
       }
       const size=BODY.getKartBodySize(index);
       bodyGroup = BODY.createKartBody(THREE, {
-        width: size.width, length: size.length, index, wheelRadius: .48, wheelBase: .98,
+        width: size.width, length: size.length, index, wheelRadius: .48, wheelBase: size.length*.34,
         bodyMat: bodyMaterial, accentMat: rimMaterial, darkMat: accentMaterial,
         lampMat: lampMaterial, rearLampMat: rearLampMaterial
       });
       car.add(bodyGroup);
       spoiler = bodyGroup.userData.rearWing;
+      wheelAssemblies.forEach(assembly => {
+        const wheelX=assembly.side*size.width*.58;
+        const wheelZ=(assembly.front?1:-1)*size.length*.34;
+        assembly.parts.forEach(part=>part.mesh.position.set(wheelX+part.dx,.48+part.dy,wheelZ+part.dz));
+      });
     }
     setBodyVariant(0);
 
@@ -158,23 +164,28 @@ Promise.all([
         wheel.rotation.z = Math.PI / 2;
         wheel.position.set(x, .48, z);wheel.castShadow=true;wheel.receiveShadow=true;
         car.add(wheel);
+        const assemblyParts=[wheel];
         const rim = new Mesh(new CylinderGeometry(.27, .27, .38, 28), rimMaterial);
         rim.rotation.z = Math.PI / 2;
         rim.position.copy(wheel.position);rim.castShadow=true;
-        car.add(rim);wheelRims.push(rim);
+        car.add(rim);wheelRims.push(rim);assemblyParts.push(rim);
         const hub = new Mesh(new CylinderGeometry(.095, .095, .4, 20), accentMaterial);
         hub.rotation.z = Math.PI / 2;
         hub.position.copy(wheel.position);hub.castShadow=true;
-        car.add(hub);
+        car.add(hub);assemblyParts.push(hub);
         const lip = new Mesh(new TorusGeometry(.245,.018,7,24),rimMaterial);
-        lip.rotation.y=Math.PI/2;lip.position.set(x+Math.sign(x)*.18,.48,z);car.add(lip);
+        lip.rotation.y=Math.PI/2;lip.position.set(x+Math.sign(x)*.18,.48,z);car.add(lip);wheelRims.push(lip);assemblyParts.push(lip);
         const spokeGeometry=new CylinderGeometry(.018,.024,.205,7);
         for(let n=0;n<5;n++){
           const a=n*Math.PI*2/5;
           const spoke=new Mesh(spokeGeometry,rimMaterial);
           spoke.position.set(x+Math.sign(x)*.18,.48+Math.cos(a)*.1,z+Math.sin(a)*.1);
-          spoke.rotation.x=a;spoke.castShadow=true;car.add(spoke);wheelRims.push(spoke);
+          spoke.rotation.x=a;spoke.castShadow=true;car.add(spoke);wheelRims.push(spoke);assemblyParts.push(spoke);
         }
+        wheelAssemblies.push({
+          side:Math.sign(x),front:z>0,
+          parts:assemblyParts.map(mesh=>({mesh,dx:mesh.position.x-x,dy:mesh.position.y-.48,dz:mesh.position.z-z}))
+        });
         wheels.push(wheel);
       }
     }
