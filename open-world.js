@@ -745,9 +745,9 @@ function openWorld(){
     const quality=document.documentElement.dataset.quality||"standard";
     renderer=new THREE.WebGLRenderer({canvas:$("na-world-view"),antialias:quality==="high"&&window.innerWidth>700,powerPreference:"high-performance"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality==="low"?.85:quality==="high"?1.5:1.15));renderer.setSize(window.innerWidth,window.innerHeight,false);
-    renderer.shadowMap.enabled=quality==="high"&&window.innerWidth>850;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled=quality==="high"&&window.innerWidth>850;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
     hemiLight=new THREE.HemisphereLight(0x9ab8e8,0x101927,1.2);scene.add(hemiLight);
-    sunLight=new THREE.DirectionalLight(0x8db7ff,1.4);sunLight.position.set(-80,120,70);sunLight.castShadow=window.innerWidth>700;
+    sunLight=new THREE.DirectionalLight(0x8db7ff,1.4);sunLight.position.set(-80,120,70);sunLight.castShadow=renderer.shadowMap.enabled;
     sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.radius=3;sunLight.shadow.bias=-0.00018;sunLight.shadow.normalBias=0.025;sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
     scene.add(sunLight);scene.add(sunLight.target);
     facadeMaps=makeFacadeMaps();
@@ -759,7 +759,7 @@ function openWorld(){
        if(rubberMaps){PBR.applyPbrMaps(player.userData.wheelMat,{normalMap:rubberMaps.normalMap,roughnessMap:rubberMaps.roughnessMap,bumpMap:rubberMaps.bumpMap,bumpScale:.055});player.userData.wheelMat.normalScale?.set(.2,.2);}
        if(leatherMaps){PBR.applyPbrMaps(player.userData.seatMat,{normalMap:leatherMaps.normalMap,roughnessMap:leatherMaps.roughnessMap,bumpMap:leatherMaps.bumpMap,bumpScale:.022});player.userData.seatMat.normalScale?.set(.2,.2);}
      });
-    for(let i=0;i<12;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3,0x4ab6bd],mesh=createCar(colors[i%colors.length],true,i);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
+    for(let i=0;i<12;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3,0x4ab6bd],mesh=createCar(colors[i%colors.length],true,i);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/12),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
     clock=new THREE.Clock();createProceduralFog();setWeather("clear");updateWorldLighting(0);
     resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.5:1.15;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q==="high"&&window.innerWidth>850;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
     window.addEventListener("resize",resizeHandler);window.addEventListener("keydown",keyDown);window.addEventListener("keyup",keyUp);
