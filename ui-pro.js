@@ -120,6 +120,8 @@
     if ($("lobbyPlayerName")) $("lobbyPlayerName").textContent = name;
     if ($("lobbyCoins")) $("lobbyCoins").textContent = coins.toLocaleString("es-ES");
     if ($("lobbyLevel")) $("lobbyLevel").textContent = String(level).padStart(2, "0");
+    const levelFill = document.querySelector(".level-progress u");
+    if (levelFill) levelFill.style.width = Math.round((xp % 150) / 150 * 100) + "%";
     if ($("profileName")) $("profileName").value = name === "NIGHT DRIVER" ? "" : name;
     if ($("pilotAvatar")) $("pilotAvatar").textContent = name.split(/\s+/).slice(0,2).map(s => s[0]).join("").toUpperCase();
     if ($("profileRaces")) $("profileRaces").textContent = String(races);
