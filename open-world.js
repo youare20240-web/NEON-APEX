@@ -4,7 +4,7 @@ let THREE = null, PBR = null, BODY = null, root, renderer, scene, camera, clock,
 let player, traffic = [], pedestrians = [], buildings = [], mapCtx, held = Object.create(null), smoothSteer = 0, suspensionClock = 0;
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
 let weather = "clear", worldSeconds = 17 * 3600 + 45 * 60, paused = false, active = false;
-let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], notifyTimer = 0, lastUi = 0;
+let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], facadeMaps = null, notifyTimer = 0, lastUi = 0;
 const CITY = 840, ROAD_GAP = 100, ROAD_WIDTH = 18, WORLD_EDGE = 414, TRAFFIC_ROUTE = 3200;
 const buildingBounds = [], gasStation = { x: 24, z: 28 }, garagePoint = { x: -34, z: 28 };
 const $ = id => document.getElementById(id);
@@ -179,6 +179,42 @@ function addBox(parent, x, y, z, w, h, d, mat, cast = true, receive = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = receive; parent.add(mesh); return mesh;
 }
+function makeFacadeMaps(){
+  if(facadeMaps)return facadeMaps;
+  const makeCanvas=()=>{const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;return canvas;};
+  const colorCanvas=makeCanvas(),normalCanvas=makeCanvas(),roughCanvas=makeCanvas();
+  const colorCtx=colorCanvas.getContext("2d"),normalCtx=normalCanvas.getContext("2d"),roughCtx=roughCanvas.getContext("2d");
+  colorCtx.fillStyle="#a99b88";colorCtx.fillRect(0,0,256,256);
+  normalCtx.fillStyle="rgb(128,128,255)";normalCtx.fillRect(0,0,256,256);
+  roughCtx.fillStyle="rgb(218,218,218)";roughCtx.fillRect(0,0,256,256);
+  const cell=32;
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+    const seed=row*37+col*71+17,v=rand(seed),x=col*cell,y=row*cell;
+    const shade=Math.round(145+v*62);
+    colorCtx.fillStyle="rgb("+shade+","+Math.round(shade*.94)+","+Math.round(shade*.84)+")";
+    colorCtx.fillRect(x+1,y+1,cell-2,cell-2);
+    colorCtx.fillStyle="rgba(255,255,255,.07)";colorCtx.fillRect(x+2,y+2,cell-4,2);
+    colorCtx.fillStyle="rgba(40,34,27,.09)";colorCtx.fillRect(x+1,y+cell-3,cell-2,2);
+    normalCtx.fillStyle="rgb(128,128,244)";normalCtx.fillRect(x,y,cell,1);normalCtx.fillRect(x,y,1,cell);
+    roughCtx.fillStyle="rgb("+Math.round(198+v*42)+","+Math.round(198+v*42)+","+Math.round(198+v*42)+")";
+    roughCtx.fillRect(x+1,y+1,cell-2,cell-2);
+  }
+  for(let i=0;i<380;i++){
+    const x=rand(i+821)*256,y=rand(i+911)*256,r=.3+rand(i+1001)*1.1;
+    colorCtx.fillStyle=i%2?"rgba(45,39,32,.08)":"rgba(255,255,255,.08)";
+    colorCtx.beginPath();colorCtx.arc(x,y,r,0,Math.PI*2);colorCtx.fill();
+  }
+  const texture=(canvas,colorSpace=false)=>{
+    const map=new THREE.CanvasTexture(canvas);
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(2.5,2.5);
+    map.anisotropy=Math.min(8,renderer?.capabilities?.getMaxAnisotropy?.()||4);
+    map.userData.sharedPbr=true;
+    if(colorSpace)map.colorSpace=THREE.SRGBColorSpace;
+    return map;
+  };
+  facadeMaps={map:texture(colorCanvas,true),normalMap:texture(normalCanvas),roughnessMap:texture(roughCanvas)};
+  return facadeMaps;
+}
 function makeRoad(x, z, width, length, alongX, mat) {
   const xSize=alongX?length:width,zSize=alongX?width:length;
   const geometry=new THREE.PlaneGeometry(xSize,zSize),uv=geometry.attributes.uv;
@@ -190,8 +226,9 @@ function makeRoad(x, z, width, length, alongX, mat) {
 function createBuilding(x, z, w, d, h, seed) {
   const group = new THREE.Group();
   const palette = [0x24364a,0x334052,0x263c48,0x3b3448,0x31444a,0x384556,0x4b3b35,0x32516a];
-  const bodyMat = new THREE.MeshPhysicalMaterial({color:palette[Math.floor(rand(seed) * palette.length)],roughness:.62,metalness:.12,clearcoat:.22,clearcoatRoughness:.42});
-  const stone=material(0xb2a28a,.84,.05), trimColors=[0x2d9d9a,0x337cca,0xd18c42,0x9b5cff,0xc45c67];
+  const facade=makeFacadeMaps();
+  const bodyMat = new THREE.MeshPhysicalMaterial({color:palette[Math.floor(rand(seed) * palette.length)],map:facade.map,normalMap:facade.normalMap,roughnessMap:facade.roughnessMap,normalScale:new THREE.Vector2(.24,.24),roughness:.68,metalness:.08,clearcoat:.18,clearcoatRoughness:.48});
+  const stone=new THREE.MeshStandardMaterial({color:0xb2a28a,map:facade.map,normalMap:facade.normalMap,roughnessMap:facade.roughnessMap,normalScale:new THREE.Vector2(.18,.18),roughness:.86,metalness:.025}), trimColors=[0x2d9d9a,0x337cca,0xd18c42,0x9b5cff,0xc45c67];
   const neon=trimColors[Math.floor(rand(seed+12)*trimColors.length)];
   const trim=new THREE.MeshStandardMaterial({color:neon,roughness:.42,metalness:.16,emissive:neon,emissiveIntensity:.22});
   const darkGlass=new THREE.MeshPhysicalMaterial({color:0x14283a,roughness:.17,metalness:.32,transparent:true,opacity:.78,clearcoat:1});
@@ -704,6 +741,7 @@ function openWorld(){
     sunLight=new THREE.DirectionalLight(0x8db7ff,1.4);sunLight.position.set(-80,120,70);sunLight.castShadow=window.innerWidth>700;
     sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.radius=3;sunLight.shadow.bias=-0.00018;sunLight.shadow.normalBias=0.025;sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
     scene.add(sunLight);scene.add(sunLight.target);
+    facadeMaps=makeFacadeMaps();
     buildCity();createRain();player=createCar(localStorage.getItem("na-color")||0x00cfff,false);player.position.set(0,0,-5);
     camera.position.set(0,4.2,-14.8);camera.lookAt(0,1.15,.8);camera.userData.naLookTarget=new THREE.Vector3(0,1.15,.8);
      const selectedPlayer=player;
