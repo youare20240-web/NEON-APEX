@@ -705,6 +705,7 @@ function openWorld(){
     sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.radius=3;sunLight.shadow.bias=-0.00018;sunLight.shadow.normalBias=0.025;sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
     scene.add(sunLight);scene.add(sunLight.target);
     buildCity();createRain();player=createCar(localStorage.getItem("na-color")||0x00cfff,false);player.position.set(0,0,-5);
+    camera.position.set(0,4.2,-14.8);camera.lookAt(0,1.15,.8);camera.userData.naLookTarget=new THREE.Vector3(0,1.15,.8);
      const selectedPlayer=player;
      Promise.all([PBR?.loadPbrMaps(THREE,"rubber",2,1,renderer.capabilities.getMaxAnisotropy()),PBR?.loadPbrMaps(THREE,"leather",2,2,renderer.capabilities.getMaxAnisotropy())]).then(([rubberMaps,leatherMaps])=>{
        if(player!==selectedPlayer||!active)return;
