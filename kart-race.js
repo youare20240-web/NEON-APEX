@@ -729,7 +729,7 @@
 
     suspensionClock+=dt*(4.2+speed*.22);
     const suspension=Math.sin(suspensionClock)*(.018+speed*.00055);
-    player.userData.wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*1.65;if(i%2===1)w.rotation.y=steering*.32;});
+    player.userData.wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*1.65;w.position.y=.48+Math.sin(suspensionClock+i*Math.PI)*(.018+speed*.00032);if(i%2===1)w.rotation.y=steering*.32;});
     window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);
     player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
     player.userData.driver.rotation.z=drifting?-.2*steering:steering*-.035;
@@ -875,7 +875,7 @@
       r.mesh.position.copy(loc.point);r.mesh.position.y+=.76+Math.sin(elapsed*5+i)*.025;
       r.mesh.rotation.y=headingOf(loc.tangent)+(r.targetLane-r.lane)*.04;
       r.mesh.rotation.z=clamp((r.targetLane-r.lane)*.035,-.14,.14);
-      r.mesh.userData.wheels.forEach((w,j)=>{w.rotation.x+=r.speed*dt*1.35;if(j%2===1)w.rotation.y=(r.targetLane-r.lane)*.12;});
+      r.mesh.userData.wheels.forEach((w,j)=>{w.rotation.x+=r.speed*dt*1.35;w.position.y=.48+Math.sin(elapsed*5+i+j)*.018;if(j%2===1)w.rotation.y=(r.targetLane-r.lane)*.12;});
       r.mesh.userData.driver.rotation.z=Math.sin(elapsed*2.1+i)*.035;
     });
     // Rival-to-rival impacts resolve as small speed loss and lane separation.
