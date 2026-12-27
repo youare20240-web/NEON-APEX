@@ -55,8 +55,8 @@
   if(music||!unlocked||volume<=0)return;const c=ensure(),t=c.currentTime;
   const nodes=[110,164.81,220].map((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.value=i===0?.018:.009;o.connect(g);g.connect(master);o.start(t);return{o,g};});
   music=nodes;
-  const notes=[220,277.18,329.63,415.3,329.63,277.18,196,246.94,293.66,369.99,293.66,246.94];musicStep=0;
-  musicTimer=setInterval(()=>{if(!music||!unlocked)return;const n=notes[musicStep++%notes.length];tone(n,.42,"triangle",.018,n*1.015);},620);
+  const notes=[220,261.63,293.66,349.23,392,349.23,293.66,261.63,196,220,293.66,349.23,392,349.23,293.66,220];musicStep=0;
+  musicTimer=setInterval(()=>{if(!music||!unlocked)return;const n=notes[musicStep++%notes.length];tone(n,.48,"triangle",.022,n*1.012);if(musicStep%4===0)tone(92,.11,"sine",.025,58,.04);if(musicStep%4===2)tone(184,.07,"triangle",.012,125,.02);},620);
  }
  function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=0;}if(!music)return;music.forEach(n=>{try{n.g.gain.setTargetAtTime(.0001,ctx.currentTime,.3);n.o.stop(ctx.currentTime+1);}catch{}});music=null;}
  function setVolume(v){volume=clamp(Number(v)||0,0,1);if(master)master.gain.setTargetAtTime(volume,ctx.currentTime,.08);if(!volume)stopMusic();}
