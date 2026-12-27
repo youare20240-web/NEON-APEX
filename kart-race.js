@@ -552,7 +552,7 @@
     const startPos=pointOnTrack(0,0);
     player.position.copy(startPos.point);player.position.y+=.9;player.rotation.y=headingOf(startPos.tangent);
     camera.position.copy(startPos.point).add(new V(0,8,-17));camera.lookAt(startPos.point);
-    camera.userData.naLookTarget=startPos.point.clone().add(new V(0,2.2,8));
+    camera.userData.naLookTarget=startPos.point.clone().addScaledVector(startPos.tangent,8).add(new V(0,2.2,0));
     if($("cameraModeButton"))$("cameraModeButton").textContent="CÁMARA · "+["CHASE","CLOSE","CINEMA"][cameraMode];
     clock.start();window.dispatchEvent(new CustomEvent("na:race-audio",{detail:{active:true}}));raf=requestAnimationFrame(loop);
   }
