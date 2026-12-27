@@ -726,72 +726,164 @@
   }
   function updateRivals(dt){
     racers.forEach((r,i)=>{
+      if(r.shield>0)r.shield=Math.max(0,r.shield-dt);
+      if(r.itemCooldown>0)r.itemCooldown=Math.max(0,r.itemCooldown-dt);
+      if(r.shortcutCooldown>0)r.shortcutCooldown=Math.max(0,r.shortcutCooldown-dt);
       if(countdown<=0){
         let pace=r.speed;
         if(r.slow>0){r.slow=Math.max(0,r.slow-dt);pace*=.48;}
         if(r.boost>0){r.boost=Math.max(0,r.boost-dt);pace+=7.5;}
         const gap=totalProgress-r.progress;
-        // Rubber-banding is deliberately modest: rivals recover when trailing, not teleporting.
         if(gap>18&&gap<95)pace+=Math.min(3.2,(gap-18)*.035)*r.aggression;
         if(gap>95)pace+=1.1*r.aggression;
-        // Look ahead for nearby racers and choose a passing lane instead of random lane changes.
+        pace*=1+(r.aggression-1)*.025;
+
+        // Brake before bends by comparing actual spline directions ahead.
+        const here=pointOnTrack(r.progress).tangent;
+        const ahead=pointOnTrack(r.progress+13).tangent;
+        const bend=Math.acos(clamp(here.dot(ahead),-1,1));
+        if(bend>.09)pace*=clamp(1-bend*(.72+(r.caution-.7)*.18),.68,1);
+
+        // A rare small driving mistake gives each rival a distinct, imperfect style.
+        r.mistakeCooldown-=dt;
+        if(r.mistakeCooldown<=0){
+          r.mistakeCooldown=9+rand(i+Math.floor(elapsed*1.7))*18;
+          if(rand(i*13+Math.floor(elapsed*2.3))>(.89+(r.caution-.7)*.11)){
+            r.slow=Math.max(r.slow,.42+rand(i+elapsed)*.38);
+            r.targetLane=clamp(r.lane+(rand(i+Math.floor(elapsed))*2-1)*2.1,-6.8,6.8);
+          }
+        }
+
+        // Passing and obstacle avoidance use the actual lanes of nearby karts.
         r.think-=dt;
         if(r.think<=0){
-          r.think=1.0+rand(i+Math.floor(elapsed*3))*1.6;
+          r.think=.8+rand(i+Math.floor(elapsed*3))*1.45;
           let blocked=false,blocker=null;
-          for(const other of racers){if(other===r)continue;const d=other.progress-r.progress;if(d>0&&d<17&&Math.abs(other.lane-r.lane)<3.2){blocked=true;blocker=other;break;}}
+          for(const other of racers){
+            if(other===r)continue;
+            const d=other.progress-r.progress;
+            if(Math.abs(d)<13&&Math.abs(other.lane-r.lane)<3.15){blocked=true;blocker=other;break;}
+          }
           const playerGap=totalProgress-r.progress;
-          const playerClose=playerGap>0&&playerGap<15&&Math.abs(lateral-r.lane)<3.3;
-          const hazardAhead=hazards.find(h=>{const d=((h.t*trackLength-(r.progress%trackLength))+trackLength)%trackLength;return d>0&&d<22&&Math.abs(h.lane-r.lane)<3.2;});
-          if(blocked||playerClose||hazardAhead){
-            const side=(r.index%2===0?1:-1);
-            const obstacleLane=hazardAhead?.lane??blocker?.lane??lateral;
-            const options=[-6.2,-3.1,0,3.1,6.2].filter(v=>Math.abs(v-r.lane)>1.2);
-            options.sort((a,b)=>Math.abs(a-r.lane)-Math.abs(b-r.lane));
-            r.targetLane=options.find(v=>Math.abs(v-obstacleLane)>3.1)??clamp(r.lane+side*3.2,-6.5,6.5);
-            if(blocked&&r.aggression>.95)r.boost=Math.max(r.boost,.55);
-          }else if(Math.sin(elapsed*.55+i*1.7)>.5){r.targetLane=[-5.8,-2.8,2.8,5.8][(i+Math.floor(elapsed/3))%4];}
-          else r.targetLane=clamp(r.lane*.35,-2.5,2.5);
+          const playerClose=Math.abs(playerGap)<13&&Math.abs(lateral-r.lane)<3.25;
+          const hazardAhead=hazards.find(h=>{
+            const d=((h.t*trackLength-(r.progress%trackLength))+trackLength)%trackLength;
+            return d>0&&d<25&&Math.abs(h.lane-r.lane)<3.5;
+          });
+          const trapAhead=deployedTraps.find(t=>!t.hit&&t.owner!==i&&t.progress-r.progress>0&&t.progress-r.progress<22&&Math.abs(t.lane-r.lane)<3.3);
+          if(blocked||playerClose||hazardAhead||trapAhead){
+            const obstacleLane=hazardAhead?.lane??trapAhead?.lane??blocker?.lane??lateral;
+            const options=[-6.5,-3.2,0,3.2,6.5].filter(v=>Math.abs(v-r.lane)>1.1);
+            options.sort((x,y)=>{
+              const scoreX=Math.abs(x-r.lane)+Math.max(0,3.5-Math.abs(x-obstacleLane))*3;
+              const scoreY=Math.abs(y-r.lane)+Math.max(0,3.5-Math.abs(y-obstacleLane))*3;
+              return scoreX-scoreY;
+            });
+            r.targetLane=options[0]??clamp(r.lane+(i%2?3:-3),-6.8,6.8);
+            if(blocked&&r.aggression>.98)r.boost=Math.max(r.boost,.45);
+            if(hazardAhead||trapAhead)pace*=.78;
+          }else{
+            const shortcutAhead=shortcuts.map(x=>({x,d:((x.distance-(r.progress%trackLength))+trackLength)%trackLength})).filter(x=>x.d>1&&x.d<20).sort((x,y)=>x.d-y.d)[0];
+            const pickupAhead=items.map(x=>({x,d:((x.t*trackLength-(r.progress%trackLength))+trackLength)%trackLength})).filter(x=>x.x.active&&x.d>1&&x.d<14).sort((x,y)=>x.d-y.d)[0];
+            if(shortcutAhead&&r.shortcutCooldown<=0)r.targetLane=shortcutAhead.x.lane;
+            else if(pickupAhead&&r.itemCooldown<=0)r.targetLane=pickupAhead.x.lane;
+            else if(Math.sin(elapsed*.55+i*1.7)>.5)r.targetLane=[-5.8,-2.8,2.8,5.8][(i+Math.floor(elapsed/3))%4];
+            else r.targetLane=clamp((i%3-1)*2.4,-2.8,2.8);
+          }
           if(Math.abs(gap)<10&&r.aggression>1.05)r.boost=Math.max(r.boost,.4);
         }
-        r.lane+=(r.targetLane-r.lane)*Math.min(1,dt*(r.boost>0?2.8:1.65));
-        r.lane=clamp(r.lane,-7,7);
+        r.lane+=(r.targetLane-r.lane)*Math.min(1,dt*(r.boost>0?2.9:1.75));
+        r.lane=clamp(r.lane,-7.2,7.2);
         pace*=1+Math.sin(elapsed*1.3+i*2.2)*.012;
+        const previous=r.progress;
         r.progress+=pace*dt;
+
+        // AI drivers take shortcut gates only when they have moved into the gate lane.
+        if(r.shortcutCooldown<=0){
+          for(const shortcut of shortcuts){
+            const lapBase=Math.floor(previous/trackLength)*trackLength;
+            let gateDistance=lapBase+shortcut.distance;
+            if(gateDistance<=previous)gateDistance+=trackLength;
+            if(gateDistance>previous&&gateDistance<=r.progress+1.1&&Math.abs(r.lane-shortcut.lane)<3){
+              r.progress+=13;r.boost=Math.max(r.boost,.55);r.shortcutCooldown=4.5;break;
+            }
+          }
+        }
+
+        // AI karts collect the same live pickup boxes and share their respawn state.
+        if(r.itemCooldown<=0){
+          for(const item of items){
+            const d=((item.t*trackLength-(previous%trackLength))+trackLength)%trackLength;
+            if(item.active&&d<Math.max(2.2,pace*dt+1.2)&&Math.abs(r.lane-item.lane)<3.15){
+              item.active=false;item.group.visible=false;item.respawn=13;r.itemCooldown=2.8;
+              const choice=Math.floor(rand(i+Math.floor(elapsed*4)+13)*5);
+              if(choice===0)r.boost=Math.max(r.boost,1.8);
+              else if(choice===1)r.shield=3.8;
+              else if(choice===2){
+                const target=racers.filter(other=>other!==r&&other.progress>r.progress).sort((x,y)=>x.progress-y.progress)[0];
+                if(target)target.slow=Math.max(target.slow,2.1);
+                else if(totalProgress>r.progress){playerSlowTimer=Math.max(playerSlowTimer,1.8);for(let n=0;n<8;n++)addSpark(player.position.clone().add(new V(0,1,0)),0x70eaff);}
+              }else if(choice===3)spawnTrap(Math.max(0,r.progress-4.5),r.lane,i);
+              else r.boost=Math.max(r.boost,.9);
+              window.NAAudio?.sfx("pickup");
+              break;
+            }
+          }
+        }
+
+        // A placed trap slows any opponent that drives through its collision zone.
+        for(const trap of deployedTraps){
+          if(trap.hit||trap.owner===i)continue;
+          if(Math.abs(r.progress-trap.progress)<3.1&&Math.abs(r.lane-trap.lane)<2.8){
+            trap.hit=true;trap.mesh.visible=false;
+            if(r.shield<=0)r.slow=Math.max(r.slow,2.8);
+            break;
+          }
+        }
+        r.speed=pace;
       }
       const loc=pointOnTrack(r.progress,r.lane);
-      r.mesh.position.copy(loc.point);r.mesh.position.y+=.76;
-      r.mesh.rotation.y=headingOf(loc.tangent)+(r.targetLane-r.lane)*.035;
-      r.mesh.rotation.z=clamp((r.targetLane-r.lane)*.025,-.12,.12);
-      r.mesh.userData.wheels.forEach(w=>{w.rotation.x+=r.speed*dt*1.2;});
-      r.mesh.userData.driver.rotation.z=Math.sin(elapsed*2+i)*.025;
+      r.mesh.position.copy(loc.point);r.mesh.position.y+=.76+Math.sin(elapsed*5+i)*.025;
+      r.mesh.rotation.y=headingOf(loc.tangent)+(r.targetLane-r.lane)*.04;
+      r.mesh.rotation.z=clamp((r.targetLane-r.lane)*.035,-.14,.14);
+      r.mesh.userData.wheels.forEach((w,j)=>{w.rotation.x+=r.speed*dt*1.35;if(j%2===1)w.rotation.y=(r.targetLane-r.lane)*.12;});
+      r.mesh.userData.driver.rotation.z=Math.sin(elapsed*2.1+i)*.035;
     });
   }
   function updateEffects(dt,time){
     hazards.forEach(h=>{h.mesh.rotation.y+=dt*.75;h.mesh.position.y=h.mesh.userData.baseY+Math.sin(time*2+h.t*20)*.16;});
     items.forEach(it=>{it.group.rotation.y+=dt*1.5;it.group.position.y=it.baseY+Math.sin(time*2+it.t*20)*.4;if(it.active)it.box.rotation.x+=dt*.5;});
+    deployedTraps.forEach((trap,index)=>{
+      trap.life-=dt;
+      if(trap.mesh.visible){trap.mesh.rotation.y+=dt*1.4;trap.mesh.children.forEach((child,j)=>{if(j>1)child.rotation.y+=dt*(j%2?1:-1);});}
+      if(trap.life<=0){trackGroup.remove(trap.mesh);trap.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose();});deployedTraps.splice(index,1);}
+    });
     sparks.forEach((s,i)=>{s.life-=dt;s.mesh.position.addScaledVector(s.velocity,dt);s.velocity.y-=7*dt;s.mesh.scale.setScalar(Math.max(.02,s.life*1.8));if(s.life<=0){scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();sparks.splice(i,1);}});
-    if(activeTrack==="neon")scene.fog.density?.value;
   }
   function updateCamera(dt){
-    const loc=pointOnTrack(totalProgress,lateral),heading=headingOf(loc.tangent);
-    const backward=loc.tangent.clone().multiplyScalar(-13.5);
-    const desired=player.position.clone().add(backward).add(new V(0,7.2+speed*.018,0));
-    camera.position.lerp(desired,1-Math.pow(.001,dt));
-    const look=player.position.clone().addScaledVector(loc.tangent,8).add(new V(0,2.25,0));
-    camera.lookAt(look);
-    const wantedFov=66+(input.nitro||driftBoost>0?8:Math.min(7,speed*.08));
+    const loc=pointOnTrack(totalProgress,lateral);
+    const modes=[{back:13.5,height:7.2,look:8,fov:66},{back:8.8,height:4.7,look:6,fov:72},{back:19,height:10.4,look:12,fov:63}];
+    const setting=modes[cameraMode]||modes[0];
+    const desired=player.position.clone().add(loc.tangent.clone().multiplyScalar(-setting.back)).add(new V(0,setting.height+speed*.018,0));
+    const look=player.position.clone().addScaledVector(loc.tangent,setting.look).add(new V(0,2.2,0));
+    const rayDirection=desired.clone().sub(look),distance=rayDirection.length();
+    rayDirection.normalize();cameraRay.set(look,rayDirection);cameraRay.far=distance;
+    const blockers=trackGroup?cameraRay.intersectObjects(trackGroup.children,true):[];
+    const hit=blockers.find(h=>h.distance>.9&&h.distance<distance-1.0);
+    const safeDesired=hit?look.clone().addScaledVector(rayDirection,Math.max(2.8,hit.distance-1.15)):desired;
+    camera.position.lerp(safeDesired,1-Math.pow(.001,dt));camera.lookAt(look);
+    const wantedFov=setting.fov+(input.nitro||input.gamepadNitro||driftBoost>0?8:Math.min(7,speed*.08));
     camera.fov+=(wantedFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();
   }
   function updateHUD(){
     const all=[{progress:totalProgress,id:0},...racers.map((r,i)=>({progress:r.progress,id:i+1}))].sort((a,b)=>b.progress-a.progress);
     playerPos=all.findIndex(r=>r.id===0)+1;
-    const lap=Math.min(mode==="time"?2:3,Math.floor(totalProgress/trackLength)+1);
+    const lap=Math.min(raceLaps,Math.floor(totalProgress/trackLength)+1);
     $("speed").textContent=String(Math.round(speed*3.6)).padStart(3,"0");
     $("place").textContent=String(playerPos).padStart(2,"0")+" / "+String(racers.length+1).padStart(2,"0");
     $("timer").textContent=formatTime(elapsed);
     $("progress").style.width=(Math.min(100,totalProgress/targetDistance*100))+"%";
-    if($("lapCount"))$("lapCount").textContent="VUELTA "+lap+" / "+(mode==="time"?"2":"3");
+    if($("lapCount"))$("lapCount").textContent="VUELTA "+lap+" / "+raceLaps;
   }
   function finishRace(){
     running=false;gameOver=true;cancelAnimationFrame(raf);
