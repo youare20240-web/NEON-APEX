@@ -4,7 +4,7 @@ const ROOT = "https://dl.polyhaven.org/file/ph-assets/Textures";
 const SETS = {
   asphalt: {
     slug:"asphalt_01",
-    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"]
+    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"], bump:["png","disp"], bumpScale:0.03
   },
   rubber: {
     slug:"rubber_tiles",
@@ -12,7 +12,7 @@ const SETS = {
   },
   sand: {
     slug:"playground_sand",
-    diffuse:["jpg","diff"], normal:["jpg","nor_gl"], roughness:["jpg","rough"]
+    diffuse:["jpg","diff"], normal:["jpg","nor_gl"], roughness:["jpg","rough"], bump:["png","disp"], bumpScale:0.018, bump:["png","disp"], bumpScale:0.04
   },
   forest: {
     slug:"forrest_ground_01",
@@ -42,7 +42,7 @@ export async function loadPbrMaps(THREE, name, repeatX=1, repeatY=1, maxAnisotro
   if (!set) return {};
   const quality = document.documentElement.dataset.quality || "standard";
   const size = quality === "low" ? "1k" : "2k";
-  const entries = ["diffuse","normal","roughness"];
+  const entries = ["diffuse","normal","roughness","bump"];
   const loaded = await Promise.all(entries.map(async key => {
     const spec = set[key];
     if (!spec) return [key,null];
@@ -64,8 +64,10 @@ export async function loadPbrMaps(THREE, name, repeatX=1, repeatY=1, maxAnisotro
       texture.needsUpdate = true;
       textureInstances.set(instanceKey,texture);
     }
-    result[key === "diffuse" ? "map" : key === "normal" ? "normalMap" : "roughnessMap"] = texture;
+    const slot = key === "diffuse" ? "map" : key === "normal" ? "normalMap" : key === "roughness" ? "roughnessMap" : "bumpMap";
+    result[slot] = texture;
   }
+  result.bumpScale = set.bumpScale || 0.03;
   return result;
 }
 
@@ -74,6 +76,7 @@ export function applyPbrMaps(material, maps) {
   if (maps.map) material.map = maps.map;
   if (maps.normalMap) material.normalMap = maps.normalMap;
   if (maps.roughnessMap) material.roughnessMap = maps.roughnessMap;
+  if (maps.bumpMap) { material.bumpMap = maps.bumpMap; material.bumpScale = maps.bumpScale || 0.03; }
   material.needsUpdate = true;
   return material;
 }
