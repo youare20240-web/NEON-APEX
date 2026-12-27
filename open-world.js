@@ -93,9 +93,9 @@ function toggleLights() {
 }
 function setWeather(mode) {
   weather = mode; if (!scene) return;
-  if (mode === "fog") { scene.fog = new THREE.FogExp2(0x8996b0, .0039); rainPoints.visible = false; }
-  else if (mode === "rain") { scene.fog = new THREE.FogExp2(0x111d2a, .0019); rainPoints.visible = true; }
-  else { scene.fog = new THREE.FogExp2(0x07101d, .00135); rainPoints.visible = false; }
+  if (mode === "fog") { scene.fog = new THREE.FogExp2(0x8996b0, .0045); rainPoints.visible = false; }
+  else if (mode === "rain") { scene.fog = new THREE.FogExp2(0x111d2a, .0022); rainPoints.visible = true; }
+  else { scene.fog = new THREE.FogExp2(0x07101d, .00165); rainPoints.visible = false; }
   announce(mode === "rain" ? "LLUVIA ACTIVADA" : mode === "fog" ? "NIEBLA ACTIVADA" : "CIELO DESPEJADO");
 }
 function material(color, roughness = .8, metalness = .08, extra = {}) { return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }); }
