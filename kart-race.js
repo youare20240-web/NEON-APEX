@@ -117,12 +117,12 @@
     const karts=[player,...racers.map(r=>r.mesh)].filter(Boolean);
     for(const kart of karts){
       if(sharedRubberMaps&&kart.userData.rubberMat){
-        PBR.applyPbrMaps(kart.userData.rubberMat,{normalMap:sharedRubberMaps.normalMap,roughnessMap:sharedRubberMaps.roughnessMap});
-        kart.userData.rubberMat.normalScale?.set(.1,.1);
+        PBR.applyPbrMaps(kart.userData.rubberMat,{normalMap:sharedRubberMaps.normalMap,roughnessMap:sharedRubberMaps.roughnessMap,bumpMap:sharedRubberMaps.bumpMap,bumpScale:.055});
+        kart.userData.rubberMat.normalScale?.set(.2,.2);
       }
       if(sharedLeatherMaps&&kart.userData.seatMat){
-        PBR.applyPbrMaps(kart.userData.seatMat,{normalMap:sharedLeatherMaps.normalMap,roughnessMap:sharedLeatherMaps.roughnessMap});
-        kart.userData.seatMat.normalScale?.set(.14,.14);
+        PBR.applyPbrMaps(kart.userData.seatMat,{normalMap:sharedLeatherMaps.normalMap,roughnessMap:sharedLeatherMaps.roughnessMap,bumpMap:sharedLeatherMaps.bumpMap,bumpScale:.022});
+        kart.userData.seatMat.normalScale?.set(.2,.2);
       }
     }
   }
@@ -182,7 +182,7 @@
     const terrainKey=activeTrack==="beach"?"sand":(["jungle","temple","mountain"].includes(activeTrack)?"forest":"asphalt");
     const terrainTint={jungle:0xc8d7b4,temple:0xb9a98b,beach:0xf8e6c6,volcano:0x80727a,future:0x9caabd,neon:0x77769b,mountain:0xb9c9b0}[activeTrack];
     PBR.loadPbrMaps(T,terrainKey,72,72,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
-      if(trackGroup!==trackBuildGroup){Object.values(maps).forEach(t=>t?.dispose?.());return;}
+      if(trackGroup!==trackBuildGroup)return;
       PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(terrainTint);
     });
     if (activeTrack === "beach") {
