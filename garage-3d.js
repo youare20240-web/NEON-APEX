@@ -127,8 +127,9 @@ Promise.all([
         car.remove(bodyGroup);
         bodyGroup.traverse(object => { if (object.geometry) object.geometry.dispose(); });
       }
+      const size=BODY.getKartBodySize(index);
       bodyGroup = BODY.createKartBody(THREE, {
-        width: 1.98, length: 3.12, index,
+        width: size.width, length: size.length, index,
         bodyMat: bodyMaterial, accentMat: rimMaterial, darkMat: accentMaterial,
         lampMat: lampMaterial, rearLampMat: rearLampMaterial
       });
