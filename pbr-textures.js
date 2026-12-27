@@ -3,24 +3,24 @@
 const ROOT = "https://dl.polyhaven.org/file/ph-assets/Textures";
 const SETS = {
   asphalt: {
-    slug:"asphalt_01",
-    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"], bump:["png","disp"], bumpScale:0.03
+    slug:"asphalt_01", bumpScale:0.035,
+    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"], bump:["png","disp"]
   },
   rubber: {
-    slug:"rubber_tiles",
-    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"]
+    slug:"rubber_tiles", bumpScale:0.045,
+    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"], bump:["png","disp"]
   },
   sand: {
-    slug:"playground_sand",
-    diffuse:["jpg","diff"], normal:["jpg","nor_gl"], roughness:["jpg","rough"], bump:["png","disp"], bumpScale:0.018, bump:["png","disp"], bumpScale:0.04
+    slug:"playground_sand", bumpScale:0.035,
+    diffuse:["jpg","diff"], normal:["jpg","nor_gl"], roughness:["jpg","rough"], bump:["png","disp"]
   },
   forest: {
-    slug:"forrest_ground_01",
-    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"]
+    slug:"forrest_ground_01", bumpScale:0.045,
+    diffuse:["jpg","diff"], normal:["png","nor_gl"], roughness:["png","rough"], bump:["png","disp"]
   },
   leather: {
-    slug:"leather_red_02",
-    normal:["jpg","nor_gl"], roughness:["jpg","rough"]
+    slug:"leather_red_02", bumpScale:0.018,
+    normal:["jpg","nor_gl"], roughness:["jpg","rough"], bump:["png","disp"]
   }
 };
 const sourceCache = new Map();
