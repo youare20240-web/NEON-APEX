@@ -10,6 +10,7 @@
   try {
     THREE=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
     PBR=await import("./pbr-textures.js");
+    const BODY=await import("./kart-body.js");
     const {Scene,PerspectiveCamera,WebGLRenderer,HemisphereLight,DirectionalLight,PointLight,Group,Mesh,BoxGeometry,CylinderGeometry,TorusGeometry,SphereGeometry,PlaneGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Color,Vector3,SRGBColorSpace,PCFSoftShadowMap}=THREE;
     scene=new Scene();
     camera=new PerspectiveCamera(38,1,.1,100);
@@ -66,14 +67,17 @@
       seat.normalScale.set(.2,.2);
     });
     const glass=new MeshPhysicalMaterial({color:0x5de9ff,roughness:.15,metalness:.35,transparent:true,opacity:.6,clearcoat:1});
-    // Low open-wheel chassis and sculpted nose.
-    box(kart,2.0,.48,3.25,0,.72,0,bodyMat);
-    const nose=box(kart,1.68,.34,1.15,0,.66,1.52,bodyMat);nose.rotation.x=-.1;
-    box(kart,2.28,.17,.3,0,.42,2.05,trimMat);
+    // Lobby and race previews use the same body profile as the selected kart.
+    const selectedKartIndex=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
+    const heroBody=BODY.createKartBody(THREE,{
+      width:2.04,length:3.25,index:selectedKartIndex,bodyMat,accentMat:trimMat,darkMat:dark,
+      lampMat:mat(0xe9ffff,.18,.08,{emissive:0x55eaff,emissiveIntensity:1.8}),
+      rearLampMat:mat(0xff5979,.22,.06,{emissive:0xff1748,emissiveIntensity:1.6})
+    });
+    kart.add(heroBody);
     box(kart,1.1,.22,.52,0,.88,-.4,seat);
     box(kart,.82,.16,.9,0,.82,-.66,seat);box(kart,.86,.62,.18,0,1.15,-.91,seat);
     box(kart,.95,.55,.18,0,1.22,-.76,dark);
-    box(kart,1.65,.16,.22,0,.42,-1.7,dark);
     // Driver is a distinct original helmeted racer, not a borrowed character.
     const torso=new Mesh(new SphereGeometry(.45,20,16),mat(0x9b63ff,.55,.12));torso.scale.set(.9,1.25,.78);torso.position.set(0,1.42,-.22);torso.castShadow=true;kart.add(torso);
     const neck=cyl(kart,.15,.15,.3,0,1.84,-.25,mat(0xffc28e,.8));
@@ -85,7 +89,7 @@
     const visor=new Mesh(new SphereGeometry(.36,20,12),new MeshBasicMaterial({color:0x48f5ff,transparent:true,opacity:.8}));visor.scale.set(1,.42,.3);visor.position.set(0,2.18,.06);kart.add(visor);
     const wheelGroups=[];
     const treadMat=mat(0x10131b,.98,.02),hubMat=mat(0x172b42,.22,.82,{emissive:0x123b59,emissiveIntensity:.3});
-    for(const x of [-1.12,1.12]){box(kart,.22,.18,2.1,x,.61,0,trimMat);box(kart,.11,.08,1.8,x*1.14,.55,0,dark);}
+    // The shared body provides sculpted sidepods and rounded wheel-arch lips.
     for(const x of [-1.12,1.12])for(const z of [-1.08,1.2]){
       const group=new Group();group.position.set(x,.47,z);kart.add(group);
       const tire=cyl(group,.48,.48,.34,0,0,0,rubber,28);tire.rotation.z=Math.PI/2;
@@ -95,14 +99,8 @@
       for(let n=0;n<5;n++){const spoke=box(group,.035,.035,.29,0,0,0,hubMat);spoke.rotation.x=n*Math.PI/5;}
       wheelGroups.push(group);
     }
-    // Steering rim, front spoiler and rear wing.
+    // Steering stays interactive; lamps, mirrors, diffuser and wing live on heroBody.
     const steering=new Mesh(new TorusGeometry(.3,.055,10,28),rim);steering.position.set(0,1.15,.36);steering.rotation.x=.8;kart.add(steering);
-    box(kart,2.25,.12,.43,0,1.03,-1.58,trimMat);
-    box(kart,.1,.38,.12,-.67,.88,-1.55,dark);box(kart,.1,.38,.12,.67,.88,-1.55,dark);
-    for(const x of [-.65,.65]){
-      box(kart,.36,.12,.07,x,.78,2.1,basic(0xf8ffff,{color:0xe9ffff}));
-      box(kart,.28,.11,.07,x,.68,-1.78,new MeshStandardMaterial({color:0xff5175,emissive:0xff123e,emissiveIntensity:1.5}));
-    }
     const exhausts=[];
     for(const x of [-.38,.38]){const e=new Mesh(new ConeGeometry(.18,.75,12),basic(0x50eaff,{transparent:true,opacity:.85}));e.rotation.x=-Math.PI/2;e.position.set(x,.8,-1.92);e.visible=false;kart.add(e);exhausts.push(e);}
     kart.position.set(.1,.12,0);
