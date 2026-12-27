@@ -110,7 +110,7 @@ export function createKartBody(T, options = {}) {
     const pts=[];
     for(let n=0;n<=16;n++){
       const a=Math.PI*n/16;
-      pts.push([side*width*.495,.48+Math.sin(a)*archRadius,zc-Math.cos(a)*archRadius]);
+      pts.push([side*width*.58,.48+Math.sin(a)*archRadius,zc-Math.cos(a)*archRadius]);
     }
     tube(pts,.055,accentMat,22,6);
     const flarePts=pts.slice(2,15).map(v=>[v[0]+side*.035,v[1]+.012,v[2]]);
