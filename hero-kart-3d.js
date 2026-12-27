@@ -95,11 +95,12 @@
       const tire=cyl(group,.48,.48,.34,0,0,0,rubber,32);tire.rotation.z=Math.PI/2;
       const disc=cyl(group,.29,.29,.36,0,0,0,rim,28);disc.rotation.z=Math.PI/2;
       const hub=cyl(group,.11,.11,.38,0,0,0,hubMat,18);hub.rotation.z=Math.PI/2;
-      const lip=new Mesh(new TorusGeometry(.255,.022,7,28),rim);lip.rotation.y=Math.PI/2;lip.position.x=.17;group.add(lip);
+      const wheelFaceSide=Math.sign(x);
+      const lip=new Mesh(new TorusGeometry(.255,.022,7,28),rim);lip.rotation.y=Math.PI/2;lip.position.x=wheelFaceSide*.17;group.add(lip);
       const spokeGeo=new CylinderGeometry(.022,.03,.235,8);
       for(let n=0;n<5;n++){
         const a=n*Math.PI*2/5,spoke=new Mesh(spokeGeo,hubMat);
-        spoke.position.set(.17,Math.cos(a)*.125,Math.sin(a)*.125);spoke.rotation.x=a;group.add(spoke);
+        spoke.position.set(wheelFaceSide*.17,Math.cos(a)*.125,Math.sin(a)*.125);spoke.rotation.x=a;group.add(spoke);
       }
       for(let n=0;n<8;n++){const tread=box(group,.36,.07,.11,0,0,0,treadMat);const a=n*Math.PI/4;tread.position.set(Math.cos(a)*.455,Math.sin(a)*.455,0);tread.rotation.z=a;}
       wheelGroups.push(group);
