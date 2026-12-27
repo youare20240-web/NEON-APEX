@@ -3,7 +3,7 @@
 let THREE = null, PBR = null, root, renderer, scene, camera, clock, raf = 0, resizeHandler;
 let player, traffic = [], buildings = [], mapCtx, held = Object.create(null);
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
-let weather = "clear", worldSeconds = 22 * 3600 + 40 * 60, paused = false, active = false;
+let weather = "clear", worldSeconds = 17 * 3600 + 45 * 60, paused = false, active = false;
 let sunLight, hemiLight, rainPoints, rainVelocities, notifyTimer = 0, lastUi = 0;
 const CITY = 840, ROAD_GAP = 100, ROAD_WIDTH = 18, WORLD_EDGE = 414, TRAFFIC_ROUTE = 3200;
 const buildingBounds = [], gasStation = { x: 24, z: 28 }, garagePoint = { x: -34, z: 28 };
@@ -304,10 +304,23 @@ function updateCamera(dt){
 function updateWorldLighting(dt){
   worldSeconds=(worldSeconds+dt*85)%86400;
   const hour=worldSeconds/3600,daylight=clamp((Math.sin((hour-6)/12*Math.PI)+.12)/1.1,0,1);
-  const night=new THREE.Color(0x07101d),day=new THREE.Color(0x9ec8ed),sky=new THREE.Color().lerpColors(night,day,daylight);
-  scene.background.copy(sky);if(weather==="fog")scene.fog.color.set(0x8996b0);else scene.fog.color.copy(sky);
-  hemiLight.intensity=.35+daylight*.95;sunLight.intensity=.15+daylight*1.8;
-  sunLight.position.set(Math.cos(hour/24*Math.PI*2)*150,25+daylight*150,Math.sin(hour/24*Math.PI*2)*120);
+  const dusk=clamp(1-Math.abs(hour-18.15)/2.35,0,1);
+  const dawn=clamp(1-Math.abs(hour-6.25)/1.55,0,1);
+  const golden=Math.max(dusk,dawn*.72);
+  const night=new THREE.Color(0x07101d),day=new THREE.Color(0x9ec8ed),warmSky=new THREE.Color(0xf19a69);
+  const sky=new THREE.Color().lerpColors(night,day,daylight);
+  sky.lerp(warmSky,golden*.7);
+  scene.background.copy(sky);
+  if(weather==="fog")scene.fog.color.set(0x9c8179).lerp(sky,.28);else scene.fog.color.copy(sky);
+  hemiLight.color.set(0x9ab8e8).lerp(new THREE.Color(0xffd6b4),golden);
+  hemiLight.groundColor.set(0x101927).lerp(new THREE.Color(0x593a34),golden);
+  hemiLight.intensity=.3+daylight*.9+golden*.28;
+  sunLight.color.set(0x8db7ff).lerp(new THREE.Color(0xffa366),golden);
+  sunLight.intensity=.12+daylight*1.65+golden*.42;
+  const angle=hour/24*Math.PI*2;
+  const sunHeight=25+daylight*150-golden*24;
+  sunLight.position.set(Math.cos(angle)*150,sunHeight,Math.sin(angle)*120);
+  sunLight.target.position.set(player?.position.x||0,0,player?.position.z||0);
   const mins=Math.floor(worldSeconds/60),hh=String(Math.floor(mins/60)).padStart(2,"0"),mm=String(mins%60).padStart(2,"0");
   if($("na-world-time"))$("na-world-time").textContent=hh+":"+mm;
 }
