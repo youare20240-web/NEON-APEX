@@ -70,6 +70,10 @@ Poly Haven publishes the source height/displacement maps alongside the normal an
 
 Karts now use distinct physical finishes so surfaces read differently under lighting: clear-coated metallic glossy paint for bodywork, polished reflective metal for rims and steering details, glossy glass / visors, and deliberately matte rubber tyres, leather upholstery, carbon-like trim, asphalt and natural terrain. Night City traffic and the selected player kart use glossy clear-coated paint with matte tyres and seats. This is a material-property balance (roughness, metalness, clearcoat and clearcoat roughness), not a global brightness or zoom effect.
 
+## Golden-hour sunset lighting
+
+The main lobby, 3D garage, race circuits and Night City now use a late-afternoon / golden-hour lighting direction. Warm low-angle amber sunlight and sunset bounce lighting bring out glossy clear-coated bodywork and polished rims, while the existing matte tyres, seat leather, asphalt and natural terrain remain visually subdued. Daytime race skies and fog receive a restrained warm horizon tint; the dedicated neon-night circuit retains its cool night palette. Night City starts at 17:45 local in-game time and keeps its accelerated day/night cycle, with warm dusk and dawn transitions.
+
 ## Project files
 
 - index.html — responsive game portal, cinematic hero, garage UI, kart and pilot selection, settings, race HUD and result UI.
