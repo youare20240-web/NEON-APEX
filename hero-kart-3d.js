@@ -32,11 +32,11 @@
     const basic=(color,extra={})=>new MeshBasicMaterial({color,...extra});
     function box(parent,w,h,d,x,y,z,material){const m=new Mesh(new BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
     function cyl(parent,r1,r2,h,x,y,z,material,seg=24){const m=new Mesh(new CylinderGeometry(r1,r2,h,seg),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
-    const floor= new Mesh(new PlaneGeometry(42,42),mat(0x101a2d,.85,.2));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+    const floor= new Mesh(new PlaneGeometry(42,42),mat(0x101a2d,.97,.015));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
     PBR.loadPbrMaps(THREE,"asphalt",5,5,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
-      PBR.applyPbrMaps(floor.material,maps);floor.material.color.setHex(0x75849b);
+      PBR.applyPbrMaps(floor.material,maps);floor.material.roughness=.96;floor.material.metalness=.01;floor.material.color.setHex(0x75849b);
     });
-    const plinth=new Mesh(new CylinderGeometry(4.5,4.7,.2,80),mat(0x17253b,.28,.7));plinth.position.y=-.08;plinth.receiveShadow=true;scene.add(plinth);
+    const plinth=new Mesh(new CylinderGeometry(4.5,4.7,.2,80),new MeshPhysicalMaterial({color:0x17253b,roughness:.24,metalness:.68,clearcoat:.45,clearcoatRoughness:.12}));plinth.position.y=-.08;plinth.receiveShadow=true;scene.add(plinth);
     const neonRing=new Mesh(new TorusGeometry(4.35,.045,10,120),new MeshStandardMaterial({color:0x21eaff,emissive:0x0ccfff,emissiveIntensity:2,metalness:.2,roughness:.2}));neonRing.rotation.x=Math.PI/2;neonRing.position.y=.045;scene.add(neonRing);
     const ring2=new Mesh(new TorusGeometry(4.6,.026,8,120),new MeshStandardMaterial({color:0xa363ff,emissive:0x7d45ff,emissiveIntensity:1.6}));ring2.rotation.x=Math.PI/2;ring2.position.y=-.01;scene.add(ring2);
     // Ambient futuristic pylons behind the kart add real perspective and depth.
@@ -49,12 +49,12 @@
     const grid=new Mesh(new PlaneGeometry(40,40,1,1),new MeshBasicMaterial({color:0x1c9ab4,wireframe:true,transparent:true,opacity:.11}));grid.rotation.x=-Math.PI/2;grid.position.y=-.105;scene.add(grid);
 
     const kart=new Group();scene.add(kart);
-    const bodyMat=new MeshPhysicalMaterial({color:0x13d7ef,metalness:.52,roughness:.22,clearcoat:1,clearcoatRoughness:.1});
-    const trimMat=new MeshStandardMaterial({color:0xffe45c,metalness:.6,roughness:.24,emissive:0x654b13,emissiveIntensity:.3});
-    const rubber=mat(0x080c14,.95,.05);
-    const rim=mat(0xbdeeff,.18,.82,{emissive:0x185b80,emissiveIntensity:.5});
-    const dark=mat(0x101827,.45,.5);
-    const seat=mat(0x171b31,.35,.3);
+    const bodyMat=new MeshPhysicalMaterial({color:0x13d7ef,metalness:.62,roughness:.17,clearcoat:1,clearcoatRoughness:.065});
+    const trimMat=new MeshPhysicalMaterial({color:0xffe45c,metalness:.78,roughness:.16,clearcoat:.8,clearcoatRoughness:.1,emissive:0x654b13,emissiveIntensity:.22});
+    const rubber=mat(0x080c14,.985,.005);
+    const rim=new MeshPhysicalMaterial({color:0xbdeeff,roughness:.12,metalness:.94,clearcoat:.6,clearcoatRoughness:.08,emissive:0x185b80,emissiveIntensity:.28});
+    const dark=mat(0x101827,.68,.22);
+    const seat=new MeshPhysicalMaterial({color:0x171b31,roughness:.86,metalness:.025,clearcoat:.08,clearcoatRoughness:.72});
     PBR.loadPbrMaps(THREE,"rubber",3,2,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
       PBR.applyPbrMaps(rubber,{normalMap:maps.normalMap,roughnessMap:maps.roughnessMap,bumpMap:maps.bumpMap,bumpScale:.055});
       rubber.normalScale.set(.2,.2);
