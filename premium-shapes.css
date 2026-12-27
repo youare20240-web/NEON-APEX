@@ -540,3 +540,65 @@ body[data-na-screen="lobby"] #menu{
   button,.track-card,.shop-item,.event-feature{transition:none!important}
   html{scroll-behavior:auto}
 }
+
+
+/* Gameplay configuration and live race tools */
+.camera-mode-button{
+  position:absolute;z-index:12;top:111px;right:22px;
+  min-height:38px;padding:8px 16px;
+  border:1px solid #78eaff88;border-radius:var(--na-pill);
+  background:linear-gradient(110deg,#07192de8,#30235adf);
+  color:#e4faff;font:900 10px 'DM Sans';letter-spacing:1.2px;
+  box-shadow:0 9px 22px #0006,0 0 18px #00dfff20;
+  backdrop-filter:blur(14px);
+}
+.camera-mode-button:hover{
+  transform:translateY(-2px);
+  border-color:#c5f8ff;
+  box-shadow:0 0 24px #00dfff55;
+}
+.control-config-card{
+  margin:16px 0 6px;padding:17px;
+  border:1px solid #72dfff38;border-radius:22px 13px 22px 13px;
+  background:linear-gradient(135deg,#0d2540dc,#101933dc 60%,#24183bd1);
+  box-shadow:inset 0 1px #ffffff18,0 12px 30px #0004;
+}
+.control-config-card>div:first-child{display:grid;gap:5px;margin-bottom:12px}
+.control-config-card>div:first-child b{font:900 18px 'Barlow Condensed';letter-spacing:1px;color:#effbff}
+.control-config-card>div:first-child small{font-size:10px;color:#9eb8cd}
+.control-binding-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.control-binding-grid button{
+  min-height:44px;padding:9px 10px;text-align:left;
+  border:1px solid #75cfff3d;border-radius:14px 8px 14px 8px;
+  background:linear-gradient(120deg,#0a2843,#1b2143);
+  color:#dff8ff;font:800 9px 'DM Sans';letter-spacing:.5px;
+}
+.control-binding-grid button:hover,.control-binding-grid button:focus-visible{
+  border-color:#69efff;background:linear-gradient(110deg,#087da5,#5240a1);
+  box-shadow:0 0 20px #00cfff30;transform:translateY(-2px);
+}
+.control-binding-grid button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.profile-progression{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0;
+}
+.profile-progression span{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:12px 14px;border:1px solid #70cfff32;border-radius:15px 9px 15px 9px;
+  background:linear-gradient(120deg,#0c2943,#151c3c);color:#92afc9;
+  font-size:9px;font-weight:900;letter-spacing:1px;
+}
+.profile-progression b{color:#eafaff;font:900 17px 'Barlow Condensed'}
+.kart-pause-card{
+  border-radius:28px 16px 28px 16px!important;
+  border:1px solid #72eaff88!important;
+  background:linear-gradient(145deg,#0b2038f2,#111733f2)!important;
+  box-shadow:0 25px 80px #000b,0 0 30px #00cfff20!important;
+  backdrop-filter:blur(20px);
+}
+.kart-pause-card button{border-radius:var(--na-pill)!important}
+.kart-pause-card button:hover{transform:translateY(-2px);box-shadow:0 0 22px #00cfff45}
+@media(max-width:760px){
+  .camera-mode-button{top:109px;right:10px;min-height:34px;padding:7px 11px;font-size:8px}
+  .control-binding-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-progression{grid-template-columns:1fr}
+}
