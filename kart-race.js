@@ -443,9 +443,16 @@
     const wheelGroup=[];
     for(const x of [-w*.58,w*.58]) for(const z of [-l*.34,l*.34]){
       const wg=new T.Group();wg.position.set(x,.48,z);group.add(wg);
-      const tire=addMesh(wg,new T.CylinderGeometry(.53,.53,.36,20),rubber);tire.rotation.z=Math.PI/2;
-      const rim=addMesh(wg,new T.CylinderGeometry(.29,.29,.385,16),rimMat);rim.rotation.z=Math.PI/2;
-      const hub=addMesh(wg,new T.CylinderGeometry(.12,.12,.4,12),accentMat);hub.rotation.z=Math.PI/2;
+      const tire=addMesh(wg,new T.CylinderGeometry(.53,.53,.36,28),rubber);tire.rotation.z=Math.PI/2;
+      const rim=addMesh(wg,new T.CylinderGeometry(.29,.29,.385,24),rimMat);rim.rotation.z=Math.PI/2;
+      const hub=addMesh(wg,new T.CylinderGeometry(.12,.12,.4,16),accentMat);hub.rotation.z=Math.PI/2;
+      const rimLip=addMesh(wg,new T.TorusGeometry(.255,.022,7,28),rimMat,Math.sign(x)*.19,0,0);rimLip.rotation.y=Math.PI/2;
+      const spokeGeo=new T.CylinderGeometry(.022,.03,.235,8);
+      for(let n=0;n<5;n++){
+        const a=n*Math.PI*2/5;
+        const spoke=addMesh(wg,spokeGeo,rimMat,Math.sign(x)*.19,Math.cos(a)*.125,Math.sin(a)*.125);
+        spoke.rotation.x=a;
+      }
       wheelGroup.push(wg);
     }
     const spoiler=bodyGroup.userData.rearWing;
