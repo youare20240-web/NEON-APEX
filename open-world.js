@@ -275,7 +275,7 @@ function createCar(color, trafficCar=false, trafficVariant=0) {
   });
   const wheelMatMaps=wheelMat;
   const wheels=[];
-  function addWheelSet(width,length,radius,wheelbase){
+  function addWheelSet(width,length,radius,wheelbase,detailed=true){
     for(const side of [-1,1]) for(const front of [true,false]){
       const z=front?wheelbase:-wheelbase;
       const wg=new THREE.Group();
@@ -286,14 +286,15 @@ function createCar(color, trafficCar=false, trafficVariant=0) {
       rim.rotation.z=Math.PI/2;wg.add(rim);
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(radius*.22,radius*.22,.4,16),trim);
       hub.rotation.z=Math.PI/2;wg.add(hub);
-      const sideSign=side;
-      const lip=new THREE.Mesh(new THREE.TorusGeometry(radius*.49,.02,7,28),rimMat);
-      lip.rotation.y=Math.PI/2;lip.position.x=sideSign*.19;wg.add(lip);
-      const spokeGeo=new THREE.CylinderGeometry(.022,.03,radius*.48,8);
-      for(let n=0;n<5;n++){
-        const a=n*Math.PI*2/5,spoke=new THREE.Mesh(spokeGeo,rimMat);
-        spoke.position.set(sideSign*.19,Math.cos(a)*radius*.24,Math.sin(a)*radius*.24);
-        spoke.rotation.x=a;wg.add(spoke);
+      if(detailed){
+        const lip=new THREE.Mesh(new THREE.TorusGeometry(radius*.49,.02,7,28),rimMat);
+        lip.rotation.y=Math.PI/2;lip.position.x=side*.19;wg.add(lip);
+        const spokeGeo=new THREE.CylinderGeometry(.022,.03,radius*.48,8);
+        for(let n=0;n<5;n++){
+          const a=n*Math.PI*2/5,spoke=new THREE.Mesh(spokeGeo,rimMat);
+          spoke.position.set(side*.19,Math.cos(a)*radius*.24,Math.sin(a)*radius*.24);
+          spoke.rotation.x=a;wg.add(spoke);
+        }
       }
       wheels.push(wg);
     }
@@ -360,7 +361,7 @@ function createCar(color, trafficCar=false, trafficVariant=0) {
   ];
   const profile=trafficProfiles[trafficVariant%trafficProfiles.length];
   const bodyGroup=BODY.createKartBody(THREE,{
-    width:profile.w,length:profile.l,index:profile.idx,wheelRadius:.5,wheelBase:profile.l*.33,
+    width:profile.w,length:profile.l,index:profile.idx,wheelRadius:.5,wheelBase:profile.l*.33,detailLevel:"traffic",
     bodyMat:paint,accentMat:trim,darkMat:dark,
     lampMat:material(0xf4fbff,.18,.1,{emissive:0x9ceeff,emissiveIntensity:1.8}),
     rearLampMat:material(0xff426a,.22,.05,{emissive:0xff174b,emissiveIntensity:1.45})
@@ -387,7 +388,7 @@ function createCar(color, trafficCar=false, trafficVariant=0) {
       const bar=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.035,6,false),frameMat);g.add(bar);
     }
   }
-  addWheelSet(profile.w,profile.l,.5,profile.l*.33);
+  addWheelSet(profile.w,profile.l,.5,profile.l*.33,false);
   const lamps=[];
   for(const x of [-profile.w*.31,profile.w*.31]){
     const light=new THREE.SpotLight(0xbdeeff,0,75,Math.PI/7,.4,1.2);
