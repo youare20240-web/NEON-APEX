@@ -183,6 +183,7 @@
     $("navMenuToggle")?.setAttribute("aria-expanded", "false");
   }
   function setScreen(screen) {
+    if (window.NAIntroTransitionActive && screen !== "lobby") return;
     const allowed=["lobby","garage","racing","shop","events"];
     if(!allowed.includes(screen))screen="lobby";
     document.body.dataset.naScreen=screen;
