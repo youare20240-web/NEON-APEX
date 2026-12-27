@@ -4,7 +4,7 @@ let THREE = null, PBR = null, BODY = null, root, renderer, scene, camera, clock,
 let player, traffic = [], pedestrians = [], trafficSignals = [], buildings = [], mapCtx, held = Object.create(null), smoothSteer = 0, suspensionClock = 0;
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
 let weather = "clear", worldSeconds = 14 * 3600 + 15 * 60, paused = false, active = false;
-let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], facadeMaps = null, notifyTimer = 0, lastUi = 0;
+let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], facadeMaps = null, cityRoadMaterial = null, notifyTimer = 0, lastUi = 0;
 const CITY = 840, ROAD_GAP = 100, ROAD_WIDTH = 18, WORLD_EDGE = 414, TRAFFIC_ROUTE = 3200;
 const buildingBounds = [], gasStation = { x: 24, z: 28 }, garagePoint = { x: -34, z: 28 };
 const $ = id => document.getElementById(id);
@@ -172,6 +172,13 @@ function setWeather(mode) {
   if (mode === "fog") { scene.fog = new THREE.FogExp2(0x8996b0, .0034); rainPoints.visible = false; if (fogNoiseGroup) fogNoiseGroup.visible = true; }
   else if (mode === "rain") { scene.fog = new THREE.FogExp2(0x111d2a, .0022); rainPoints.visible = true; if (fogNoiseGroup) fogNoiseGroup.visible = false; }
   else { scene.fog = new THREE.FogExp2(0x07101d, .00165); rainPoints.visible = false; if (fogNoiseGroup) fogNoiseGroup.visible = false; }
+  if(cityRoadMaterial){
+    const wet=mode==="rain";
+    cityRoadMaterial.roughness=wet?.3:.94;
+    cityRoadMaterial.metalness=wet?.18:.01;
+    cityRoadMaterial.clearcoat=wet?.82:.12;
+    cityRoadMaterial.clearcoatRoughness=wet?.08:.48;
+  }
   announce(mode === "rain" ? "LLUVIA ACTIVADA" : mode === "fog" ? "NIEBLA ACTIVADA" : "CIELO DESPEJADO");
 }
 function material(color, roughness = .8, metalness = .08, extra = {}) { return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }); }
@@ -190,7 +197,7 @@ function makeFacadeMaps(){
   const cell=32;
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
     const seed=row*37+col*71+17,v=rand(seed),x=col*cell,y=row*cell;
-    const shade=Math.round(145+v*62);
+    const shade=Math.round(185+v*52);
     colorCtx.fillStyle="rgb("+shade+","+Math.round(shade*.94)+","+Math.round(shade*.84)+")";
     colorCtx.fillRect(x+1,y+1,cell-2,cell-2);
     colorCtx.fillStyle="rgba(255,255,255,.07)";colorCtx.fillRect(x+2,y+2,cell-4,2);
@@ -225,7 +232,7 @@ function makeRoad(x, z, width, length, alongX, mat) {
 }
 function createBuilding(x, z, w, d, h, seed) {
   const group = new THREE.Group();
-  const palette = [0x24364a,0x334052,0x263c48,0x3b3448,0x31444a,0x384556,0x4b3b35,0x32516a];
+  const palette = [0x8999a2,0xa49b8b,0x7f9797,0x9c8b96,0x879d98,0xa4a8a6,0xa18470,0x7f9bb0];
   const facade=makeFacadeMaps();
   const bodyMat = new THREE.MeshPhysicalMaterial({color:palette[Math.floor(rand(seed) * palette.length)],map:facade.map,normalMap:facade.normalMap,roughnessMap:facade.roughnessMap,normalScale:new THREE.Vector2(.24,.24),roughness:.68,metalness:.08,clearcoat:.18,clearcoatRoughness:.48});
   const stone=new THREE.MeshStandardMaterial({color:0xb2a28a,map:facade.map,normalMap:facade.normalMap,roughnessMap:facade.roughnessMap,normalScale:new THREE.Vector2(.18,.18),roughness:.86,metalness:.025}), trimColors=[0x2d9d9a,0x337cca,0xd18c42,0x9b5cff,0xc45c67];
@@ -522,7 +529,8 @@ function buildCity(){
   for(let i=0;i<groundUv.count;i++)groundUv.setXY(i,groundUv.getX(i)*CITY/14,groundUv.getY(i)*CITY/14);
   groundUv.needsUpdate=true;
   ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-  const roadMat=material(0x1b2533,.97,.01),lineMat=new THREE.MeshStandardMaterial({color:0x8a9db2,emissive:0x26374a,emissiveIntensity:.15});
+  const roadMat=new THREE.MeshPhysicalMaterial({color:0x1b2533,roughness:.94,metalness:.01,clearcoat:.12,clearcoatRoughness:.48}),lineMat=new THREE.MeshStandardMaterial({color:0x8a9db2,emissive:0x26374a,emissiveIntensity:.15});
+  cityRoadMaterial=roadMat;
   PBR?.loadPbrMaps(THREE,"asphalt",1,1,renderer?.capabilities?.getMaxAnisotropy?.()||4).then(maps=>{
     if(scene!==worldScene)return;
     PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(0x8795a7);
@@ -775,7 +783,7 @@ function close(){
   if(!active)return;window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();active=false;paused=false;cancelAnimationFrame(raf);
   window.removeEventListener("resize",resizeHandler);window.removeEventListener("keydown",keyDown);window.removeEventListener("keyup",keyUp);
   if(renderer){renderer.dispose();scene?.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map&&!m.map.userData?.sharedPbr)m.map.dispose();m.dispose();});}});}
-  root?.remove();document.getElementById("na-openworld-style")?.remove();fogNoiseGroup?.traverse(obj=>{obj.geometry?.dispose();if(obj.material)obj.material.dispose();});fogNoiseGroup=null;fogNoiseUniforms=[];root=renderer=scene=camera=player=rainPoints=null;traffic=[];pedestrians=[];trafficSignals=[];buildings=[];buildingBounds.length=0;held=Object.create(null);smoothSteer=0;suspensionClock=0;
+  root?.remove();document.getElementById("na-openworld-style")?.remove();fogNoiseGroup?.traverse(obj=>{obj.geometry?.dispose();if(obj.material)obj.material.dispose();});fogNoiseGroup=null;fogNoiseUniforms=[];cityRoadMaterial=null;root=renderer=scene=camera=player=rainPoints=null;traffic=[];pedestrians=[];trafficSignals=[];buildings=[];buildingBounds.length=0;held=Object.create(null);smoothSteer=0;suspensionClock=0;
 }
 
 window.addEventListener("na:graphics", event => {
