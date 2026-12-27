@@ -442,7 +442,7 @@
     addMesh(group,new T.BoxGeometry(.07,.07,.45),darkMat,0,1.16,.5);
     const wheelGroup=[];
     for(const x of [-w*.58,w*.58]) for(const z of [-l*.34,l*.34]){
-      const wg=new T.Group();wg.position.set(x,.48,z);group.add(wg);
+      const wg=new T.Group();wg.position.set(x,.48,z);wg.userData.front=z>0;group.add(wg);
       const tire=addMesh(wg,new T.CylinderGeometry(.53,.53,.36,28),rubber);tire.rotation.z=Math.PI/2;
       const rim=addMesh(wg,new T.CylinderGeometry(.29,.29,.385,24),rimMat);rim.rotation.z=Math.PI/2;
       const hub=addMesh(wg,new T.CylinderGeometry(.12,.12,.4,16),accentMat);hub.rotation.z=Math.PI/2;
@@ -552,6 +552,7 @@
     const startPos=pointOnTrack(0,0);
     player.position.copy(startPos.point);player.position.y+=.9;player.rotation.y=headingOf(startPos.tangent);
     camera.position.copy(startPos.point).add(new V(0,8,-17));camera.lookAt(startPos.point);
+    camera.userData.naLookTarget=startPos.point.clone().add(new V(0,2.2,8));
     if($("cameraModeButton"))$("cameraModeButton").textContent="CÁMARA · "+["CHASE","CLOSE","CINEMA"][cameraMode];
     clock.start();window.dispatchEvent(new CustomEvent("na:race-audio",{detail:{active:true}}));raf=requestAnimationFrame(loop);
   }
