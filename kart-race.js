@@ -505,13 +505,14 @@
     const selected=clamp(Number(localStorage.getItem("na-car")||0),0,11);
     player=createKart(selected,getPilot(),true);scene.add(player);
     const diff=$("difficulty")?.value||"pro";
-    const aiBase=diff==="rookie"?24:diff==="elite"?31:28;
+    const aiFactor=diff==="rookie"?.79:diff==="elite"?.93:.86;
+    const aiBase=kartData[selected].max*aiFactor;
     const rivalCount=mode==="time"?0:7;
     const lanes=[-6,-4,-2,2,4,6,-5];
     for(let i=0;i<rivalCount;i++){
       const kartIndex=(selected+i+1)%12;
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
-      racers.push({mesh,progress:-8-i*4.6,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,shield:0,lap:0,index:i,aggression:.62+rand(i+41)*.82,think:rand(i+91)*1.5,mistakeCooldown:7+rand(i+13)*15,shortcutCooldown:0,itemCooldown:0,caution:.72+rand(i+21)*.55});
+      racers.push({mesh,progress:-8-i*4.6,speed:0,baseSpeed:aiBase+(rand(i+7)-.5)*(diff==="elite"?2.8:3.8),accel:kartData[kartIndex].accel*.92,lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,shield:0,lap:0,index:i,aggression:.62+rand(i+41)*.82,think:rand(i+91)*1.5,mistakeCooldown:7+rand(i+13)*15,shortcutCooldown:0,itemCooldown:0,caution:.72+rand(i+21)*.55,collisionCooldown:0});
     }
     elapsed=0;countdown=3.0;lastCountdownValue=3;goTimer=0;cameraCollisionTimer=0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;lateralVelocity=0;suspensionClock=0;collisionCooldown=0;playerSlowTimer=0;lapIndex=0;lapStartTime=0;lastLapTime=0;nextCheckpointDistance=trackLength*.25;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
@@ -727,7 +728,8 @@
       if(r.itemCooldown>0)r.itemCooldown=Math.max(0,r.itemCooldown-dt);
       if(r.shortcutCooldown>0)r.shortcutCooldown=Math.max(0,r.shortcutCooldown-dt);
       if(countdown<=0){
-        let pace=r.speed;
+        if(r.collisionCooldown>0)r.collisionCooldown=Math.max(0,r.collisionCooldown-dt);
+        let pace=Math.min(r.baseSpeed,r.speed+r.accel*dt);
         if(r.slow>0){r.slow=Math.max(0,r.slow-dt);pace*=.48;}
         if(r.boost>0){r.boost=Math.max(0,r.boost-dt);pace+=7.5;}
         const gap=totalProgress-r.progress;
@@ -846,6 +848,18 @@
       r.mesh.userData.wheels.forEach((w,j)=>{w.rotation.x+=r.speed*dt*1.35;if(j%2===1)w.rotation.y=(r.targetLane-r.lane)*.12;});
       r.mesh.userData.driver.rotation.z=Math.sin(elapsed*2.1+i)*.035;
     });
+    // Rival-to-rival impacts resolve as small speed loss and lane separation.
+    for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
+      const a=racers[i],b=racers[j],along=b.progress-a.progress,across=b.lane-a.lane;
+      if(Math.abs(along)<2.7&&Math.abs(across)<1.9&&a.collisionCooldown<=0&&b.collisionCooldown<=0){
+        a.collisionCooldown=b.collisionCooldown=.72;
+        a.slow=Math.max(a.slow,.42);b.slow=Math.max(b.slow,.42);
+        const push=Math.sign(across||((i+j)%2?1:-1))*.42;
+        a.lane=clamp(a.lane-push,-7,7);b.lane=clamp(b.lane+push,-7,7);
+        const mid=a.mesh.position.clone().lerp(b.mesh.position,.5);
+        addSpark(mid,0xffd16a);
+      }
+    }
   }
   function updateEffects(dt,time){
     hazards.forEach(h=>{h.mesh.rotation.y+=dt*.75;h.mesh.position.y=h.mesh.userData.baseY+Math.sin(time*2+h.t*20)*.16;});
