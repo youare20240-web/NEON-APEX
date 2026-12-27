@@ -379,8 +379,8 @@ function openWorld(){
      const selectedPlayer=player;
      Promise.all([PBR?.loadPbrMaps(THREE,"rubber",2,1,renderer.capabilities.getMaxAnisotropy()),PBR?.loadPbrMaps(THREE,"leather",2,2,renderer.capabilities.getMaxAnisotropy())]).then(([rubberMaps,leatherMaps])=>{
        if(player!==selectedPlayer||!active)return;
-       if(rubberMaps){PBR.applyPbrMaps(player.userData.wheelMat,{normalMap:rubberMaps.normalMap,roughnessMap:rubberMaps.roughnessMap});player.userData.wheelMat.normalScale?.set(.1,.1);}
-       if(leatherMaps){PBR.applyPbrMaps(player.userData.seatMat,{normalMap:leatherMaps.normalMap,roughnessMap:leatherMaps.roughnessMap});player.userData.seatMat.normalScale?.set(.14,.14);}
+       if(rubberMaps){PBR.applyPbrMaps(player.userData.wheelMat,{normalMap:rubberMaps.normalMap,roughnessMap:rubberMaps.roughnessMap,bumpMap:rubberMaps.bumpMap,bumpScale:.055});player.userData.wheelMat.normalScale?.set(.2,.2);}
+       if(leatherMaps){PBR.applyPbrMaps(player.userData.seatMat,{normalMap:leatherMaps.normalMap,roughnessMap:leatherMaps.roughnessMap,bumpMap:leatherMaps.bumpMap,bumpScale:.022});player.userData.seatMat.normalScale?.set(.2,.2);}
      });
     for(let i=0;i<10;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3],mesh=createCar(colors[i%colors.length],true);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
     clock=new THREE.Clock();setWeather("clear");updateWorldLighting(0);
