@@ -1,6 +1,6 @@
 // NEON APEX — Open World Phase 1
 // Original 3D free-roam prototype, designed for GitHub Pages static hosting.
-let THREE = null, root, renderer, scene, camera, clock, raf = 0, resizeHandler;
+let THREE = null, PBR = null, root, renderer, scene, camera, clock, raf = 0, resizeHandler;
 let player, traffic = [], buildings = [], mapCtx, held = Object.create(null);
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
 let weather = "clear", worldSeconds = 22 * 3600 + 40 * 60, paused = false, active = false;
@@ -104,7 +104,11 @@ function addBox(parent, x, y, z, w, h, d, mat, cast = true, receive = true) {
   mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = receive; parent.add(mesh); return mesh;
 }
 function makeRoad(x, z, width, length, alongX, mat) {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(alongX ? length : width, alongX ? width : length), mat);
+  const xSize=alongX?length:width,zSize=alongX?width:length;
+  const geometry=new THREE.PlaneGeometry(xSize,zSize),uv=geometry.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*xSize/12,uv.getY(i)*zSize/12);
+  uv.needsUpdate=true;
+  const mesh = new THREE.Mesh(geometry, mat);
   mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, .025, z); mesh.receiveShadow = true; scene.add(mesh);
 }
 function createBuilding(x, z, w, d, h, seed) {
@@ -180,7 +184,7 @@ function createCar(color, trafficCar=false) {
     if(localStorage.getItem("na-kartPattern")!=="classic")addBox(g,0,.91,.7,.13,.06,1.15,material(decal,.28,.65,{emissive:decal,emissiveIntensity:.25}));
     const lamps=[];
     for(const x of [-.68,.68]){const lamp=new THREE.SpotLight(0x9ceeff,0,48,Math.PI/7,.45,1.2);lamp.position.set(x,.92,1.55);lamp.target.position.set(x,.1,24);g.add(lamp,lamp.target);lamps.push(lamp);}
-    g.scale.set(sx,sy,sz);g.userData={wheels,lamps,paint:color,trafficCar:false,steeringWheel,pilotIndex,selectedKart:selected};scene.add(g);return g;
+    g.scale.set(sx,sy,sz);g.userData={wheels,lamps,paint:color,trafficCar:false,steeringWheel,pilotIndex,selectedKart:selected,seatMat:seat,wheelMat};scene.add(g);return g;
   }
   const glass=new THREE.MeshStandardMaterial({color:0x64b9d1,metalness:.55,roughness:.16,transparent:true,opacity:.48});
   addBox(g,0,.82,0,2.3,.7,4.5,paint);
@@ -222,9 +226,19 @@ function ringPoint(progress,lane=0){
   return{x:-400+lane,z:-v,yaw:Math.PI};
 }
 function buildCity(){
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(CITY,CITY),material(0x101b28,.96,.02));
+  const worldScene=scene;
+  const groundMat=material(0x101b28,.96,.02);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(CITY,CITY),groundMat);
+  const groundUv=ground.geometry.attributes.uv;
+  for(let i=0;i<groundUv.count;i++)groundUv.setXY(i,groundUv.getX(i)*CITY/14,groundUv.getY(i)*CITY/14);
+  groundUv.needsUpdate=true;
   ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
   const roadMat=material(0x1b2533,.95,.08),lineMat=new THREE.MeshStandardMaterial({color:0x8a9db2,emissive:0x26374a,emissiveIntensity:.15});
+  PBR?.loadPbrMaps(THREE,"asphalt",1,1,renderer?.capabilities?.getMaxAnisotropy?.()||4).then(maps=>{
+    if(scene!==worldScene){Object.values(maps).forEach(t=>t?.dispose?.());return;}
+    PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(0x8795a7);
+    PBR.applyPbrMaps(roadMat,maps);roadMat.color.setHex(0xb9c2ce);
+  });
   for(let i=-4;i<=4;i++){
     const p=i*ROAD_GAP;makeRoad(p,0,ROAD_WIDTH,CITY,false,roadMat);makeRoad(0,p,ROAD_WIDTH,CITY,true,roadMat);
     for(let v=-400;v<=400;v+=28){addBox(scene,p,.045,v,.18,.025,9,lineMat,false,false);addBox(scene,v,.045,p,9,.025,.18,lineMat,false,false);}
@@ -362,6 +376,12 @@ function openWorld(){
     sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
     scene.add(sunLight);scene.add(sunLight.target);
     buildCity();createRain();player=createCar(localStorage.getItem("na-color")||0x00cfff,false);player.position.set(0,0,-5);
+     const selectedPlayer=player;
+     Promise.all([PBR?.loadPbrMaps(THREE,"rubber",2,1,renderer.capabilities.getMaxAnisotropy()),PBR?.loadPbrMaps(THREE,"leather",2,2,renderer.capabilities.getMaxAnisotropy())]).then(([rubberMaps,leatherMaps])=>{
+       if(player!==selectedPlayer||!active)return;
+       if(rubberMaps){PBR.applyPbrMaps(player.userData.wheelMat,{normalMap:rubberMaps.normalMap,roughnessMap:rubberMaps.roughnessMap});player.userData.wheelMat.normalScale?.set(.1,.1);}
+       if(leatherMaps){PBR.applyPbrMaps(player.userData.seatMat,{normalMap:leatherMaps.normalMap,roughnessMap:leatherMaps.roughnessMap});player.userData.seatMat.normalScale?.set(.14,.14);}
+     });
     for(let i=0;i<10;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3],mesh=createCar(colors[i%colors.length],true);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
     clock=new THREE.Clock();setWeather("clear");updateWorldLighting(0);
     resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.5:1.15;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q==="high"&&window.innerWidth>850;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
@@ -398,6 +418,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     else openWorld();
   });
 });
-import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
-  .then(module=>{THREE=module;window.NAOpenWorldReady=true;})
-  .catch(error=>{console.error("Three.js no pudo cargarse",error);window.NAOpenWorldReady=false;window.dispatchEvent(new Event("na:world-failed"));});
+Promise.all([
+  import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js"),
+  import("./pbr-textures.js")
+]).then(([module,pbr])=>{THREE=module;PBR=pbr;window.NAOpenWorldReady=true;})
+  .catch(error=>{console.error("Three.js / PBR no pudo cargarse",error);window.NAOpenWorldReady=false;window.dispatchEvent(new Event("na:world-failed"));});
