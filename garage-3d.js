@@ -22,7 +22,7 @@ Promise.all([
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getQuality() === "low" ? 1 : 1.6));
 
-    const hemi = new HemisphereLight(0xbdeeff, 0x11152c, 1.8);
+    const hemi = new HemisphereLight(0xffdfc5, 0x2a1b24, 1.65);
     scene.add(hemi);
     const keyLight = new DirectionalLight(0xffffff, 3.2);
     keyLight.position.set(-5, 8, 7);
