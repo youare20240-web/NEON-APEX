@@ -55,15 +55,13 @@
     const rim=mat(0xbdeeff,.18,.82,{emissive:0x185b80,emissiveIntensity:.5});
     const dark=mat(0x101827,.45,.5);
     const seat=mat(0x171b31,.35,.3);
-    PBR.loadPbrMaps(THREE,"rubber",2,1,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
-      if(maps.normalMap){rubber.normalMap=maps.normalMap;rubber.normalScale.set(.1,.1);}
-      if(maps.roughnessMap)rubber.roughnessMap=maps.roughnessMap;
-      rubber.needsUpdate=true;
+    PBR.loadPbrMaps(THREE,"rubber",3,2,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
+      PBR.applyPbrMaps(rubber,{normalMap:maps.normalMap,roughnessMap:maps.roughnessMap,bumpMap:maps.bumpMap,bumpScale:.055});
+      rubber.normalScale.set(.2,.2);
     });
     PBR.loadPbrMaps(THREE,"leather",2,2,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
-      if(maps.normalMap){seat.normalMap=maps.normalMap;seat.normalScale.set(.14,.14);}
-      if(maps.roughnessMap)seat.roughnessMap=maps.roughnessMap;
-      seat.needsUpdate=true;
+      PBR.applyPbrMaps(seat,{normalMap:maps.normalMap,roughnessMap:maps.roughnessMap,bumpMap:maps.bumpMap,bumpScale:.022});
+      seat.normalScale.set(.2,.2);
     });
     const glass=new MeshPhysicalMaterial({color:0x5de9ff,roughness:.15,metalness:.35,transparent:true,opacity:.6,clearcoat:1});
     // Low open-wheel chassis and sculpted nose.
