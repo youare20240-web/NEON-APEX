@@ -633,25 +633,6 @@
       if(delta<speed*dt+1.2&&jumpCooldown<=0&&speed>14){jumpVelocity=10.4;jumpCooldown=2.1;window.NAAudio?.sfx("jump");}
     }
 
-    // Sequential course checkpoints and lap timing are tied to the spline distance.
-    while(totalProgress>=nextCheckpointDistance){
-      nextCheckpointDistance+=trackLength*.25;
-      window.NAAudio?.sfx("checkpoint");
-    }
-    const crossedLap=Math.floor(totalProgress/trackLength);
-    while(lapIndex<crossedLap){
-      lapIndex++;
-      lastLapTime=Math.max(.01,elapsed-lapStartTime);
-      lapStartTime=elapsed;
-      const lapKey="na-kart-bestlap-"+activeTrack,trackBest=Number(localStorage.getItem(lapKey)||0);
-      if(!trackBest||lastLapTime<trackBest)localStorage.setItem(lapKey,String(lastLapTime));
-      if(!bestLap||lastLapTime<bestLap){bestLap=lastLapTime;localStorage.setItem("na-kart-best-lap",String(bestLap));}
-      if(lapIndex<raceLaps){
-        window.NAAudio?.sfx("checkpoint");
-        if(window.NAToast)window.NAToast("VUELTA "+(lapIndex+1)+" / "+raceLaps+" · "+formatTime(lastLapTime));
-      }
-    }
-
     const lap=Math.floor(totalProgress/trackLength);
     for(const h of hazards){
       let diff=Math.abs(mod-h.t*trackLength);diff=Math.min(diff,trackLength-diff);
@@ -673,6 +654,25 @@
         if(window.NAToast)window.NAToast("¡ATAJO SECRETO! +16 M");
       }
     });
+
+    // Register checkpoints and lap crossings after shortcuts, so distance bonuses cannot skip them.
+    while(totalProgress>=nextCheckpointDistance){
+      nextCheckpointDistance+=trackLength*.25;
+      window.NAAudio?.sfx("checkpoint");
+    }
+    const crossedLap=Math.floor(totalProgress/trackLength);
+    while(lapIndex<crossedLap){
+      lapIndex++;
+      lastLapTime=Math.max(.01,elapsed-lapStartTime);
+      lapStartTime=elapsed;
+      const lapKey="na-kart-bestlap-"+activeTrack,trackBest=Number(localStorage.getItem(lapKey)||0);
+      if(!trackBest||lastLapTime<trackBest)localStorage.setItem(lapKey,String(lastLapTime));
+      if(!bestLap||lastLapTime<bestLap){bestLap=lastLapTime;localStorage.setItem("na-kart-best-lap",String(bestLap));}
+      if(lapIndex<raceLaps){
+        window.NAAudio?.sfx("checkpoint");
+        if(window.NAToast)window.NAToast("VUELTA "+(lapIndex+1)+" / "+raceLaps+" · "+formatTime(lastLapTime));
+      }
+    }
     mod=((totalProgress%trackLength)+trackLength)%trackLength;
     items.forEach(item=>{
       if(item.respawn>0){item.respawn-=dt;if(item.respawn<=0){item.active=true;item.group.visible=true;}}
