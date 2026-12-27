@@ -8,6 +8,7 @@
     menuSound: false,
     volume: 35,
     reducedMotion: false,
+    vibration: true,
     intro: localStorage.getItem("na-intro-enabled") !== "false"
   };
   let prefs = readPrefs();
@@ -33,6 +34,7 @@
     document.documentElement.classList.toggle("na-reduce-motion",
       prefs.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches);
     localStorage.setItem("na-intro-enabled", String(!!prefs.intro));
+    localStorage.setItem("na-vibration", String(!!prefs.vibration));
     window.dispatchEvent(new CustomEvent("na:intro-preference", { detail: { enabled: !!prefs.intro } }));
     const introToggle = $("toggleIntro");
     if (introToggle) {
@@ -108,16 +110,25 @@
     const races = Number(localStorage.getItem("na-races") || 0);
     const wins = Number(localStorage.getItem("na-wins") || 0);
     const best = Number(localStorage.getItem("na-best") || 0);
+    const coins = Number(localStorage.getItem("na-coins") ?? 2450);
+    const xp = Number(localStorage.getItem("na-xp") ?? 600);
+    const level = Number(localStorage.getItem("na-level") || (1 + Math.floor(xp / 150)));
+    const trophies = Number(localStorage.getItem("na-trophies") || 0);
     const cars = ["COMETA MINI","BOOMER X","TURBO TIKI","RAPTOR R","CLOUD NINE","MAGMA M8","PIXEL POP","JUNGLE JET","AQUA DASH","NOVA BUG","THUNDER KID","APEX KART"];
     const car = cars[Math.min(cars.length - 1, Math.max(0, Number(localStorage.getItem("na-car") || 0)))];
     if ($("profileNameDisplay")) $("profileNameDisplay").textContent = name;
     if ($("lobbyPlayerName")) $("lobbyPlayerName").textContent = name;
+    if ($("lobbyCoins")) $("lobbyCoins").textContent = coins.toLocaleString("es-ES");
+    if ($("lobbyLevel")) $("lobbyLevel").textContent = String(level).padStart(2, "0");
     if ($("profileName")) $("profileName").value = name === "NIGHT DRIVER" ? "" : name;
     if ($("pilotAvatar")) $("pilotAvatar").textContent = name.split(/\s+/).slice(0,2).map(s => s[0]).join("").toUpperCase();
     if ($("profileRaces")) $("profileRaces").textContent = String(races);
     if ($("profileWins")) $("profileWins").textContent = String(wins);
     if ($("profileBest")) $("profileBest").textContent = best > 0 ? formatTime(best) : "—";
     if ($("profileCar")) $("profileCar").textContent = car;
+    if ($("profileLevel")) $("profileLevel").textContent = String(level);
+    if ($("profileCoins")) $("profileCoins").textContent = coins.toLocaleString("es-ES");
+    if ($("profileTrophies")) $("profileTrophies").textContent = String(trophies);
   }
   function formatTime(seconds) {
     const mins = Math.floor(seconds / 60);
@@ -131,6 +142,7 @@
     $("prefMenuSound").checked = !!prefs.menuSound;
     $("prefReducedMotion").checked = !!prefs.reducedMotion;
     $("prefIntro").checked = !!prefs.intro;
+    $("prefVibration").checked = !!prefs.vibration;
   }
   function saveSettings() {
     prefs.graphics = $("prefGraphics").value;
@@ -138,6 +150,7 @@
     prefs.menuSound = $("prefMenuSound").checked;
     prefs.reducedMotion = $("prefReducedMotion").checked;
     prefs.intro = $("prefIntro").checked;
+    prefs.vibration = $("prefVibration").checked;
     savePrefs();
     applyPrefs();
     closeDialog("settingsDialog");
@@ -288,9 +301,10 @@
     window.addEventListener("na:world-loaded", () => window.NASetLoading(false));
     window.addEventListener("na:world-failed", () => window.NASetLoading(false));
     window.addEventListener("na:world-loading", () => window.NASetLoading(true, "GENERANDO NIGHT CITY", "LOADING 3D DISTRICTS"));
+    window.addEventListener("na:progression", updateProfile);
     window.addEventListener("na:race-audio", e => { if(e.detail?.active){window.NAAudio?.startMusic();window.NAAudio?.startEngine();}else{window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();} });
     window.addEventListener("storage", e => {
-      if (["na-races","na-wins","na-best","na-car"].includes(e.key)) updateProfile();
+      if (["na-races","na-wins","na-best","na-car","na-coins","na-xp","na-level","na-trophies"].includes(e.key)) updateProfile();
     });
     window.addEventListener("resize", () => {
       if (prefs.graphics === "auto") applyPrefs();
