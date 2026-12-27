@@ -34,6 +34,7 @@ export function createKartBody(T, options = {}) {
     { nose:.59, tail:.9, haunch:.14, volume:.88, wing:1.2, ride:-.035, cabin:.82 }      // APEX KART · prototype
   ];
   const p = profiles[index];
+  const detailed = options.detailLevel !== "traffic";
   const wheelRadius=Number(options.wheelRadius)||.48;
   const wheelBase=Number(options.wheelBase)||length*.34;
   const root = new T.Group();
@@ -113,22 +114,26 @@ export function createKartBody(T, options = {}) {
       pts.push([side*width*.58,.48+Math.sin(a)*archRadius,zc-Math.cos(a)*archRadius]);
     }
     tube(pts,.055,accentMat,22,6);
-    const flarePts=pts.slice(2,15).map(v=>[v[0]+side*.035,v[1]+.012,v[2]]);
-    tube(flarePts,.018,darkMat,18,5);
+    if(detailed){
+      const flarePts=pts.slice(2,15).map(v=>[v[0]+side*.035,v[1]+.012,v[2]]);
+      tube(flarePts,.018,darkMat,18,5);
+    }
   }
 
   // Flowing side skirts and the rounded front splitter.
   for(const side of [-1,1]){
     tube([[side*width*.43,.48,-length*.43],[side*width*.51,.43,-length*.2],[side*width*.525,.405,0],[side*width*.51,.43,length*.23],[side*width*.44,.47,length*.47]],.065,accentMat,28,7);
-    tube([[side*width*.34,.77,length*.05],[side*width*.43,.75,length*.23],[side*width*.4,.7,length*.42]],.018,accentMat,16,5);
+    if(detailed)tube([[side*width*.34,.77,length*.05],[side*width*.43,.75,length*.23],[side*width*.4,.7,length*.42]],.018,accentMat,16,5);
   }
-  const splitterPts=[];
-  for(let i=0;i<=12;i++){
-    const x=(i/12-.5)*width*1.02;
-    const q=x/(width*.51);
-    splitterPts.push([x,.405,length*(.535-.018*(1-q*q))]);
+  if(detailed){
+    const splitterPts=[];
+    for(let i=0;i<=12;i++){
+      const x=(i/12-.5)*width*1.02;
+      const q=x/(width*.51);
+      splitterPts.push([x,.405,length*(.535-.018*(1-q*q))]);
+    }
+    tube(splitterPts,.055,darkMat,20,7);
   }
-  tube(splitterPts,.055,darkMat,20,7);
 
   // Front fascia: recessed intake, shaped corner ducts and narrow LED signatures.
   ellipsoid(darkMat,0,.555,length*.545,width*.235,.075,.052);
@@ -138,15 +143,17 @@ export function createKartBody(T, options = {}) {
     ellipsoid(darkMat,side*width*.405,.59,length*.515,width*.085,.085,.045);
     ellipsoid(lampMat,side*width*.405,.59,length*.55,width*.045,.026,.018);
   }
-  const frontLine=[];
-  for(let i=0;i<=10;i++){
-    const x=(i/10-.5)*width*.86;
-    frontLine.push([x,.48,length*(.54-.035*(1-Math.pow(x/(width*.43),2)))]);
+  if(detailed){
+    const frontLine=[];
+    for(let i=0;i<=10;i++){
+      const x=(i/10-.5)*width*.86;
+      frontLine.push([x,.48,length*(.54-.035*(1-Math.pow(x/(width*.43),2)))]);
+    }
+    tube(frontLine,.022,accentMat,18,5);
   }
-  tube(frontLine,.022,accentMat,18,5);
 
   // Sculpted bonnet creases and shallow cooling vents.
-  for(const side of [-1,1]){
+  if(detailed)for(const side of [-1,1]){
     tube([[side*width*.12,.79,length*.18],[side*width*.19,.82,length*.34],[side*width*.25,.78,length*.49]],.014,accentMat,16,5);
     for(let n=0;n<2;n++){
       const vent=ellipsoid(darkMat,side*width*(.12+n*.065),.83-p.ride,length*(.24+n*.055),.026,.012,.075);
@@ -160,10 +167,12 @@ export function createKartBody(T, options = {}) {
     ellipsoid(darkMat,side*width*.42,.55,-length*.51,width*.075,.06,.05);
   }
   tube([[-width*.36,.72,-length*.54],[-width*.18,.75,-length*.555],[0,.76,-length*.56],[width*.18,.75,-length*.555],[width*.36,.72,-length*.54]],.025,rearLampMat,18,6);
-  tube([[-width*.38,.405,-length*.53],[0,.37,-length*.57],[width*.38,.405,-length*.53]],.055,darkMat,16,6);
-  for(let i=-2;i<=2;i++){
-    const x=i*width*.105;
-    tube([[x,.39,-length*.43],[x,.34,-length*.55]],.026,accentMat,8,5);
+  if(detailed){
+    tube([[-width*.38,.405,-length*.53],[0,.37,-length*.57],[width*.38,.405,-length*.53]],.055,darkMat,16,6);
+    for(let i=-2;i<=2;i++){
+      const x=i*width*.105;
+      tube([[x,.39,-length*.43],[x,.34,-length*.55]],.026,accentMat,8,5);
+    }
   }
   for(const side of [-1,1]){
     ellipsoid(accentMat,side*width*.19,.48,-length*.54,.075,.065,.09);
@@ -178,33 +187,37 @@ export function createKartBody(T, options = {}) {
   // A thin, cambered aerofoil sits on sculpted struts; its span differs by vehicle class.
   const wing=new T.Group();
   wing.name="RearAeroWing";
-  const wingSpan=width*(.63+p.wing*.17);
-  const chord=.28+(index===1||index===10?.075:0);
-  const wingGeometry=new T.BufferGeometry(), wingPos=[], wingIndex=[];
-  const wingStations=18, wingSlices=12;
-  for(let i=0;i<=wingStations;i++){
-    const u=i/wingStations, x=(u-.5)*wingSpan;
-    const sweep=(Math.abs(u-.5)*.045);
-    for(let j=0;j<=wingSlices;j++){
-      const a=j/wingSlices*Math.PI*2;
-      wingPos.push(x,1.045+Math.sin(a)*.045, -length*.475+sweep+Math.cos(a)*chord*.5);
+  if(detailed){
+    const wingSpan=width*(.63+p.wing*.17);
+    const chord=.28+(index===1||index===10?.075:0);
+    const wingGeometry=new T.BufferGeometry(), wingPos=[], wingIndex=[];
+    const wingStations=18, wingSlices=12;
+    for(let i=0;i<=wingStations;i++){
+      const u=i/wingStations, x=(u-.5)*wingSpan;
+      const sweep=(Math.abs(u-.5)*.045);
+      for(let j=0;j<=wingSlices;j++){
+        const a=j/wingSlices*Math.PI*2;
+        wingPos.push(x,1.045+Math.sin(a)*.045, -length*.475+sweep+Math.cos(a)*chord*.5);
+      }
     }
-  }
-  for(let i=0;i<wingStations;i++)for(let j=0;j<wingSlices;j++){
-    const a=i*(wingSlices+1)+j,b=(i+1)*(wingSlices+1)+j;
-    wingIndex.push(a,b,b+1,a,b+1,a+1);
-  }
-  wingGeometry.setAttribute("position",new T.Float32BufferAttribute(wingPos,3));
-  wingGeometry.setIndex(wingIndex);wingGeometry.computeVertexNormals();
-  const foil=new T.Mesh(wingGeometry,accentMat);foil.castShadow=true;foil.receiveShadow=true;wing.add(foil);
-  for(const side of [-1,1]){
-    const curve=new T.CatmullRomCurve3([
-      new T.Vector3(side*width*.25,.76,-length*.39),
-      new T.Vector3(side*width*.28,.91,-length*.43),
-      new T.Vector3(side*width*.34,1.035,-length*.47)
-    ]);
-    const strut=new T.Mesh(new T.TubeGeometry(curve,12,.035,6,false),darkMat);
-    strut.castShadow=true;wing.add(strut);
+    for(let i=0;i<wingStations;i++)for(let j=0;j<wingSlices;j++){
+      const a=i*(wingSlices+1)+j,b=(i+1)*(wingSlices+1)+j;
+      wingIndex.push(a,b,b+1,a,b+1,a+1);
+    }
+    wingGeometry.setAttribute("position",new T.Float32BufferAttribute(wingPos,3));
+    wingGeometry.setIndex(wingIndex);wingGeometry.computeVertexNormals();
+    const foil=new T.Mesh(wingGeometry,accentMat);foil.castShadow=true;foil.receiveShadow=true;wing.add(foil);
+    for(const side of [-1,1]){
+      const curve=new T.CatmullRomCurve3([
+        new T.Vector3(side*width*.25,.76,-length*.39),
+        new T.Vector3(side*width*.28,.91,-length*.43),
+        new T.Vector3(side*width*.34,1.035,-length*.47)
+      ]);
+      const strut=new T.Mesh(new T.TubeGeometry(curve,12,.035,6,false),darkMat);
+      strut.castShadow=true;wing.add(strut);
+    }
+  }else{
+    wing.visible=false;
   }
   root.add(wing);
   root.userData.rearWing=wing;
