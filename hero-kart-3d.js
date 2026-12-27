@@ -4,11 +4,12 @@
   const canvas=document.getElementById("heroKartCanvas");
   const stage=canvas?.closest(".hero-stage");
   if(!canvas||!stage)return;
-  let THREE,renderer,scene,camera,frame=0,last=0,visible=false,stageVisible=false;
+  let THREE,PBR,renderer,scene,camera,frame=0,last=0,visible=false,stageVisible=false;
   const intro=document.getElementById("intro");
   let reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("na-reduce-motion");
   try {
     THREE=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
+    PBR=await import("./pbr-textures.js");
     const {Scene,PerspectiveCamera,WebGLRenderer,HemisphereLight,DirectionalLight,PointLight,Group,Mesh,BoxGeometry,CylinderGeometry,TorusGeometry,SphereGeometry,PlaneGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,Color,Vector3,SRGBColorSpace,PCFSoftShadowMap}=THREE;
     scene=new Scene();
     camera=new PerspectiveCamera(38,1,.1,100);
@@ -32,6 +33,9 @@
     function box(parent,w,h,d,x,y,z,material){const m=new Mesh(new BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
     function cyl(parent,r1,r2,h,x,y,z,material,seg=24){const m=new Mesh(new CylinderGeometry(r1,r2,h,seg),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
     const floor= new Mesh(new PlaneGeometry(42,42),mat(0x101a2d,.85,.2));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+    PBR.loadPbrMaps(THREE,"asphalt",5,5,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
+      PBR.applyPbrMaps(floor.material,maps);floor.material.color.setHex(0x75849b);
+    });
     const plinth=new Mesh(new CylinderGeometry(4.5,4.7,.2,80),mat(0x17253b,.28,.7));plinth.position.y=-.08;plinth.receiveShadow=true;scene.add(plinth);
     const neonRing=new Mesh(new TorusGeometry(4.35,.045,10,120),new MeshStandardMaterial({color:0x21eaff,emissive:0x0ccfff,emissiveIntensity:2,metalness:.2,roughness:.2}));neonRing.rotation.x=Math.PI/2;neonRing.position.y=.045;scene.add(neonRing);
     const ring2=new Mesh(new TorusGeometry(4.6,.026,8,120),new MeshStandardMaterial({color:0xa363ff,emissive:0x7d45ff,emissiveIntensity:1.6}));ring2.rotation.x=Math.PI/2;ring2.position.y=-.01;scene.add(ring2);
@@ -51,6 +55,16 @@
     const rim=mat(0xbdeeff,.18,.82,{emissive:0x185b80,emissiveIntensity:.5});
     const dark=mat(0x101827,.45,.5);
     const seat=mat(0x171b31,.35,.3);
+    PBR.loadPbrMaps(THREE,"rubber",2,1,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
+      if(maps.normalMap){rubber.normalMap=maps.normalMap;rubber.normalScale.set(.1,.1);}
+      if(maps.roughnessMap)rubber.roughnessMap=maps.roughnessMap;
+      rubber.needsUpdate=true;
+    });
+    PBR.loadPbrMaps(THREE,"leather",2,2,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
+      if(maps.normalMap){seat.normalMap=maps.normalMap;seat.normalScale.set(.14,.14);}
+      if(maps.roughnessMap)seat.roughnessMap=maps.roughnessMap;
+      seat.needsUpdate=true;
+    });
     const glass=new MeshPhysicalMaterial({color:0x5de9ff,roughness:.15,metalness:.35,transparent:true,opacity:.6,clearcoat:1});
     // Low open-wheel chassis and sculpted nose.
     box(kart,2.0,.48,3.25,0,.72,0,bodyMat);
