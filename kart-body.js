@@ -117,7 +117,7 @@ export function createKartBody(T, options = {}) {
   const frontLine=[];
   for(let i=0;i<=10;i++){
     const x=(i/10-.5)*width*.86;
-    frontLine.push([x,.48,length*(.54-.035*(1-Math.pow(x/(width*.43),2))]);
+    frontLine.push([x,.48,length*(.54-.035*(1-Math.pow(x/(width*.43),2)))]);
   }
   tube(frontLine,.022,accentMat,18,5);
 
