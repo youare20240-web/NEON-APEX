@@ -52,7 +52,7 @@
     const grid=new Mesh(new PlaneGeometry(40,40,1,1),new MeshBasicMaterial({color:0x1c9ab4,wireframe:true,transparent:true,opacity:.11}));grid.rotation.x=-Math.PI/2;grid.position.y=-.105;scene.add(grid);
 
     const kart=new Group();scene.add(kart);
-    const selectedKartIndex=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
+    let selectedKartIndex=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
     const selectedPaint=localStorage.getItem("na-color")||"#13d7ef";
     const heroTrims=[0xfff36a,0xffd15c,0xffdf55,0x6cf8ff,0x63dfff,0xffd45e,0x76fff0,0x3e7d42,0xfff36a,0x8d5cff,0x5dfff1,0x00e5ff];
     const bodyMat=new MeshPhysicalMaterial({color:new Color(selectedPaint),metalness:.62,roughness:.17,clearcoat:1,clearcoatRoughness:.065});
@@ -71,8 +71,8 @@
     });
     const glass=new MeshPhysicalMaterial({color:0x5de9ff,roughness:.15,metalness:.35,transparent:true,opacity:.6,clearcoat:1});
     // Lobby and race previews use the same body profile as the selected kart.
-    const heroSize=BODY.getKartBodySize(selectedKartIndex);
-    const heroBody=BODY.createKartBody(THREE,{
+    let heroSize=BODY.getKartBodySize(selectedKartIndex);
+    let heroBody=BODY.createKartBody(THREE,{
       width:heroSize.width,length:heroSize.length,index:selectedKartIndex,wheelRadius:.53,wheelBase:heroSize.length*.34,bodyMat,accentMat:trimMat,darkMat:dark,
       lampMat:mat(0xe9ffff,.18,.08,{emissive:0x55eaff,emissiveIntensity:1.8}),
       rearLampMat:mat(0xff5979,.22,.06,{emissive:0xff1748,emissiveIntensity:1.6})
@@ -94,7 +94,7 @@
     const treadMat=mat(0x10131b,.98,.02),hubMat=mat(0x172b42,.22,.82,{emissive:0x123b59,emissiveIntensity:.3});
     // The shared body provides sculpted sidepods and rounded wheel-arch lips.
     for(const x of [-heroSize.width*.58,heroSize.width*.58])for(const z of [-heroSize.length*.34,heroSize.length*.34]){
-      const group=new Group();group.position.set(x,.47,z);kart.add(group);
+      const group=new Group();group.position.set(x,.53,z);group.userData.side=Math.sign(x);group.userData.front=z>0;kart.add(group);
       const tire=cyl(group,.53,.53,.36,0,0,0,rubber,32);tire.rotation.z=Math.PI/2;
       const disc=cyl(group,.29,.29,.385,0,0,0,rim,28);disc.rotation.z=Math.PI/2;
       const hub=cyl(group,.12,.12,.4,0,0,0,hubMat,18);hub.rotation.z=Math.PI/2;
@@ -108,6 +108,30 @@
       for(let n=0;n<8;n++){const tread=box(group,.36,.07,.11,0,0,0,treadMat);const a=n*Math.PI/4;tread.position.set(Math.cos(a)*.505,Math.sin(a)*.505,0);tread.rotation.z=a;}
       wheelGroups.push(group);
     }
+    function rebuildHeroBody(nextIndex){
+      selectedKartIndex=Math.max(0,Math.min(11,Number(nextIndex)||0));
+      heroSize=BODY.getKartBodySize(selectedKartIndex);
+      bodyMat.color.set(localStorage.getItem("na-color")||"#13d7ef");
+      trimMat.color.setHex(heroTrims[selectedKartIndex]);
+      if(heroBody){
+        kart.remove(heroBody);
+        heroBody.traverse(object=>{if(object.geometry)object.geometry.dispose();});
+      }
+      heroBody=BODY.createKartBody(THREE,{
+        width:heroSize.width,length:heroSize.length,index:selectedKartIndex,
+        wheelRadius:.53,wheelBase:heroSize.length*.34,bodyMat,accentMat:trimMat,darkMat:dark,
+        lampMat:mat(0xe9ffff,.18,.08,{emissive:0x55eaff,emissiveIntensity:1.8}),
+        rearLampMat:mat(0xff5979,.22,.06,{emissive:0xff1748,emissiveIntensity:1.6})
+      });
+      kart.add(heroBody);
+      wheelGroups.forEach(group=>{
+        group.position.set(group.userData.side*heroSize.width*.58,.53,(group.userData.front?1:-1)*heroSize.length*.34);
+      });
+    }
+    window.addEventListener("na:car-selected",event=>rebuildHeroBody(event.detail?.index));
+    window.addEventListener("na:paint-changed",event=>{
+      try{bodyMat.color.set(event.detail?.color||localStorage.getItem("na-color")||"#13d7ef");}catch{}
+    });
     // Steering stays interactive; lamps, mirrors, diffuser and wing live on heroBody.
     const steering=new Mesh(new TorusGeometry(.3,.055,10,28),rim);steering.position.set(0,1.15,.36);steering.rotation.x=.8;kart.add(steering);
     const exhausts=[];
