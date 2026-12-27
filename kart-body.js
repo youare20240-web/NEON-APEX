@@ -53,7 +53,7 @@ export function createKartBody(T, options = {}) {
     const u=i/stations;
     const t=u*2-1;
     const core=Math.max(.001,Math.sin(Math.PI*u));
-    let taper=.78+.22*Math.pow(core,.48);
+    let taper=.28+.72*Math.pow(core,.42);
     if(u>.68){const k=(u-.68)/.32; taper*=1+(p.nose-1)*k*k*(3-2*k);}
     if(u<.28){const k=(.28-u)/.28; taper*=1+(p.tail-1)*k*k*(3-2*k);}
     const haunch=1+p.haunch*(Math.exp(-Math.pow((u-.22)/.12,2))+Math.exp(-Math.pow((u-.79)/.12,2)));
@@ -72,6 +72,16 @@ export function createKartBody(T, options = {}) {
     const a=i*(slices+1)+j, b=(i+1)*(slices+1)+j;
     indices.push(a,b,b+1,a,b+1,a+1);
   }
+  // Close the tapered front and rear noses so the shell is a watertight body mesh.
+  const rearCenter=positions.length/3;
+  positions.push(0,.617+p.ride,-length*.55);uvs.push(0,.5);
+  const frontCenter=positions.length/3;
+  positions.push(0,.617+p.ride,length*.55);uvs.push(1,.5);
+  for(let j=0;j<slices;j++){
+    indices.push(rearCenter,j,j+1);
+    const frontBase=stations*(slices+1);
+    indices.push(frontCenter,frontBase+j+1,frontBase+j);
+  }
   const bodyGeometry=new T.BufferGeometry();
   bodyGeometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   bodyGeometry.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
@@ -79,6 +89,10 @@ export function createKartBody(T, options = {}) {
   bodyGeometry.computeVertexNormals();
   const shell=addMesh(bodyGeometry,bodyMat);
   shell.name="SculptedContinuousBody";
+
+  // Low curved bonnet and rear deck volumes vary subtly with the vehicle's cockpit profile.
+  ellipsoid(bodyMat,0,.755,length*.245,width*.235,.047,length*.17);
+  ellipsoid(bodyMat,0,.755,-length*.255,width*.34*p.cabin,.085,length*.18);
 
   // Rounded wheel-arch lips: each arch follows the exposed tyre instead of a square fender.
   const archRadius=.585;
