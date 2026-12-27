@@ -1,5 +1,13 @@
 // NEON APEX — shared sculpted kart body geometry
 // Procedural low-poly-count surfaces shared by garage, lobby showcase and race vehicles.
+export const KART_BODY_SIZES = [
+  [1.9,2.9],[2.1,3.25],[2,2.85],[2.05,3.15],[2.05,2.95],[2.15,3.2],
+  [1.95,2.8],[2.1,3.05],[2,3.05],[1.9,2.75],[2.2,3.2],[2.1,3.15]
+];
+export function getKartBodySize(index=0) {
+  const size=KART_BODY_SIZES[Math.max(0,Math.floor(Number(index)||0))%KART_BODY_SIZES.length];
+  return {width:size[0],length:size[1]};
+}
 export function createKartBody(T, options = {}) {
   const width = Math.max(1.7, Number(options.width) || 2);
   const length = Math.max(2.55, Number(options.length) || 3.1);
