@@ -95,7 +95,7 @@
   let collisionCooldown = 0, suspensionClock = 0, cameraMode = 0, goTimer = 0, lastCountdownValue = 3, playerSlowTimer = 0, gamepadPrevButtons = [], cameraCollisionTimer = 0;
   const cameraSafePosition = new V();
   let raceLaps = 3, lapIndex = 0, lapStartTime = 0, lastLapTime = 0, nextCheckpointDistance = 0;
-  let cupRound = 0, cupPoints = 0, bestLap = Number(localStorage.getItem("na-kart-best") || 0);
+  let cupRound = 0, cupPoints = 0, bestLap = Number(localStorage.getItem("na-kart-best-lap") || 0);
   const deployedTraps = [];
   const input = { left:false, right:false, gas:false, brake:false, drift:false, nitro:false, jump:false, item:false, gamepadSteer:0, gamepadGas:false, gamepadBrake:false, gamepadDrift:false, gamepadNitro:false };
   const tmpUp = new V(0,1,0);
@@ -644,7 +644,7 @@
       lapStartTime=elapsed;
       const lapKey="na-kart-bestlap-"+activeTrack,trackBest=Number(localStorage.getItem(lapKey)||0);
       if(!trackBest||lastLapTime<trackBest)localStorage.setItem(lapKey,String(lastLapTime));
-      if(!bestLap||lastLapTime<bestLap){bestLap=lastLapTime;localStorage.setItem("na-kart-best",String(bestLap));}
+      if(!bestLap||lastLapTime<bestLap){bestLap=lastLapTime;localStorage.setItem("na-kart-best-lap",String(bestLap));}
       if(lapIndex<raceLaps){
         window.NAAudio?.sfx("checkpoint");
         if(window.NAToast)window.NAToast("VUELTA "+(lapIndex+1)+" / "+raceLaps+" · "+formatTime(lastLapTime));
@@ -917,7 +917,8 @@
     $("resultText").textContent="Puesto "+playerPos+" de "+(racers.length+1)+" · "+kartData[Number(localStorage.getItem("na-car")||0)].name+" · "+activeTheme.name+lapSummary+" · +"+coinReward+" ◆ · +"+xpReward+" XP"+((mode==="cup"||mode==="tournament")?" · PUNTOS: "+cupPoints:"")+".";
     if(player){player.userData.driver.rotation.z=playerPos===1?-.36:.24;player.rotation.z=playerPos===1?-.12:.06;}
     $("finalTime").textContent=final;
-    $("bestTime").textContent=bestLap?formatTime(bestLap):"—";
+    const bestRaceTime=Math.min(old||Infinity,elapsed);
+    $("bestTime").textContent=Number.isFinite(bestRaceTime)?formatTime(bestRaceTime):"—";
     const next=$("again");
     if((mode==="cup"||mode==="tournament")&&cupRound<2)next.textContent="SIGUIENTE PRUEBA  →";else next.textContent="VOLVER AL GARAJE";
     $("result").classList.add("show");
@@ -972,7 +973,7 @@
   function exitRace(){
     running=false;paused=false;gameOver=false;cancelAnimationFrame(raf);gamepadPrevButtons=[];
     $("race").classList.remove("show");$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
-    $("menu").style.display="block";input.left=input.right=input.gas=input.brake=input.drift=input.nitro=input.jump=input.item=false;
+    $("menu").style.display="block";input.left=input.right=input.gas=input.brake=input.drift=input.nitro=input.jump=input.item=false;input.gamepadSteer=0;input.gamepadGas=input.gamepadBrake=input.gamepadDrift=input.gamepadNitro=false;
   }
   function resumeOrPause(){
     if(!running||gameOver)return;
