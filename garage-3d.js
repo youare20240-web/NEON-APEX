@@ -27,7 +27,8 @@ Promise.all([
     const keyLight = new DirectionalLight(0xffbd83, 4.1);
     keyLight.position.set(-10, 4.8, 9);
     keyLight.castShadow = window.innerWidth > 700;
-    keyLight.shadow.mapSize.set(768,768);
+    keyLight.shadow.mapSize.set(1024,1024);
+    keyLight.shadow.radius=4;keyLight.shadow.bias=-0.00015;keyLight.shadow.normalBias=0.025;
     keyLight.shadow.camera.left=-12;keyLight.shadow.camera.right=12;keyLight.shadow.camera.top=12;keyLight.shadow.camera.bottom=-12;
     scene.add(keyLight);
     const sunsetFill = new PointLight(0xff874d, 25, 38);
