@@ -38,7 +38,7 @@
   renderer.toneMappingExposure = 1.12;
   clock = new T.Clock();
 
-  scene.add(new T.HemisphereLight(0xdff9ff, 0x587044, 2.15));
+  scene.add(new T.HemisphereLight(0xffe0c3, 0x49302a, 1.9));
   const sun = new T.DirectionalLight(0xfff4d6, 3.25);
   sun.position.set(-80, 120, 55);
   sun.castShadow = true;
