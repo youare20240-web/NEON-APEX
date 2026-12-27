@@ -736,6 +736,12 @@ body[data-na-screen="shop"] #lobbyShopScreen,body[data-na-screen="events"] #lobb
 }
 
 body[data-na-screen="shop"] .world-entry,body[data-na-screen="events"] .world-entry,body[data-na-screen="shop"] #garageSection,body[data-na-screen="events"] #garageSection,body[data-na-screen="shop"] .lobby-legacy-note,body[data-na-screen="events"] .lobby-legacy-note{display:none!important}
+
+/* LOBBY CLEANUP: remove the complete top navigation strip. */
+:root{--lobby-header:0px}
+.app-header.lobby-header{display:none!important}
+#menu{inset:0!important;height:100dvh!important}
+@media(max-width:760px){:root{--lobby-header:0px}#menu{height:100dvh!important}}
 </style>
 <link rel="stylesheet" href="./premium-shapes.css">
 <link rel="stylesheet" href="./soft-shadows.css">
