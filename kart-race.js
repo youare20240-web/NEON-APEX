@@ -740,7 +740,15 @@
 
     suspensionClock+=dt*(4.2+speed*.22);
     const suspension=Math.sin(suspensionClock)*(.018+speed*.00055);
-    player.userData.wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*1.65;w.position.y=.48+Math.sin(suspensionClock+i*Math.PI)*(.018+speed*.00032);if(i%2===1)w.rotation.y=steering*.32;});
+    player.userData.wheels.forEach((w,i)=>{
+      w.rotation.x+=speed*dt*1.65;
+      w.position.y=.48+Math.sin(suspensionClock+i*Math.PI)*(.018+speed*.00032);
+      if(w.userData.front)w.rotation.y=-steering*.18;
+    });
+    if(player.userData.bodyGroup){
+      player.userData.bodyGroup.position.y=suspension*.7;
+      player.userData.bodyGroup.rotation.x=clamp((braking?.02:accelerating?-.012:0)+Math.sin(suspensionClock*2)*.004,-.03,.03);
+    }
     window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);
     player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
     player.userData.driver.rotation.z=drifting?-.2*steering:steering*-.035;
@@ -886,7 +894,15 @@
       r.mesh.position.copy(loc.point);r.mesh.position.y+=.76+Math.sin(elapsed*5+i)*.025;
       r.mesh.rotation.y=headingOf(loc.tangent)+(r.targetLane-r.lane)*.04;
       r.mesh.rotation.z=clamp((r.targetLane-r.lane)*.035,-.14,.14);
-      r.mesh.userData.wheels.forEach((w,j)=>{w.rotation.x+=r.speed*dt*1.35;w.position.y=.48+Math.sin(elapsed*5+i+j)*.018;if(j%2===1)w.rotation.y=(r.targetLane-r.lane)*.12;});
+      r.mesh.userData.wheels.forEach((w,j)=>{
+        w.rotation.x+=r.speed*dt*1.35;
+        w.position.y=.48+Math.sin(elapsed*5+i+j)*.018;
+        if(w.userData.front)w.rotation.y=(r.targetLane-r.lane)*.08;
+      });
+      if(r.mesh.userData.bodyGroup){
+        r.mesh.userData.bodyGroup.position.y=Math.sin(elapsed*5.2+i)*.012;
+        r.mesh.userData.bodyGroup.rotation.x=Math.sin(elapsed*3+i)*.003;
+      }
       r.mesh.userData.driver.rotation.z=Math.sin(elapsed*2.1+i)*.035;
     });
     // Rival-to-rival impacts resolve as small speed loss and lane separation.
@@ -932,9 +948,11 @@
       const hit=blockers.find(h=>h.distance>.9&&h.distance<distance-1.0);
       cameraSafePosition.copy(hit?look.clone().addScaledVector(rayDirection,Math.max(2.8,hit.distance-1.15)):desired);
     }
-    camera.position.lerp(cameraSafePosition,1-Math.pow(.001,dt));camera.lookAt(look);
-    const wantedFov=setting.fov+(input.nitro||input.gamepadNitro||driftBoost>0?8:Math.min(7,speed*.08));
-    camera.fov+=(wantedFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();
+    camera.position.lerp(cameraSafePosition,1-Math.exp(-dt*6.2));
+    const smoothLook=camera.userData.naLookTarget||(camera.userData.naLookTarget=look.clone());
+    smoothLook.lerp(look,1-Math.exp(-dt*8.5));camera.lookAt(smoothLook);
+    const wantedFov=setting.fov+(input.nitro||input.gamepadNitro||driftBoost>0?7:Math.min(5,speed*.055));
+    camera.fov+=(wantedFov-camera.fov)*Math.min(1,dt*2.8);camera.updateProjectionMatrix();
   }
   function updateHUD(){
     const all=[{progress:totalProgress,id:0},...racers.map((r,i)=>({progress:r.progress,id:i+1}))].sort((a,b)=>b.progress-a.progress);
