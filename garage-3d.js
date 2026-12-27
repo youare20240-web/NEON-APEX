@@ -24,12 +24,18 @@ Promise.all([
 
     const hemi = new HemisphereLight(0xffdfc5, 0x2a1b24, 1.65);
     scene.add(hemi);
-    const keyLight = new DirectionalLight(0xffffff, 3.2);
-    keyLight.position.set(-5, 8, 7);
+    const keyLight = new DirectionalLight(0xffbd83, 4.1);
+    keyLight.position.set(-10, 4.8, 9);
     keyLight.castShadow = window.innerWidth > 700;
     keyLight.shadow.mapSize.set(768,768);
     keyLight.shadow.camera.left=-12;keyLight.shadow.camera.right=12;keyLight.shadow.camera.top=12;keyLight.shadow.camera.bottom=-12;
     scene.add(keyLight);
+    const sunsetFill = new PointLight(0xff874d, 25, 38);
+    sunsetFill.position.set(-9, 1.8, 11);
+    scene.add(sunsetFill);
+    const warmRim = new PointLight(0xffc28a, 11, 24);
+    warmRim.position.set(1, 4, 8);
+    scene.add(warmRim);
     const rimLight = new PointLight(0x00dfff, 23, 24);
     rimLight.position.set(5, 3, -3);
     scene.add(rimLight);
