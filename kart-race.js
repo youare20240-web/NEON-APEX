@@ -559,11 +559,11 @@
     if(used==="shield"){shieldTimer=7;}
     if(used==="bubble"){
       const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
-      if(target){target.slow=Math.max(target.slow,3.2);for(let i=0;i<12;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0x70eaff);}
+      if(target&&target.shield<=0){target.slow=Math.max(target.slow,3.2);for(let i=0;i<12;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0x70eaff);}
     }
     if(used==="gust"){
       const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
-      if(target){target.slow=2.6;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
+      if(target&&target.shield<=0){target.slow=2.6;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
     }
     if(used==="trap")spawnTrap(Math.max(0,totalProgress-5),lateral,-1);
   }
@@ -819,8 +819,8 @@
               else if(choice===1)r.shield=3.8;
               else if(choice===2){
                 const target=racers.filter(other=>other!==r&&other.progress>r.progress).sort((x,y)=>x.progress-y.progress)[0];
-                if(target)target.slow=Math.max(target.slow,2.1);
-                else if(totalProgress>r.progress){playerSlowTimer=Math.max(playerSlowTimer,1.8);for(let n=0;n<8;n++)addSpark(player.position.clone().add(new V(0,1,0)),0x70eaff);}
+                if(target&&target.shield<=0)target.slow=Math.max(target.slow,2.1);
+                else if(!target&&totalProgress>r.progress&&shieldTimer<=0){playerSlowTimer=Math.max(playerSlowTimer,1.8);for(let n=0;n<8;n++)addSpark(player.position.clone().add(new V(0,1,0)),0x70eaff);}
               }else if(choice===3)spawnTrap(Math.max(0,r.progress-4.5),r.lane,i);
               else r.boost=Math.max(r.boost,.9);
               window.NAAudio?.sfx("pickup");
