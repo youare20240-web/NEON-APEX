@@ -1062,13 +1062,13 @@ $('enter').onclick=()=>$('intro').classList.add('hide');$('start').onclick=()=>w
 window.addEventListener('keydown',e=>{if(['ArrowUp','KeyW','ArrowDown','KeyS','Space','ArrowLeft','KeyA','ArrowRight','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(['ArrowUp','KeyW'].includes(e.code))keys.gas=true;if(['ArrowDown','KeyS'].includes(e.code))keys.brake=true;if(e.code==='Space')keys.drift=true;if(e.code.startsWith('Shift'))keys.nitro=true;if(['ArrowLeft','KeyA'].includes(e.code))keys.left=true;if(['ArrowRight','KeyD'].includes(e.code))keys.right=true;});window.addEventListener('keyup',e=>{if(['ArrowUp','KeyW'].includes(e.code))keys.gas=false;if(['ArrowDown','KeyS'].includes(e.code))keys.brake=false;if(e.code==='Space')keys.drift=false;if(e.code.startsWith('Shift'))keys.nitro=false;if(['ArrowLeft','KeyA'].includes(e.code))keys.left=false;if(['ArrowRight','KeyD'].includes(e.code))keys.right=false;});
 [['left','left'],['right','right'],['gas','gas'],['brake','brake'],['nitroTouch','nitro'],['driftTouch','drift']].forEach(([id,k])=>{const el=$(id);el.onpointerdown=e=>{e.preventDefault();keys[k]=true};el.onpointerup=el.onpointerleave=el.onpointercancel=()=>keys[k]=false;});window.addEventListener('resize',()=>{if($('race').classList.contains('show'))resize();});
 
-/* Intro controls, persistent preference and optional generated engine sound. */
-let introEnabled=localStorage.getItem('na-intro-enabled')!=='false';
-let introTimer=null,audioContext=null,engineMaster=null,engineOsc=null,engineSub=null,engineLfo=null,audioOn=false;
+/* Automatic intro: every page load ends directly in the 3D garage. */
+let introTimer=null,introFinishTimer=null,audioContext=null,engineMaster=null,engineOsc=null,engineSub=null,engineLfo=null,audioOn=false;
 const reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+let introCompleted=false;
 function syncIntroButtons(){
- const label=introEnabled?'INTRO: ON':'INTRO: OFF';
- ['toggleIntro','introPreference'].forEach(id=>{const el=$(id);if(el){el.textContent=label;el.setAttribute('aria-pressed',String(introEnabled));}});
+ const enabled='INTRO: ON';
+ ['toggleIntro','introPreference'].forEach(id=>{const el=$(id);if(el){el.textContent=enabled;el.setAttribute('aria-pressed','true');}});
  const audio=$('audioIntro');if(audio){audio.textContent=audioOn?'AUDIO: ON':'AUDIO: OFF';audio.setAttribute('aria-pressed',String(audioOn));}
 }
 function stopEngineAudio(){
@@ -1079,10 +1079,9 @@ async function toggleEngineAudio(){
  try{
   if(audioOn){stopEngineAudio();return;}
   const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC){$('audioIntro').textContent='AUDIO NO DISPONIBLE';return;}
+  if(!AC){const audio=$('audioIntro');if(audio)audio.textContent='AUDIO NO DISPONIBLE';return;}
   if(!audioContext){
-   audioContext=new AC();
-   engineMaster=audioContext.createGain();engineMaster.gain.value=0;
+   audioContext=new AC();engineMaster=audioContext.createGain();engineMaster.gain.value=0;
    const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;filter.Q.value=1.1;
    engineOsc=audioContext.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=48;
    engineSub=audioContext.createOscillator();engineSub.type='triangle';engineSub.frequency.value=24;
@@ -1093,42 +1092,56 @@ async function toggleEngineAudio(){
    engineOsc.connect(filter);engineSub.connect(subGain);subGain.connect(filter);filter.connect(engineMaster);engineMaster.connect(audioContext.destination);
    engineOsc.start();engineSub.start();engineLfo.start();
   }
-  await audioContext.resume();
-  const now=audioContext.currentTime;
+  await audioContext.resume();const now=audioContext.currentTime;
   engineMaster.gain.cancelScheduledValues(now);engineMaster.gain.setTargetAtTime(.055,now,.18);
-  engineOsc.frequency.setTargetAtTime(82,now,.7);
-  audioOn=true;syncIntroButtons();
+  engineOsc.frequency.setTargetAtTime(82,now,.7);audioOn=true;syncIntroButtons();
  }catch(e){audioOn=false;syncIntroButtons();}
 }
+function openGarageAfterIntro(attempt=0){
+ if(typeof window.NASetScreen==='function'){
+  window.NASetScreen('garage');
+  document.body.dataset.naScreen='garage';
+  requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));document.getElementById('menu')?.scrollTo({top:0,behavior:'auto'});});
+  return;
+ }
+ if(attempt<100){setTimeout(()=>openGarageAfterIntro(attempt+1),50);return;}
+ // Last-resort visual fallback; the normal path above always uses the project's router.
+ document.body.dataset.naScreen='garage';
+ window.dispatchEvent(new CustomEvent('na:screen',{detail:{screen:'garage'}}));
+ window.dispatchEvent(new Event('resize'));
+}
 function closeIntro(){
+ if(introCompleted)return;
+ introCompleted=true;
  if(introTimer){clearTimeout(introTimer);introTimer=null;}
- $('intro').classList.add('hide');$('intro').classList.remove('cinematic-run');
+ const overlay=$('intro');
+ if(overlay){overlay.classList.add('hide');overlay.classList.remove('cinematic-run');}
  stopEngineAudio();
- const menu=$('menu');if(menu){menu.classList.remove('menu-enter');requestAnimationFrame(()=>menu.classList.add('menu-enter'));setTimeout(()=>menu.classList.remove('menu-enter'),1000);}
+ if(introFinishTimer)clearTimeout(introFinishTimer);
+ introFinishTimer=setTimeout(()=>{if(overlay)overlay.style.display='none';openGarageAfterIntro();},reduceMotion?120:850);
 }
-function beginIntro(force){
- if(!force&&!introEnabled){closeIntro();return;}
- const overlay=$('intro');overlay.classList.remove('hide','reduced');
+function beginIntro(){
+ introCompleted=false;
+ const overlay=$('intro');
+ if(!overlay){openGarageAfterIntro();return;}
+ overlay.style.display='block';
+ overlay.classList.remove('hide','reduced','cinematic-run');
  if(reduceMotion)overlay.classList.add('reduced');
- overlay.classList.remove('cinematic-run');void overlay.offsetWidth;overlay.classList.add('cinematic-run');
+ void overlay.offsetWidth;
+ overlay.classList.add('cinematic-run');
  if(introTimer)clearTimeout(introTimer);
- introTimer=setTimeout(closeIntro,reduceMotion?1700:6200);
+ if(introFinishTimer)clearTimeout(introFinishTimer);
+ introTimer=setTimeout(closeIntro,4000);
 }
-$('enter').onclick=closeIntro;
-$('skipIntro').onclick=closeIntro;
-$('audioIntro').onclick=toggleEngineAudio;
-$('introPreference').onclick=()=>{
- introEnabled=!introEnabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();
- if(!introEnabled)closeIntro();
-};
-$('toggleIntro').onclick=()=>{
- introEnabled=!introEnabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();
- if(introEnabled)beginIntro(true);else closeIntro();
-};
-$('replayIntro').onclick=()=>{introEnabled=true;localStorage.setItem('na-intro-enabled','true');syncIntroButtons();beginIntro(true);};
+$('enter')?.addEventListener('click',closeIntro);
+$('skipIntro')?.addEventListener('click',closeIntro);
+$('audioIntro')?.addEventListener('click',toggleEngineAudio);
+$('introPreference')?.addEventListener('click',()=>{showToast('LA INTRODUCCIÓN AUTOMÁTICA ESTÁ ACTIVADA');});
+$('toggleIntro')?.addEventListener('click',()=>{beginIntro();});
+$('replayIntro')?.addEventListener('click',()=>{beginIntro();});
 syncIntroButtons();
-window.addEventListener('na:intro-preference',e=>{introEnabled=!!e.detail?.enabled;localStorage.setItem('na-intro-enabled',String(introEnabled));syncIntroButtons();if(!introEnabled)closeIntro();});
-if(introEnabled)beginIntro(true);else closeIntro();
+window.addEventListener('na:intro-preference',()=>{syncIntroButtons();});
+beginIntro();
 </script><script src="./kart-audio.js" defer></script><script type="module" src="./hero-kart-3d.js"></script><script type="module" src="./kart-ui-pro.js"></script><script type="module" src="./kart-race.js"></script><script type="module" src="./open-world.js"></script><script src="./ui-pro.js" defer></script><script type="module" src="./garage-3d.js"></script><script>
 (()=>{const root=document.getElementById("garageSection");if(!root)return;
 const tabs=[...root.querySelectorAll("[data-garage-tab]")],panels=[...root.querySelectorAll("[data-garage-panel]")];
