@@ -39,15 +39,15 @@
   clock = new T.Clock();
 
   scene.add(new T.HemisphereLight(0xffe0c3, 0x49302a, 1.9));
-  const sun = new T.DirectionalLight(0xfff4d6, 3.25);
-  sun.position.set(-80, 120, 55);
+  const sun = new T.DirectionalLight(0xffb875, 3.5);
+  sun.position.set(-145, 34, 68);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
   sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
   scene.add(sun);
-  const fill = new T.DirectionalLight(0x8beeff, 1.1);
-  fill.position.set(85, 40, -85);
+  const fill = new T.DirectionalLight(0xffd0a1, .72);
+  fill.position.set(85, 28, -85);
   scene.add(fill);
 
   const themes = {
