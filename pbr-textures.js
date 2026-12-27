@@ -60,6 +60,7 @@ export async function loadPbrMaps(THREE, name, repeatX=1, repeatY=1, maxAnisotro
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.repeat.set(repeatX,repeatY);
       texture.anisotropy = Math.max(1,Math.min(maxAnisotropy,8));
+      texture.userData.sharedPbr = true;
       if (key === "diffuse") texture.colorSpace = THREE.SRGBColorSpace;
       texture.needsUpdate = true;
       textureInstances.set(instanceKey,texture);
