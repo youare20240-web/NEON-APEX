@@ -1,9 +1,9 @@
 // NEON APEX — Open World Phase 1
 // Original 3D free-roam prototype, designed for GitHub Pages static hosting.
 let THREE = null, PBR = null, BODY = null, root, renderer, scene, camera, clock, raf = 0, resizeHandler;
-let player, traffic = [], pedestrians = [], buildings = [], mapCtx, held = Object.create(null), smoothSteer = 0, suspensionClock = 0;
+let player, traffic = [], pedestrians = [], trafficSignals = [], buildings = [], mapCtx, held = Object.create(null), smoothSteer = 0, suspensionClock = 0;
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
-let weather = "clear", worldSeconds = 17 * 3600 + 45 * 60, paused = false, active = false;
+let weather = "clear", worldSeconds = 14 * 3600 + 15 * 60, paused = false, active = false;
 let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], facadeMaps = null, notifyTimer = 0, lastUi = 0;
 const CITY = 840, ROAD_GAP = 100, ROAD_WIDTH = 18, WORLD_EDGE = 414, TRAFFIC_ROUTE = 3200;
 const buildingBounds = [], gasStation = { x: 24, z: 28 }, garagePoint = { x: -34, z: 28 };
@@ -23,7 +23,7 @@ function createUI() {
       <div class="na-world-top-actions"><button id="na-world-camera">CAM: 3RD</button><button id="na-world-lights">LIGHTS: OFF</button><button id="na-world-exit" class="danger">SALIR ✕</button></div></div>
     <canvas id="na-world-view"></canvas>
     <div class="na-world-hud"><div class="na-world-speed"><strong id="na-world-speed">000</strong><small>KM/H</small><span id="na-world-gear">AT · 1</span></div>
-      <div class="na-world-data"><div><label>RPM</label><b id="na-world-rpm">900</b></div><div><label>FUEL</label><b id="na-world-fuel">100%</b></div><div><label>TIME</label><b id="na-world-time">22:40</b></div></div></div>
+      <div class="na-world-data"><div><label>RPM</label><b id="na-world-rpm">900</b></div><div><label>FUEL</label><b id="na-world-fuel">100%</b></div><div><label>TIME</label><b id="na-world-time">14:15</b></div></div></div>
     <div class="na-world-map"><canvas id="na-world-map" width="160" height="160"></canvas><span>NIGHT CITY · LIVE MAP</span></div>
     <div class="na-world-left"><label>WEATHER <select id="na-world-weather"><option value="clear">CLEAR</option><option value="rain">RAIN</option><option value="fog">FOG</option></select></label>
       <label>DRIVE <select id="na-world-transmission"><option value="auto">AUTOMATIC</option><option value="manual">MANUAL</option></select></label>
@@ -494,16 +494,25 @@ function buildSidewalksAndCrosswalks(){
 }
 function createTrafficSignal(x,z,yaw=0){
   const g=new THREE.Group(),pole=material(0x263343,.55,.58),housing=material(0x111a26,.48,.4);
-  const red=material(0xff455e,.26,.12,{emissive:0xff1738,emissiveIntensity:1.6});
-  const amber=material(0xffc44e,.28,.1,{emissive:0xffa51b,emissiveIntensity:1.2});
-  const green=material(0x55e58d,.3,.08,{emissive:0x18b95b,emissiveIntensity:1.3});
+  const red=material(0xff455e,.26,.12,{emissive:0xff1738,emissiveIntensity:.05});
+  const amber=material(0xffc44e,.28,.1,{emissive:0xffa51b,emissiveIntensity:.05});
+  const green=material(0x55e58d,.3,.08,{emissive:0x18b95b,emissiveIntensity:.05});
   addBox(g,0,3.2,0,.16,6.4,.16,pole,false,false);
   addBox(g,0,5.25,.04,.48,1.28,.42,housing,false,false);
+  const bulbs=[];
   for(const [i,mat] of [red,amber,green].entries()){
     const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat);
-    lamp.position.set(0,5.67-i*.39,.27);g.add(lamp);
+    lamp.position.set(0,5.67-i*.39,.27);g.add(lamp);bulbs.push(mat);
   }
-  g.position.set(x,0,z);g.rotation.y=yaw;scene.add(g);
+  g.position.set(x,0,z);g.rotation.y=yaw;g.userData={bulbs,phase:rand(x*2+z*3)*6};scene.add(g);trafficSignals.push(g);
+}
+function updateTrafficSignals(){
+  const time=clock?.elapsedTime||0;
+  for(const signal of trafficSignals){
+    const t=(time+signal.userData.phase)%18;
+    const active=t<8?2:t<10?1:0;
+    signal.userData.bulbs.forEach((mat,index)=>{mat.emissiveIntensity=index===active?1.55:.035;});
+  }
 }
 function buildCity(){
   const worldScene=scene;
@@ -727,7 +736,7 @@ function openWorld(){
   if(active)return;
   window.dispatchEvent(new Event("na:world-loading"));
   if(!window.WebGL2RenderingContext){window.dispatchEvent(new Event("na:world-failed"));alert("Este navegador necesita WebGL 2 para abrir el mundo 3D.");return;}
-  active=true;paused=false;speed=0;fuel=100;gear=1;smoothSteer=0;suspensionClock=0;worldSeconds=22*3600+40*60;held=Object.create(null);firstPerson=false;headlights=false;
+  active=true;paused=false;speed=0;fuel=100;gear=1;smoothSteer=0;suspensionClock=0;worldSeconds=14*3600+15*60;held=Object.create(null);firstPerson=false;headlights=false;
   createUI();
   try{
     if(!THREE)throw new Error("No se ha cargado el motor 3D.");
@@ -759,14 +768,14 @@ function openWorld(){
 }
 function loop(t){
   if(!active||!renderer)return;raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.045);
-  if(!paused){updatePlayer(dt);updateTraffic(dt);updatePedestrians(dt);updateWorldLighting(dt);updateRain(dt);updateCamera(dt);updateProceduralFog(t);if(player.userData.lamps)player.userData.lamps.forEach(l=>l.intensity=headlights?3.2:0);updateUI(t);}
+  if(!paused){updatePlayer(dt);updateTraffic(dt);updatePedestrians(dt);updateTrafficSignals();updateWorldLighting(dt);updateRain(dt);updateCamera(dt);updateProceduralFog(t);if(player.userData.lamps)player.userData.lamps.forEach(l=>l.intensity=headlights?3.2:0);updateUI(t);}
   renderer.render(scene,camera);
 }
 function close(){
   if(!active)return;window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();active=false;paused=false;cancelAnimationFrame(raf);
   window.removeEventListener("resize",resizeHandler);window.removeEventListener("keydown",keyDown);window.removeEventListener("keyup",keyUp);
   if(renderer){renderer.dispose();scene?.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map&&!m.map.userData?.sharedPbr)m.map.dispose();m.dispose();});}});}
-  root?.remove();document.getElementById("na-openworld-style")?.remove();fogNoiseGroup?.traverse(obj=>{obj.geometry?.dispose();if(obj.material)obj.material.dispose();});fogNoiseGroup=null;fogNoiseUniforms=[];root=renderer=scene=camera=player=rainPoints=null;traffic=[];pedestrians=[];buildings=[];buildingBounds.length=0;held=Object.create(null);smoothSteer=0;suspensionClock=0;
+  root?.remove();document.getElementById("na-openworld-style")?.remove();fogNoiseGroup?.traverse(obj=>{obj.geometry?.dispose();if(obj.material)obj.material.dispose();});fogNoiseGroup=null;fogNoiseUniforms=[];root=renderer=scene=camera=player=rainPoints=null;traffic=[];pedestrians=[];trafficSignals=[];buildings=[];buildingBounds.length=0;held=Object.create(null);smoothSteer=0;suspensionClock=0;
 }
 
 window.addEventListener("na:graphics", event => {
