@@ -92,7 +92,7 @@
   let elapsed = 0, countdown = 3.4, totalProgress = 0, trackLength = 1, targetDistance = 1;
   let speed = 0, nitro = 100, lateral = 0, lateralVelocity = 0, driftCharge = 0, driftBoost = 0, jumpVelocity = 0, jumpHeight = 0, jumpCooldown = 0, turboAudioActive = false;
   let boostTimer = 0, shieldTimer = 0, heldItem = "", itemCooldown = 0, playerPos = 1, lastSpark = 0;
-  let collisionCooldown = 0, suspensionClock = 0, cameraMode = 0, goTimer = 0, lastCountdownValue = 3, playerSlowTimer = 0;
+  let collisionCooldown = 0, suspensionClock = 0, cameraMode = 0, goTimer = 0, lastCountdownValue = 3, playerSlowTimer = 0, gamepadPrevButtons = [];
   let raceLaps = 3, lapIndex = 0, lapStartTime = 0, lastLapTime = 0, nextCheckpointDistance = 0;
   let cupRound = 0, cupPoints = 0, bestLap = Number(localStorage.getItem("na-kart-best") || 0);
   const deployedTraps = [];
@@ -893,32 +893,74 @@
     localStorage.setItem("na-races",String(Number(localStorage.getItem("na-races")||0)+1));
     if(playerPos===1)localStorage.setItem("na-wins",String(wins+1));
     localStorage.setItem("na-kart-best",String(Math.min(old||Infinity,elapsed)));
-    if(mode==="cup"||mode==="tournament"){
-      cupPoints += ({1:15,2:12,3:10,4:8,5:6,6:4,7:2,8:1}[playerPos]||0);
-    }
+    if(mode==="cup"||mode==="tournament")cupPoints+=({1:15,2:12,3:10,4:8,5:6,6:4,7:2,8:1}[playerPos]||0);
+
+    // Local, persistent race rewards (no purchases or external services).
+    const coinReward=({1:150,2:115,3:90,4:70,5:55,6:40,7:30,8:20}[playerPos]||15)+(mode==="challenge"?25:0);
+    const xpReward=({1:90,2:70,3:55,4:42,5:32,6:24,7:18,8:14}[playerPos]||10)+(raceLaps>3?15:0);
+    const coins=Number(localStorage.getItem("na-coins")??2450)+coinReward;
+    const xp=Number(localStorage.getItem("na-xp")??600)+xpReward;
+    const level=1+Math.floor(xp/150);
+    const trophies=Number(localStorage.getItem("na-trophies")||0)+(playerPos===1?1:0);
+    localStorage.setItem("na-coins",String(coins));
+    localStorage.setItem("na-xp",String(xp));
+    localStorage.setItem("na-level",String(level));
+    localStorage.setItem("na-trophies",String(trophies));
+    if($("lobbyCoins"))$("lobbyCoins").textContent=coins.toLocaleString("es-ES");
+    if($("lobbyLevel"))$("lobbyLevel").textContent=String(level).padStart(2,"0");
+    window.dispatchEvent(new CustomEvent("na:progression",{detail:{coins,xp,level,trophies}}));
+
     const title=playerPos===1?"¡VICTORIA!":playerPos<=3?"¡BUENA CARRERA!":"¡SIGUIENTE RETO!";
     $("resultTitle") && ($("resultTitle").textContent=title);
-    $("resultText").textContent="Puesto "+playerPos+" de "+(racers.length+1)+" · "+kartData[Number(localStorage.getItem("na-car")||0)].name+" · "+activeTheme.name+((mode==="cup"||mode==="tournament")?" · PUNTOS: "+cupPoints:"")+".";
+    const lapSummary=lastLapTime>0?" · Última vuelta "+formatTime(lastLapTime):"";
+    $("resultText").textContent="Puesto "+playerPos+" de "+(racers.length+1)+" · "+kartData[Number(localStorage.getItem("na-car")||0)].name+" · "+activeTheme.name+lapSummary+" · +"+coinReward+" ◆ · +"+xpReward+" XP"+((mode==="cup"||mode==="tournament")?" · PUNTOS: "+cupPoints:"")+".";
     if(player){player.userData.driver.rotation.z=playerPos===1?-.36:.24;player.rotation.z=playerPos===1?-.12:.06;}
     $("finalTime").textContent=final;
     $("bestTime").textContent=bestLap?formatTime(bestLap):"—";
     const next=$("again");
-    if((mode==="cup"||mode==="tournament")&&cupRound<2){next.textContent="SIGUIENTE PRUEBA  →";}else{next.textContent="VOLVER AL GARAJE";}
+    if((mode==="cup"||mode==="tournament")&&cupRound<2)next.textContent="SIGUIENTE PRUEBA  →";else next.textContent="VOLVER AL GARAJE";
     $("result").classList.add("show");
     window.NAAudio?.stopEngine();window.NAAudio?.sfx(playerPos===1?"win":"lose");
-    if(playerPos===1&&window.NAToast)window.NAToast("¡CAMPEÓN DE LA CARRERA!");
+    if(playerPos===1&&window.NAToast)window.NAToast("¡VICTORIA! +"+coinReward+" CRÉDITOS · +"+xpReward+" XP");
     updateTrackUnlocks();
     if($("profileRaces"))$("profileRaces").textContent=localStorage.getItem("na-races");
+    if($("profileWins"))$("profileWins").textContent=localStorage.getItem("na-wins");
+    if($("profileCoins"))$("profileCoins").textContent=coins.toLocaleString("es-ES");
+    if($("profileLevel"))$("profileLevel").textContent=String(level);
+    if($("profileTrophies"))$("profileTrophies").textContent=String(trophies);
+  }
+  function pollGamepad(){
+    const pads=typeof navigator!=="undefined"&&navigator.getGamepads?navigator.getGamepads():[];
+    const pad=Array.from(pads||[]).find(p=>p&&p.connected);
+    if(!pad){
+      input.gamepadSteer=0;input.gamepadGas=input.gamepadBrake=input.gamepadDrift=input.gamepadNitro=false;
+      gamepadPrevButtons=[];return;
+    }
+    const button=n=>pad.buttons?.[n];
+    const pressed=n=>!!(button(n)?.pressed||(button(n)?.value||0)>.55);
+    const axis=pad.axes?.[0]||0;
+    input.gamepadSteer=Math.abs(axis)>.13?clamp(axis,-1,1):0;
+    input.gamepadGas=(button(7)?.value||0)>.12||pressed(7);
+    input.gamepadBrake=(button(6)?.value||0)>.12||pressed(6);
+    input.gamepadDrift=pressed(0);
+    input.gamepadNitro=pressed(2)||pressed(5);
+    const now=[0,1,2,3,9].map(pressed);
+    if(now[1]&&!gamepadPrevButtons[1]&&running&&!paused)useItem();
+    if(now[3]&&!gamepadPrevButtons[3]&&running&&!paused)doJump();
+    if(now[4]&&!gamepadPrevButtons[4]&&running)resumeOrPause();
+    gamepadPrevButtons=now;
   }
   function loop(now){
     raf=0;if(!running||paused)return;
     const dt=lastFrame?Math.min(.035,(now-lastFrame)/1000):.016;lastFrame=now;
+    pollGamepad();
     if(countdown>0){
       countdown-=dt;
       const value=Math.max(1,Math.ceil(countdown));
-      $("countdown").textContent=countdown>0?String(value):"¡YA!";
-      if(countdown<=0){$("countdown").classList.remove("show");}
+      if(value!==lastCountdownValue&&countdown>0){lastCountdownValue=value;$("countdown").textContent=String(value);window.NAAudio?.sfx("countdown");}
+      if(countdown<=0){$("countdown").textContent="¡YA!";goTimer=.55;window.NAAudio?.sfx("go");}
     }else{
+      if(goTimer>0){goTimer=Math.max(0,goTimer-dt);if(goTimer===0)$("countdown").classList.remove("show");}
       elapsed+=dt;updatePlayer(dt);updateRivals(dt);
       if(totalProgress>=targetDistance){updateHUD();finishRace();return;}
     }
@@ -927,7 +969,7 @@
     raf=requestAnimationFrame(loop);
   }
   function exitRace(){
-    running=false;paused=false;gameOver=false;cancelAnimationFrame(raf);
+    running=false;paused=false;gameOver=false;cancelAnimationFrame(raf);gamepadPrevButtons=[];
     $("race").classList.remove("show");$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
     $("menu").style.display="block";input.left=input.right=input.gas=input.brake=input.drift=input.nitro=input.jump=input.item=false;
   }
@@ -953,15 +995,58 @@
   $("exit").onclick=exitRace;
   $("again").onclick=nextOrExit;
   $("pauseKart")?.addEventListener("click",resumeOrPause);
+  $("cameraModeButton")?.addEventListener("click",()=>{
+    cameraMode=(cameraMode+1)%3;
+    $("cameraModeButton").textContent="CÁMARA · "+["CHASE","CLOSE","CINEMA"][cameraMode];
+  });
   $("gameMode")?.addEventListener("change",e=>{mode=e.target.value;if(e.target.value==="time")$("difficulty").value="rookie";});
   $("track")?.addEventListener("change",updateTrackUnlocks);
 
-  const keyMap={ArrowUp:"gas",KeyW:"gas",ArrowDown:"brake",KeyS:"brake",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",Space:"drift",ShiftLeft:"nitro",ShiftRight:"nitro",KeyE:"item",KeyQ:"item",KeyX:"jump"};
+  const defaultBindings={gas:["KeyW","ArrowUp"],brake:["KeyS","ArrowDown"],left:["KeyA","ArrowLeft"],right:["KeyD","ArrowRight"],drift:["Space"],nitro:["ShiftLeft","ShiftRight"],item:["KeyE","KeyQ"],jump:["KeyX"]};
+  let controlBindings={...defaultBindings};
+  try{
+    const saved=JSON.parse(localStorage.getItem("na-keybindings")||"null");
+    if(saved&&typeof saved==="object")for(const action of Object.keys(defaultBindings))if(Array.isArray(saved[action])&&saved[action].length)controlBindings[action]=saved[action].filter(k=>typeof k==="string").slice(0,2);
+  }catch{}
+  let rebindingAction="";
+  const keyName=code=>({ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→",Space:"ESPACIO",ShiftLeft:"SHIFT",ShiftRight:"SHIFT",ControlLeft:"CTRL",AltLeft:"ALT"}[code]||code.replace(/^Key/,"").replace(/^Digit/,""));
+  function updateBindingButtons(){
+    document.querySelectorAll("[data-bind-control]").forEach(button=>{
+      const action=button.dataset.bindControl;
+      button.textContent=(button.dataset.label||action.toUpperCase())+": "+(rebindingAction===action?"PULSA UNA TECLA":(controlBindings[action]||[]).map(keyName).join(" / "));
+    });
+  }
+  document.querySelectorAll("[data-bind-control]").forEach(button=>button.addEventListener("click",()=>{
+    rebindingAction=button.dataset.bindControl;updateBindingButtons();
+  }));
+  function bindingMap(){
+    const map={};
+    Object.entries(controlBindings).forEach(([action,codes])=>codes.forEach(code=>map[code]=action));
+    return map;
+  }
+  updateBindingButtons();
   window.addEventListener("keydown",e=>{
-    if(keyMap[e.code]){e.preventDefault();input[keyMap[e.code]]=true;}
+    if(rebindingAction){
+      e.preventDefault();
+      if(e.code==="Escape"){rebindingAction="";updateBindingButtons();return;}
+      if(["Tab","Enter","Escape"].includes(e.code))return;
+      controlBindings[rebindingAction]=[e.code];
+      localStorage.setItem("na-keybindings",JSON.stringify(controlBindings));
+      rebindingAction="";updateBindingButtons();return;
+    }
+    const action=bindingMap()[e.code];
+    if(action){
+      e.preventDefault();
+      if(action==="item"){if(running&&!paused)useItem();return;}
+      if(action==="jump"){if(running&&!paused)doJump();return;}
+      input[action]=true;
+    }
     if(e.code==="Escape"&&$("race").classList.contains("show")){e.preventDefault();resumeOrPause();}
   });
-  window.addEventListener("keyup",e=>{if(keyMap[e.code])input[keyMap[e.code]]=false;});
+  window.addEventListener("keyup",e=>{
+    const action=bindingMap()[e.code];
+    if(action)input[action]=false;
+  });
   const touchMap={left:"left",right:"right",gas:"gas",brake:"brake",driftTouch:"drift",nitroTouch:"nitro",itemTouch:"item",jumpTouch:"jump"};
   Object.entries(touchMap).forEach(([id,key])=>{
     const el=$(id);if(!el)return;
@@ -969,7 +1054,6 @@
     const up=e=>{if(e)e.preventDefault();input[key]=false;el.classList.remove("pressed");};
     el.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(name=>el.addEventListener(name,up));
   });
-  window.addEventListener("keydown",e=>{if((e.code==="KeyE"||e.code==="KeyQ")&&running&&!paused)useItem();if(e.code==="KeyX"&&running&&!paused)doJump();});
   window.addEventListener("resize",()=>{
     if(!renderer)return;
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
