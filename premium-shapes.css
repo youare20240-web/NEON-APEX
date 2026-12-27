@@ -1,0 +1,542 @@
+/* NEON APEX — PREMIUM CURVED UI REMASTER
+   Visual-only layer: preserves existing DOM, IDs, handlers and 3D canvases. */
+:root{
+  --na-glass:rgba(7,17,34,.68);
+  --na-glass-strong:rgba(8,20,39,.88);
+  --na-stroke:rgba(137,214,255,.25);
+  --na-cyan:#44e8ff;
+  --na-violet:#a77aff;
+  --na-pink:#ff69cf;
+  --na-round:24px;
+  --na-pill:999px;
+}
+html{scroll-behavior:smooth}
+body{background-color:#050914}
+button,select,input{font-family:inherit}
+button{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .24s,background .24s,filter .24s;
+}
+button:focus-visible,select:focus-visible,input:focus-visible{
+  outline:2px solid #b6f6ff;
+  outline-offset:3px;
+  box-shadow:0 0 0 5px #21cfff26;
+}
+::selection{background:#50dfff55;color:#fff}
+
+/* Floating top bar: curved lower silhouette, not a row of square controls. */
+.app-header.lobby-header{
+  border-radius:0 0 28px 28px;
+  border:1px solid #73dfff26;
+  border-top:0;
+  background:linear-gradient(100deg,rgba(5,13,28,.96),rgba(8,20,43,.84) 48%,rgba(16,12,39,.94));
+  box-shadow:0 14px 40px #0008,0 1px 0 #ffffff0b inset;
+}
+.lobby-header .logo{filter:drop-shadow(0 0 12px #00dfff24)}
+.lobby-avatar-mini{border-radius:50%;box-shadow:0 0 18px #ffbd553b,0 0 0 4px #ffffff08}
+.level-progress{border-radius:var(--na-pill);height:5px}
+.level-progress u{border-radius:inherit}
+.lobby-header .main-nav{
+  padding:4px;
+  border:1px solid #8ccfff21;
+  border-radius:var(--na-pill);
+  background:#030b1a66;
+  box-shadow:inset 0 1px #ffffff0b;
+}
+.lobby-header .nav-link{
+  border:1px solid transparent;
+  border-radius:var(--na-pill);
+  padding:10px clamp(10px,1.3vw,20px);
+}
+.lobby-header .nav-link:hover{
+  color:#fff;
+  background:#5bdcff17;
+  border-color:#81eaff42;
+  transform:translateY(-1px);
+}
+.lobby-header .nav-link.active{
+  border-color:#65e8ff70;
+  border-radius:var(--na-pill);
+  background:linear-gradient(105deg,#0eb9db,#2767d6 58%,#7650cb);
+  box-shadow:0 5px 20px #138bff38,0 0 18px #17dcff28,inset 0 1px #ffffff55;
+  color:#fff;
+}
+.lobby-currency{
+  border-radius:var(--na-pill);
+  padding:8px 14px;
+  background:linear-gradient(110deg,#352b37c9,#282641d9);
+  box-shadow:0 5px 18px #0004,inset 0 1px #ffffff16;
+}
+.lobby-icon,.header-action{
+  border-radius:50%;
+  border-color:#81cfff43;
+  background:linear-gradient(145deg,#102440,#10142e);
+  box-shadow:0 5px 16px #0004,inset 0 1px #ffffff16;
+}
+.lobby-icon:hover,.header-action:hover{
+  color:#fff;
+  border-color:#75edff;
+  background:linear-gradient(145deg,#087ca8,#543ca3);
+  box-shadow:0 0 22px #00cfff55;
+  transform:translateY(-2px) rotate(-4deg);
+}
+
+/* Fullscreen lobby remains fixed to the viewport with no vertical scroll. */
+body[data-na-screen="lobby"] #menu{
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+#homeShowcase.hero-showcase{
+  isolation:isolate;
+}
+#homeShowcase:before{
+  background:
+    radial-gradient(ellipse at 68% 32%,#2663a533 0,transparent 40%),
+    radial-gradient(ellipse at 17% 78%,#9b4cff12 0,transparent 34%),
+    linear-gradient(180deg,#07132408 0%,#07132415 45%,#030712a8 100%);
+}
+#homeShowcase .hero-stage{
+  filter:saturate(1.08);
+}
+#homeShowcase .hero-copy{
+  padding:clamp(16px,2vw,28px);
+  border:1px solid #91dfff1c;
+  border-radius:34px 18px 34px 18px;
+  background:linear-gradient(135deg,#06122630,#07101c12 68%,#281b4922);
+  backdrop-filter:blur(5px);
+  box-shadow:0 18px 55px #0002,inset 0 1px #ffffff12;
+}
+#homeShowcase .hero-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 13px;
+  border:1px solid #74dfff3d;
+  border-radius:var(--na-pill);
+  background:#06152bbc;
+  backdrop-filter:blur(12px);
+}
+#homeShowcase .hero-eyebrow b{
+  border-radius:var(--na-pill);
+  padding:5px 9px;
+  background:#7650d63d;
+  color:#e4d8ff;
+}
+#homeShowcase .hero-play{
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  min-width:178px;
+  padding:14px 23px;
+  border:1px solid #b5f5ff;
+  border-radius:var(--na-pill) 14px var(--na-pill) 14px;
+  background:linear-gradient(105deg,#06c4e6,#2469ec 56%,#874bd8);
+  box-shadow:0 10px 30px #126bff52,0 0 20px #00dfff20,inset 0 1px #ffffff62;
+}
+#homeShowcase .hero-play b{font-size:23px}
+#homeShowcase .hero-play:hover{
+  transform:translateY(-4px) scale(1.025);
+  box-shadow:0 16px 42px #126bff77,0 0 30px #00dfff48;
+  filter:saturate(1.2);
+}
+#homeShowcase .hero-secondary{
+  border-radius:var(--na-pill);
+  background:#081a30b8;
+  border:1px solid #84dfff68;
+  box-shadow:0 8px 24px #0004,inset 0 1px #ffffff12;
+  backdrop-filter:blur(12px);
+}
+#homeShowcase .hero-secondary:hover{
+  transform:translateY(-3px);
+  color:#fff;
+  background:#11517cbb;
+  box-shadow:0 0 24px #00cfff38;
+}
+#homeShowcase .hero-stats>div{
+  min-width:72px;
+  padding:10px 13px;
+  border-left:2px solid #39ddff80;
+  border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,#0b28445c,transparent);
+}
+
+/* Pilot/profile floats independently over the 3D scene. */
+.lobby-pilot-card{
+  border-radius:20px 30px 20px 30px;
+  border:1px solid #a7dcff55;
+  padding:10px 18px 10px 10px;
+  background:linear-gradient(115deg,#07162fe8,#162c49c9 65%,#33204bc2);
+  box-shadow:0 15px 40px #0006,0 0 24px #00bfff12,inset 0 1px #ffffff21;
+  backdrop-filter:blur(18px);
+}
+.pilot-face{border-radius:48% 48% 42% 42%}
+.pilot-suit{border-radius:18px 18px 7px 7px}
+
+/* Game mode chooser: layered glass panel with varied, flowing card shapes. */
+.lobby-mode-panel{
+  width:clamp(248px,23vw,340px);
+  padding:17px;
+  border-radius:30px 17px 34px 17px;
+  border:1px solid #91d8ff65;
+  background:linear-gradient(145deg,#081a35eF,#071326e8 70%,#1b1640d9);
+  box-shadow:0 24px 65px #000a,0 0 36px #238bff20,inset 0 1px #ffffff20;
+  backdrop-filter:blur(22px) saturate(1.25);
+}
+.lobby-mode-head{
+  border-bottom:0;
+  padding:2px 6px 12px;
+}
+.lobby-mode-head:after{
+  content:"";
+  display:block;
+  position:absolute;
+}
+.lobby-mode-card{
+  grid-template-columns:58px minmax(0,1fr) 12px;
+  gap:12px;
+  padding:10px 9px;
+  margin-top:8px;
+  border-radius:18px 10px 18px 10px;
+  border:1px solid #80bfff31;
+  background:linear-gradient(105deg,#10294ac2,#0b1c34a8);
+  box-shadow:inset 0 1px #ffffff0c;
+}
+.lobby-mode-card:hover,.lobby-mode-card.active{
+  border-color:#63eaffb5;
+  border-radius:10px 22px 10px 22px;
+  background:linear-gradient(105deg,#1269a9c9,#43347ac9);
+  box-shadow:0 8px 26px #148dff2d,0 0 22px #20aaff25,inset 0 1px #ffffff26;
+  transform:translateX(-5px) scale(1.012);
+}
+.mode-art{
+  width:56px;
+  height:52px;
+  border-radius:18px 50% 50% 50%;
+  box-shadow:inset 0 1px #ffffff77,0 7px 18px #0005;
+  border:1px solid #ffffff36;
+}
+.lobby-mode-card.active .mode-art{border-radius:50%}
+.lobby-mode-card b{font-size:18px}
+.lobby-mode-footer{
+  border-top:1px solid #8abfff25;
+  border-radius:0 0 12px 12px;
+}
+.lobby-play{
+  border:1px solid #b2f6ff;
+  border-radius:var(--na-pill);
+  background:linear-gradient(105deg,#09c7e9,#2869e9 59%,#8751d9);
+  box-shadow:0 9px 28px #167dff48,inset 0 1px #ffffff5c;
+}
+.lobby-play:hover:not(:disabled){
+  transform:translateY(-3px);
+  box-shadow:0 15px 36px #167dff70,0 0 26px #00cfff38;
+}
+.lobby-world-link{
+  border-radius:var(--na-pill);
+  padding:12px 18px;
+  background:linear-gradient(110deg,#071a30e8,#16284cdb);
+  border-color:#79dfff65;
+  box-shadow:0 10px 28px #0006,inset 0 1px #ffffff12;
+  backdrop-filter:blur(14px);
+}
+.lobby-world-link:hover{
+  transform:translateY(-3px);
+  color:#fff;
+  box-shadow:0 0 25px #00cfff45;
+}
+.lobby-bottom-left{
+  padding:9px 14px;
+  border-radius:var(--na-pill);
+  background:#07172c9c;
+  border:1px solid #7ecfff24;
+  backdrop-filter:blur(10px);
+}
+
+/* Garage: make the kart feel displayed in an open 3D showroom. */
+#garageSection{
+  border-radius:34px 20px 38px 20px;
+  border:1px solid #65dfff27;
+  background:
+    radial-gradient(ellipse at 83% 18%,#27dfff16,transparent 35%),
+    linear-gradient(140deg,#071827d9,#08101edb 58%,#17132bd9);
+  box-shadow:0 30px 90px #0008,inset 0 1px #ffffff18;
+}
+#garageSection:before{
+  border-radius:inherit;
+  opacity:.65;
+  background:
+    radial-gradient(ellipse at 78% 20%,#2ddfff22,transparent 36%),
+    radial-gradient(ellipse at 88% 82%,#a35cff20,transparent 37%),
+    linear-gradient(118deg,transparent 34%,#ffffff07 49%,transparent 65%);
+}
+#garageSection .car-preview{
+  border:0;
+  border-radius:48px 18px 48px 18px;
+  background:
+    radial-gradient(ellipse at 50% 86%,#102d3455,transparent 48%),
+    linear-gradient(180deg,#e58d7320,#f2b28b16 32%,#385b4d18 65%,#07111d55 100%);
+  box-shadow:none;
+  overflow:hidden;
+}
+#garageSection .car-preview:before{
+  opacity:.48;
+  background:
+    radial-gradient(ellipse at 76% 18%,#fff5 0 2%,transparent 20%),
+    linear-gradient(180deg,transparent 0 36%,#183f2c25 45%,transparent 62%),
+    linear-gradient(180deg,#f6ae8a16 0%,transparent 38%,#07131d20 100%);
+}
+#garageSection .car-preview:after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:50%;
+  bottom:4%;
+  width:min(58%,520px);
+  height:auto;
+  aspect-ratio:1;
+  border-radius:50%;
+  transform:translateX(-50%) perspective(620px) rotateX(69deg);
+  transform-origin:center;
+  border:2px solid #8ceeff8c;
+  background:
+    radial-gradient(ellipse,#09131c 0 40%,#526777 41% 43%,#111d2a 45% 58%,#8caeb7 59% 61%,#0a1e2d00 63%),
+    conic-gradient(from 25deg,#00e5ff55,#9b5cff77,#ff5ec455,#ffe44d55,#a6ff4d55,#00e5ff55);
+  box-shadow:0 0 28px #00dfff57,0 0 68px #9b5cff28,inset 0 0 34px #00dfff33;
+  pointer-events:none;
+}
+#garage3d{z-index:2}
+#garageSection .garage>div:nth-child(2){
+  border-radius:30px 18px 30px 18px;
+  border:1px solid #83dcff32;
+  background:linear-gradient(150deg,#102e47c9,#0b1e33c9 58%,#181737bf);
+  box-shadow:inset 0 1px #ffffff1b,0 20px 55px #0005;
+  backdrop-filter:blur(16px) saturate(1.12);
+}
+#garageSection .garage-view-controls{gap:8px}
+#garageSection .view-chip{
+  border-radius:var(--na-pill);
+  padding:9px 15px;
+  background:#071b2bcc;
+  border-color:#9aeaff35;
+}
+#garageSection .view-chip.active,#garageSection .view-chip:hover{
+  border-radius:var(--na-pill);
+  background:linear-gradient(100deg,#087eb4,#5a48b6);
+  box-shadow:0 0 20px #00dfff42;
+  transform:translateY(-2px);
+}
+#garageSection .kart-choice{
+  border-radius:18px 10px 18px 10px;
+  border-color:#7fdfff38;
+  background:linear-gradient(135deg,#123b58d9,#101e38d9);
+  box-shadow:inset 0 1px #ffffff10;
+}
+#garageSection .kart-choice:hover{
+  transform:translateY(-2px);
+  border-color:#67edff;
+  box-shadow:0 10px 24px #0004,0 0 18px #00cfff27;
+}
+#garageSection .kart-choice.active{
+  border-radius:10px 20px 10px 20px;
+  border-color:#72edff;
+  background:linear-gradient(115deg,#087ca8,#4f4299);
+  box-shadow:0 0 22px #00dfff36,inset 0 1px #ffffff3c;
+}
+#garageSection .garage-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+#garageSection .garage-tab{
+  flex:1 1 105px;
+  border-radius:var(--na-pill);
+  background:#0b2941d9;
+  border-color:#9de7ff3a;
+}
+#garageSection .garage-tab.active{
+  background:linear-gradient(100deg,#0b9abe,#5150bb);
+  box-shadow:0 0 20px #00dfff35;
+}
+#garageSection .garage-custom-panel{
+  border-radius:22px 14px 22px 14px;
+  background:linear-gradient(135deg,#08263bd9,#101c39d9);
+  backdrop-filter:blur(12px);
+}
+#garageSection .swatch{
+  border-radius:50%;
+}
+#garageSection .swatch:after{
+  border-radius:50%;
+}
+#garageSection .custom-swatch{
+  border-radius:50%;
+}
+#garageSection .decal-color-picker input{
+  border-radius:var(--na-pill);
+}
+#garageSection .decal-color-presets button{border-radius:50%}
+#garageSection .track-select{
+  border-radius:var(--na-pill);
+  border-color:#73dfff46;
+  background:linear-gradient(100deg,#071b2beF,#101b38eF);
+  padding:12px 17px;
+}
+#garageSection .track-select:hover{border-color:#68eaff}
+#garageSection .start{
+  min-height:60px;
+  border-radius:var(--na-pill) 16px var(--na-pill) 16px;
+  background:linear-gradient(105deg,#04c7ef,#286be8 56%,#9655e6);
+  box-shadow:0 12px 34px #00cfff48,inset 0 1px #ffffff62;
+}
+#garageSection .start:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 40px #00cfff70,0 0 25px #a35cff36;
+}
+
+/* Circuit and shop cards intentionally use varied radii and shapes. */
+.track-card{
+  border-radius:20px 10px 20px 10px!important;
+  overflow:hidden;
+  box-shadow:0 10px 22px #0004,inset 0 1px #ffffff14;
+}
+.track-card:hover,.track-card.active{
+  border-radius:10px 24px 10px 24px!important;
+  transform:translateY(-3px);
+  box-shadow:0 14px 32px #0006,0 0 24px #00cfff24;
+}
+.shop-item{
+  border-radius:26px 14px 26px 14px;
+  border-color:#6eafff3a;
+  background:linear-gradient(145deg,#11233edc,#091426e5);
+  backdrop-filter:blur(14px);
+}
+.shop-swatch{
+  border-radius:22px 9px 22px 9px;
+}
+.shop-item button,.event-feature button{
+  border-radius:var(--na-pill);
+  background:linear-gradient(100deg,#087fb4,#3958b9 65%,#7550bd);
+  padding:11px 20px;
+  box-shadow:0 7px 20px #127bba35;
+}
+.shop-item button:hover,.event-feature button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 24px #00cfff50;
+}
+.event-feature{
+  border-radius:28px 15px 28px 15px;
+  background:linear-gradient(110deg,#12365dd9,#121d3be0 60%,#281b46d9);
+  backdrop-filter:blur(16px);
+}
+.event-emblem{
+  border-radius:50% 38% 50% 38%;
+}
+.event-feature button{white-space:nowrap}
+
+/* Settings/profile modals and common surfaces share the glass language. */
+.na-dialog,.result{
+  border-radius:30px 17px 30px 17px;
+  border-color:#61dcff99;
+  background:linear-gradient(145deg,#0c2036f5,#0a1228f5 65%,#1c173cf2);
+  box-shadow:0 28px 90px #000b,0 0 35px #00cfff19,inset 0 1px #ffffff1e;
+  backdrop-filter:blur(22px);
+}
+.dialog-close,.dialog-primary,.dialog-secondary{
+  border-radius:var(--na-pill);
+}
+.setting-card,.profile-stats>div,.profile-current{
+  border-radius:18px 10px 18px 10px;
+  border-color:#7acfff30;
+}
+.settings-grid select,.setting-card input:not([type="checkbox"]):not([type="range"]){
+  border-radius:var(--na-pill);
+}
+.na-dialog-actions button{
+  min-height:42px;
+  padding-inline:20px;
+  border-radius:var(--na-pill);
+}
+.na-ui-toast{
+  border-radius:var(--na-pill);
+  box-shadow:0 12px 35px #0008,0 0 22px #00cfff22;
+}
+.na-loading{
+  backdrop-filter:blur(18px);
+}
+.loading-orbit{border-radius:50%}
+.loading-line{border-radius:var(--na-pill);overflow:hidden}
+
+/* Racing HUD: floating glass capsules and circular touch controls. */
+.hud .hudbox{
+  border-radius:20px 10px 20px 10px;
+  border-color:#6eeaff55;
+  background:linear-gradient(135deg,#041018c9,#10203bc9);
+  box-shadow:0 10px 25px #0005,inset 0 1px #ffffff15;
+  backdrop-filter:blur(14px);
+}
+.progress-wrap{height:6px;border-radius:var(--na-pill);box-shadow:0 0 18px #00dfff29}
+.nitro-ui{
+  border-radius:20px 10px 20px 10px;
+  border-color:#00e5ff55;
+  background:linear-gradient(135deg,#041018d9,#10203bd4);
+  box-shadow:0 12px 30px #0005;
+  backdrop-filter:blur(14px);
+}
+.kart-item-badge{border-radius:var(--na-pill)}
+.exit,.kart-pause-button{
+  border-radius:var(--na-pill);
+  border-color:#8ceaff88;
+  background:linear-gradient(110deg,#081a30eb,#1b2350eb);
+  box-shadow:0 9px 24px #0006;
+  backdrop-filter:blur(12px);
+}
+.exit:hover,.kart-pause-button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 22px #00cfff42;
+}
+.touch button{
+  border-radius:50%;
+  box-shadow:0 7px 22px #0007,0 0 20px #00dfff19,inset 0 1px #ffffff24;
+  backdrop-filter:blur(10px);
+}
+.touch button:active{
+  transform:scale(.92);
+  box-shadow:0 0 26px #00dfff7a;
+}
+.countdown{filter:drop-shadow(0 0 24px #00dfff66)}
+.result{padding:clamp(24px,4vw,36px)}
+.result-stats div{border-radius:17px 9px 17px 9px;background:#06172ae8}
+
+/* Small and short screens: keep the one-screen lobby and touch hit areas. */
+@media(max-width:760px){
+  .app-header.lobby-header{border-radius:0 0 20px 20px}
+  .lobby-header .main-nav{border-radius:var(--na-pill);padding:3px}
+  .lobby-header .nav-link{border-radius:var(--na-pill)}
+  .lobby-mode-panel{
+    border-radius:22px 13px 22px 13px;
+    backdrop-filter:blur(16px);
+  }
+  .lobby-mode-card{border-radius:14px 8px 14px 8px}
+  .mode-art{border-radius:14px 50% 50% 50%}
+  #homeShowcase .hero-copy{
+    padding:11px;
+    border-radius:22px 12px 22px 12px;
+    background:linear-gradient(135deg,#0612264d,#07101c1c);
+  }
+  .lobby-pilot-card{border-radius:16px 24px 16px 24px}
+  #garageSection .car-preview:after{
+    width:min(76%,400px);
+    bottom:3%;
+  }
+  #garageSection .garage>div:nth-child(2){border-radius:23px 14px 23px 14px}
+  .event-feature{border-radius:22px 12px 22px 12px}
+  .hud .hudbox{border-radius:14px 8px 14px 8px}
+}
+@media(max-height:650px) and (min-width:761px){
+  .lobby-mode-panel{border-radius:22px 13px 22px 13px}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.track-card,.shop-item,.event-feature{transition:none!important}
+  html{scroll-behavior:auto}
+}
