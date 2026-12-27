@@ -186,8 +186,6 @@ Promise.all([
     });
     addBox(car,0,.91,-.56,.82,.16,.9,seatMat);
     addBox(car,0,1.15,-.93,.78,.62,.18,seatMat);
-    addBox(car,-.93,.55,-.02,.18,.2,2.25,accentMaterial);
-    addBox(car,.93,.55,-.02,.18,.2,2.25,accentMaterial);
     for(const x of [-1.02,1.02])for(const z of [-.98,.98]){
       for(let n=0;n<8;n++){
         const tread=addBox(car,x,.48,z,.37,.075,.105,rubberDetail);
@@ -207,25 +205,14 @@ Promise.all([
     addBox(car,0,1.38,-.38,.55,.13,.48,accentMaterial);
     const leftGlove=new Mesh(new SphereGeometry(.13,12,10),accentMaterial);leftGlove.position.set(-.48,1.06,.22);car.add(leftGlove);
     const rightGlove=leftGlove.clone();rightGlove.position.x=.48;car.add(rightGlove);
-    addBox(car,0,.69,-1.23,.7,.35,.55,accentMaterial);
     for(const x of [-.25,.25]){const exhaust=new Mesh(new CylinderGeometry(.09,.12,.34,12),rimMaterial);exhaust.rotation.x=Math.PI/2;exhaust.position.set(x,.72,-1.55);car.add(exhaust);}
 
-    for (const x of [-.56, .56]) {
-      addBox(car, x, .75, 1.72, .32, .1, .06, lampMaterial);
-      addBox(car, x, .66, -1.52, .28, .1, .06, rearLampMaterial);
-      const sideGlow = new Mesh(new BoxGeometry(.055, .07, 1.85), lampMaterial);
-      sideGlow.position.set(x * 1.65, .43, 0);
-      car.add(sideGlow);
-    }
     // The rear aerofoil is part of the shared sculpted body and remains customizable.
     const decals=new Group();car.add(decals);
     addBox(decals,-.58,.82,.12,.075,.035,2.2,decalMaterial);
     addBox(decals,.58,.82,.12,.075,.035,2.2,decalMaterial);
     const frontStripe=addBox(decals,0,.91,1.52,.12,.035,.68,decalMaterial);
     frontStripe.rotation.x=-.06;
-    addBox(spoiler, 0, 1.08, -1.35, 1.55, .08, .32, accentMaterial);
-    addBox(spoiler, -.48, .92, -1.35, .07, .3, .07, rimMaterial);
-    addBox(spoiler, .48, .92, -1.35, .07, .3, .07, rimMaterial);
 
     camera.position.set(6.7, 4.1, 7.4);
     camera.lookAt(0, .8, 0);
