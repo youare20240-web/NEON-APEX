@@ -22,34 +22,34 @@ Promise.all([
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getQuality() === "low" ? 1 : 1.6));
 
-    const hemi = new HemisphereLight(0xffdfc5, 0x2a1b24, 1.65);
+    const hemi = new HemisphereLight(0xffe6c6, 0x123b3b, 1.8);
     scene.add(hemi);
-    const keyLight = new DirectionalLight(0xffbd83, 4.1);
+    const keyLight = new DirectionalLight(0xffd18a, 4.3);
     keyLight.position.set(-10, 4.8, 9);
     keyLight.castShadow = window.innerWidth > 700;
     keyLight.shadow.mapSize.set(1024,1024);
     keyLight.shadow.radius=4;keyLight.shadow.bias=-0.00015;keyLight.shadow.normalBias=0.025;
     keyLight.shadow.camera.left=-12;keyLight.shadow.camera.right=12;keyLight.shadow.camera.top=12;keyLight.shadow.camera.bottom=-12;
     scene.add(keyLight);
-    const sunsetFill = new PointLight(0xff874d, 25, 38);
+    const sunsetFill = new PointLight(0xd99a45, 28, 38);
     sunsetFill.position.set(-9, 1.8, 11);
     scene.add(sunsetFill);
-    const warmRim = new PointLight(0xffc28a, 11, 24);
+    const warmRim = new PointLight(0xffe0a0, 13, 24);
     warmRim.position.set(1, 4, 8);
     scene.add(warmRim);
-    const rimLight = new PointLight(0x00dfff, 23, 24);
+    const rimLight = new PointLight(0x35d5c7, 26, 26);
     rimLight.position.set(5, 3, -3);
     scene.add(rimLight);
-    const violetLight = new PointLight(0xa45bff, 18, 19);
+    const violetLight = new PointLight(0x2455b7, 18, 22);
     violetLight.position.set(-5, 2, -4);
     scene.add(violetLight);
-    const pinkLight = new PointLight(0xff5ec4, 8, 15);
+    const pinkLight = new PointLight(0x087b59, 10, 18);
     pinkLight.position.set(4, 2, 5);
     scene.add(pinkLight);
 
     const ground = new Mesh(
       new PlaneGeometry(38, 38),
-      new MeshStandardMaterial({ color: 0x071323, transparent: true, opacity: .64, roughness: .97, metalness: .025 })
+      new MeshStandardMaterial({ color: 0x123b3b, transparent: true, opacity: .64, roughness: .97, metalness: .025 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -.08;
@@ -58,7 +58,7 @@ Promise.all([
 
     const platform = new Mesh(
       new CylinderGeometry(5.1, 5.1, .16, 96),
-      new MeshPhysicalMaterial({ color: 0x101b2c, metalness: .62, roughness: .26, clearcoat:.55, clearcoatRoughness:.16 })
+      new MeshPhysicalMaterial({ color: 0x183a3b, metalness: .62, roughness: .26, clearcoat:.55, clearcoatRoughness:.16 })
     );
     platform.position.y = -.02;
     platform.receiveShadow = true;platform.castShadow = true;
@@ -66,7 +66,7 @@ Promise.all([
 
     const ring = new Mesh(
       new TorusGeometry(4.72, .045, 10, 112),
-      new MeshBasicMaterial({ color: 0x00ddff })
+      new MeshBasicMaterial({ color: 0xd8ad58 })
     );
     ring.rotation.x = Math.PI / 2;
     ring.position.y = .085;
