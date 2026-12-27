@@ -938,6 +938,7 @@
     window.NAAudio?.stopEngine();window.NAAudio?.sfx(playerPos===1?"win":"lose");
     if(playerPos===1&&window.NAToast)window.NAToast("¡VICTORIA! +"+coinReward+" CRÉDITOS · +"+xpReward+" XP");
     updateTrackUnlocks();
+    window.NAUpdateGarageUnlocks?.();
     if($("profileRaces"))$("profileRaces").textContent=localStorage.getItem("na-races");
     if($("profileWins"))$("profileWins").textContent=localStorage.getItem("na-wins");
     if($("profileCoins"))$("profileCoins").textContent=coins.toLocaleString("es-ES");
