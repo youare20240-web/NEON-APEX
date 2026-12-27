@@ -170,8 +170,11 @@
     curve = new T.CatmullRomCurve3(points,true,"catmullrom",.22);
     trackLength = curve.getLength();
     targetDistance = trackLength * (mode === "time" ? 2 : 3);
-    scene.background.setHex(activeTheme.sky);
+    const sunsetSky=new T.Color(activeTheme.sky);
+    if(activeTrack!=="neon")sunsetSky.lerp(new T.Color(0xf0a16f),activeTrack==="volcano"?.12:.24);
+    scene.background.copy(sunsetSky);
     scene.fog.color.setHex(activeTheme.fog);
+    if(activeTrack!=="neon")scene.fog.color.lerp(new T.Color(0xe4a078),.22);
     scene.fog.near = activeTrack === "neon" ? 90 : 140;
     scene.fog.far = activeTrack === "neon" ? 350 : 470;
 
