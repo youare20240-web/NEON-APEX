@@ -205,31 +205,46 @@ function createBuilding(x, z, w, d, h, seed) {
   addBox(group,w*.47,h*.51,d/2+.11,.22,h*.88,.2,stone);
   addBox(group,0,h+.7,0,.24,.55,.24,material(0x26374a,.38,.7),false,false);
 
-  // Ground-floor storefronts, framed glazing and a deep canopy give each block a usable street facade.
-  const shopWidth=w*.78/3;
+  // Repeated facade panels are instanced so extra architecture does not explode draw calls.
+  const shopWidth=w*.78/3, facadeDummy=new THREE.Object3D();
+  const shopPanels=new THREE.InstancedMesh(new THREE.BoxGeometry(shopWidth*.86,2.55,.12),darkGlass,3);
+  let panelIndex=0;
   for(let i=-1;i<=1;i++){
-    const sx=i*shopWidth;
-    addBox(group,sx,2.05,d/2+.13,shopWidth*.86,2.55,.12,darkGlass,false,false);
-    addBox(group,sx-shopWidth*.44,2.05,d/2+.205,.11,2.82,.12,stone,false,false);
-    addBox(group,sx+shopWidth*.44,2.05,d/2+.205,.11,2.82,.12,stone,false,false);
+    facadeDummy.position.set(i*shopWidth,2.05,d/2+.13);facadeDummy.rotation.set(0,0,0);facadeDummy.updateMatrix();
+    shopPanels.setMatrixAt(panelIndex++,facadeDummy.matrix);
   }
+  shopPanels.instanceMatrix.needsUpdate=true;shopPanels.receiveShadow=false;group.add(shopPanels);
+  const shopFrames=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,2.82,.14),stone,4);
+  panelIndex=0;
+  for(let i=-2;i<=1;i++){
+    facadeDummy.position.set((i+.5)*shopWidth,2.05,d/2+.205);facadeDummy.updateMatrix();
+    shopFrames.setMatrixAt(panelIndex++,facadeDummy.matrix);
+  }
+  shopFrames.instanceMatrix.needsUpdate=true;group.add(shopFrames);
   addBox(group,0,3.48,d/2+.23,w*.88,.24,.55,material(0x26354a,.42,.3),false,false);
   addBox(group,0,3.72,d/2+.24,w*.88,.07,.58,trim,false,false);
   addBox(group,0,1.05,d/2+.22,1.25,2.1,.18,darkGlass,false,false);
 
   const win = new THREE.MeshStandardMaterial({color:0x142945,emissive:0x264f70,emissiveIntensity:.22,roughness:.28,metalness:.22});
-  const rows=Math.min(7,Math.floor(h/10));
+  const rows=Math.min(7,Math.floor(h/10)), maxWindows=Math.max(1,rows*3);
+  const windowInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(w*.14,2.7,.08),win,maxWindows);
+  const sillInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(w*.14+.2,.12,.16),stone,maxWindows);
+  let windowCount=0,sillCount=0;
   for(let row=0;row<rows;row++) for(let col=-1;col<=1;col++){
     if(rand(seed+row*9+col*4)<.2) continue;
-    const wx=col*w*.28,wy=5+row*8,ww=w*.14;
-    addBox(group,wx,wy,d/2+.052,ww,2.7,.08,win,false,false);
-    addBox(group,wx,wy-1.42,d/2+.105,ww+.2,.12,.16,stone,false,false);
-    if(rand(seed+row*23+col*7)>.62){
-      addBox(group,wx,wy+1.5,d/2+.16,ww+.42,.12,.42,material(0x202c3b,.48,.52),false,false);
-      addBox(group,wx,wy+.65,d/2+.29,ww+.45,.08,.08,trim,false,false);
-      for(const post of [-1,1]) addBox(group,wx+post*(ww*.48),wy+.86,d/2+.29,.055,.42,.055,stone,false,false);
+    const wx=col*w*.28,wy=5+row*8;
+    facadeDummy.position.set(wx,wy,d/2+.052);facadeDummy.rotation.set(0,0,0);facadeDummy.updateMatrix();
+    windowInstances.setMatrixAt(windowCount++,facadeDummy.matrix);
+    facadeDummy.position.set(wx,wy-1.42,d/2+.105);facadeDummy.updateMatrix();
+    sillInstances.setMatrixAt(sillCount++,facadeDummy.matrix);
+    if(rand(seed+row*23+col*7)>.9){
+      addBox(group,wx,wy+1.5,d/2+.16,w*.19,.12,.42,material(0x202c3b,.48,.52),false,false);
+      addBox(group,wx,wy+.65,d/2+.29,w*.2,.08,.08,trim,false,false);
     }
   }
+  windowInstances.count=windowCount;sillInstances.count=sillCount;
+  windowInstances.instanceMatrix.needsUpdate=true;sillInstances.instanceMatrix.needsUpdate=true;
+  windowInstances.receiveShadow=false;group.add(windowInstances,sillInstances);
   // Slim facade pilasters, a roof parapet and a small rooftop utility housing.
   for(const side of [-1,1]){
     addBox(group,side*w*.49,h*.51,0,.18,h*.94,.22,stone,false,false);
