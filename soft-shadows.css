@@ -1,23 +1,37 @@
-/* NEON APEX — SOFT SHADOW PASS
-   Subtle ambient depth for UI surfaces; Three.js shadow maps are tuned in scene modules. */
+/* NEON APEX — SOFT CORNER SHADOWS
+   Restrained RGB corner depth for cards, panels and controls. */
 :root{
   --na-shadow-soft:0 10px 28px rgba(0,0,0,.24);
   --na-shadow-float:0 18px 48px rgba(0,0,0,.30);
   --na-shadow-contact:0 5px 16px rgba(0,0,0,.22);
+  --na-corner-cyan:rgba(0,220,255,.16);
+  --na-corner-violet:rgba(151,90,255,.14);
 }
 .lobby-header,.lobby-mode-panel,.lobby-pilot-card,
 #homeShowcase .hero-copy,#garageSection .garage>div:nth-child(2),
 .shop-item,.event-feature,.na-dialog,.result,.kart-pause-card{
-  box-shadow:var(--na-shadow-float),inset 0 1px 0 rgba(255,255,255,.10);
+  box-shadow:
+    -9px -8px 24px var(--na-corner-cyan),
+    9px 8px 26px var(--na-corner-violet),
+    var(--na-shadow-float),
+    inset 0 1px 0 rgba(255,255,255,.10);
 }
 .lobby-mode-card,.track-card,.setting-card,.profile-stats>div,
 .profile-current,.control-config-card,.hud .hudbox,.nitro-ui{
-  box-shadow:var(--na-shadow-soft),inset 0 1px 0 rgba(255,255,255,.07);
+  box-shadow:
+    -6px -5px 18px rgba(0,220,255,.12),
+    6px 6px 20px rgba(151,90,255,.11),
+    var(--na-shadow-soft),
+    inset 0 1px 0 rgba(255,255,255,.07);
 }
 .lobby-currency,.lobby-icon,.header-action,.hero-secondary,
 .lobby-world-link,.view-chip,.kart-choice,.garage-tab,.track-select,
 .exit,.kart-pause-button,.touch button,.dialog-close,.dialog-primary,.dialog-secondary{
-  box-shadow:var(--na-shadow-contact),inset 0 1px 0 rgba(255,255,255,.12);
+  box-shadow:
+    -3px -3px 12px rgba(0,220,255,.12),
+    3px 3px 14px rgba(151,90,255,.11),
+    var(--na-shadow-contact),
+    inset 0 1px 0 rgba(255,255,255,.12);
 }
 #garageSection .car-preview:after{
   box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 24px rgba(0,223,255,.20),inset 0 0 28px rgba(0,223,255,.18);
@@ -28,9 +42,21 @@
 button,.lobby-mode-card,.track-card,.shop-item,.event-feature{
   transition:box-shadow .24s ease,filter .24s ease,transform .24s ease;
 }
+button:hover,.lobby-mode-card:hover,.track-card:hover,.shop-item:hover,.event-feature:hover{
+  box-shadow:
+    -7px -6px 20px rgba(0,220,255,.20),
+    7px 7px 22px rgba(151,90,255,.18),
+    0 16px 34px rgba(0,0,0,.30),
+    inset 0 1px 0 rgba(255,255,255,.16);
+}
 @media(prefers-reduced-motion:reduce){
   button,.lobby-mode-card,.track-card,.shop-item,.event-feature{transition:none!important}
 }
 @media(max-width:760px){
   :root{--na-shadow-soft:0 7px 20px rgba(0,0,0,.24);--na-shadow-float:0 12px 30px rgba(0,0,0,.28)}
+  .lobby-header,.lobby-mode-panel,.lobby-pilot-card,
+  #homeShowcase .hero-copy,#garageSection .garage>div:nth-child(2),
+  .shop-item,.event-feature,.na-dialog,.result,.kart-pause-card{
+    box-shadow:-5px -4px 16px rgba(0,220,255,.12),5px 5px 18px rgba(151,90,255,.10),var(--na-shadow-float),inset 0 1px 0 rgba(255,255,255,.10);
+  }
 }
