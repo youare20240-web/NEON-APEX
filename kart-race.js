@@ -1041,6 +1041,8 @@
   }
   updateBindingButtons();
   window.addEventListener("keydown",e=>{
+    const active=document.activeElement;
+    if(!rebindingAction&&active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))return;
     if(rebindingAction){
       e.preventDefault();
       if(e.code==="Escape"){rebindingAction="";updateBindingButtons();return;}
