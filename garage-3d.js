@@ -157,14 +157,23 @@ Promise.all([
         wheel.rotation.z = Math.PI / 2;
         wheel.position.set(x, .48, z);wheel.castShadow=true;wheel.receiveShadow=true;
         car.add(wheel);
-        const rim = new Mesh(new CylinderGeometry(.24, .24, .38, 24), rimMaterial);
+        const rim = new Mesh(new CylinderGeometry(.24, .24, .38, 28), rimMaterial);
         rim.rotation.z = Math.PI / 2;
         rim.position.copy(wheel.position);rim.castShadow=true;
         car.add(rim);wheelRims.push(rim);
-        const hub = new Mesh(new CylinderGeometry(.085, .085, .4, 16), accentMaterial);
+        const hub = new Mesh(new CylinderGeometry(.085, .085, .4, 20), accentMaterial);
         hub.rotation.z = Math.PI / 2;
         hub.position.copy(wheel.position);hub.castShadow=true;
         car.add(hub);
+        const lip = new Mesh(new TorusGeometry(.215,.018,7,24),rimMaterial);
+        lip.rotation.y=Math.PI/2;lip.position.set(x+Math.sign(x)*.18,.48,z);car.add(lip);
+        const spokeGeometry=new CylinderGeometry(.018,.024,.185,7);
+        for(let n=0;n<5;n++){
+          const a=n*Math.PI*2/5;
+          const spoke=new Mesh(spokeGeometry,rimMaterial);
+          spoke.position.set(x+Math.sign(x)*.18,.48+Math.cos(a)*.1,z+Math.sin(a)*.1);
+          spoke.rotation.x=a;spoke.castShadow=true;car.add(spoke);
+        }
         wheels.push(wheel);
       }
     }
@@ -191,10 +200,6 @@ Promise.all([
         const tread=addBox(car,x,.48,z,.37,.075,.105,rubberDetail);
         const a=n*Math.PI/4;tread.position.set(x+Math.cos(a)*.405,.48+Math.sin(a)*.405,z);
         tread.rotation.x=a;
-      }
-      for(let n=0;n<5;n++){
-        const spoke=addBox(car,x+Math.sign(x)*.205,.48,z,.035,.035,.31,rimMaterial);
-        spoke.rotation.x=n*Math.PI/5;
       }
     }
     const steeringSpokes=new Group();car.add(steeringSpokes);
