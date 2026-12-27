@@ -23,8 +23,10 @@
     renderer.shadowMap.type=PCFSoftShadowMap;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.15;
-    scene.add(new HemisphereLight(0xdff8ff,0x151b38,2.1));
-    const key=new DirectionalLight(0xffffff,3.8);key.position.set(-5,9,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+    scene.add(new HemisphereLight(0xffdfc5,0x281a2a,1.9));
+    const key=new DirectionalLight(0xffbb79,4.2);key.position.set(-8,4.8,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+    const sunset=new PointLight(0xff8045,30,44);sunset.position.set(-8,1.8,10);scene.add(sunset);
+    const goldenFill=new PointLight(0xffc48a,12,30);goldenFill.position.set(1,4,8);scene.add(goldenFill);
     const cyan=new PointLight(0x20eaff,35,22);cyan.position.set(5,3,-4);scene.add(cyan);
     const violet=new PointLight(0xa565ff,28,20);violet.position.set(-5,2,-3);scene.add(violet);
     const pink=new PointLight(0xff5ecf,16,16);pink.position.set(4,2,5);scene.add(pink);
