@@ -24,6 +24,7 @@ const SETS = {
   }
 };
 const sourceCache = new Map();
+const textureInstances = new Map();
 
 function sourceTexture(THREE, url) {
   if (sourceCache.has(url)) return sourceCache.get(url);
@@ -47,17 +48,22 @@ export async function loadPbrMaps(THREE, name, repeatX=1, repeatY=1, maxAnisotro
     if (!spec) return [key,null];
     const [format,mapName] = spec;
     const url = `${ROOT}/${format}/${size}/${set.slug}/${set.slug}_${mapName}_${size}.${format}`;
-    return [key,await sourceTexture(THREE,url)];
+    return [key,url,await sourceTexture(THREE,url)];
   }));
   const result = {};
-  for (const [key,source] of loaded) {
+  for (const [key,url,source] of loaded) {
     if (!source) continue;
-    const texture = source.clone();
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(repeatX,repeatY);
-    texture.anisotropy = Math.max(1,Math.min(maxAnisotropy,8));
-    if (key === "diffuse") texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
+    const instanceKey = url+"|"+repeatX+"|"+repeatY+"|"+Math.min(maxAnisotropy,8);
+    let texture = textureInstances.get(instanceKey);
+    if (!texture) {
+      texture = source.clone();
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(repeatX,repeatY);
+      texture.anisotropy = Math.max(1,Math.min(maxAnisotropy,8));
+      if (key === "diffuse") texture.colorSpace = THREE.SRGBColorSpace;
+      texture.needsUpdate = true;
+      textureInstances.set(instanceKey,texture);
+    }
     result[key === "diffuse" ? "map" : key === "normal" ? "normalMap" : "roughnessMap"] = texture;
   }
   return result;
