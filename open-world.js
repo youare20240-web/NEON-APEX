@@ -386,7 +386,7 @@ function openWorld(){
     renderer.shadowMap.enabled=quality==="high"&&window.innerWidth>850;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
     hemiLight=new THREE.HemisphereLight(0x9ab8e8,0x101927,1.2);scene.add(hemiLight);
     sunLight=new THREE.DirectionalLight(0x8db7ff,1.4);sunLight.position.set(-80,120,70);sunLight.castShadow=window.innerWidth>700;
-    sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
+    sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.radius=3;sunLight.shadow.bias=-0.00018;sunLight.shadow.normalBias=0.025;sunLight.shadow.camera.left=-110;sunLight.shadow.camera.right=110;sunLight.shadow.camera.top=110;sunLight.shadow.camera.bottom=-110;
     scene.add(sunLight);scene.add(sunLight.target);
     buildCity();createRain();player=createCar(localStorage.getItem("na-color")||0x00cfff,false);player.position.set(0,0,-5);
      const selectedPlayer=player;
