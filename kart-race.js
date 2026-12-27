@@ -513,7 +513,7 @@
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
       racers.push({mesh,progress:-8-i*4.6,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,shield:0,lap:0,index:i,aggression:.62+rand(i+41)*.82,think:rand(i+91)*1.5,mistakeCooldown:7+rand(i+13)*15,shortcutCooldown:0,itemCooldown:0,caution:.72+rand(i+21)*.55});
     }
-    elapsed=0;countdown=3.0;lastCountdownValue=3;goTimer=0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;lateralVelocity=0;suspensionClock=0;collisionCooldown=0;playerSlowTimer=0;lapIndex=0;lapStartTime=0;lastLapTime=0;nextCheckpointDistance=trackLength*.25;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
+    elapsed=0;countdown=3.0;lastCountdownValue=3;goTimer=0;cameraCollisionTimer=0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;lateralVelocity=0;suspensionClock=0;collisionCooldown=0;playerSlowTimer=0;lapIndex=0;lapStartTime=0;lastLapTime=0;nextCheckpointDistance=trackLength*.25;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
     items.forEach(item=>{item.active=true;item.group.visible=true;item.respawn=0;});
     $("race").classList.add("show");$("menu").style.display="none";$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
@@ -1073,6 +1073,7 @@
   ["wheelStyle","kartPattern"].forEach(id=>$(id)?.addEventListener("change",e=>localStorage.setItem("na-"+id,e.target.value)));
   ["wheelStyle","kartPattern"].forEach(id=>{const el=$(id),saved=localStorage.getItem("na-"+id);if(el&&saved)el.value=saved;});
   const savedPilot=$("pilotSelect");if(savedPilot)savedPilot.value=localStorage.getItem("na-pilot")||"0";
+  const lapsSelect=$("raceLaps");if(lapsSelect){const savedLaps=Number(localStorage.getItem("na-race-laps")||3);if([1,3,5].includes(savedLaps))lapsSelect.value=String(savedLaps);lapsSelect.addEventListener("change",e=>localStorage.setItem("na-race-laps",e.target.value));}
   updateTrackUnlocks();
   // Let the rest of the menu keep its profile/settings behavior, while replacing its race loop.
   window.NAKartGame={start:launchRace,exit:exitRace};
