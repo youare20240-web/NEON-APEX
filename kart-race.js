@@ -28,6 +28,7 @@
   scene.fog = new T.Fog(0x71d8ed, 150, 440);
   camera = new T.PerspectiveCamera(66, 1, .1, 1200);
   camera.position.set(0, 10, -18);
+  const cameraRay = new T.Raycaster();
   const initialQuality=document.documentElement.dataset.quality||"standard";
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,initialQuality==="low"?.85:initialQuality==="high"?1.55:1.2));
   renderer.setSize(innerWidth, innerHeight, false);
@@ -89,10 +90,13 @@
   let activeTrack = "jungle", activeTheme = themes.jungle, mode = "quick";
   let running = false, paused = false, gameOver = false, raf = 0, lastFrame = 0;
   let elapsed = 0, countdown = 3.4, totalProgress = 0, trackLength = 1, targetDistance = 1;
-  let speed = 0, nitro = 100, lateral = 0, driftCharge = 0, driftBoost = 0, jumpVelocity = 0, jumpHeight = 0, jumpCooldown = 0, turboAudioActive = false;
+  let speed = 0, nitro = 100, lateral = 0, lateralVelocity = 0, driftCharge = 0, driftBoost = 0, jumpVelocity = 0, jumpHeight = 0, jumpCooldown = 0, turboAudioActive = false;
   let boostTimer = 0, shieldTimer = 0, heldItem = "", itemCooldown = 0, playerPos = 1, lastSpark = 0;
+  let collisionCooldown = 0, suspensionClock = 0, cameraMode = 0, goTimer = 0, lastCountdownValue = 3, playerSlowTimer = 0;
+  let raceLaps = 3, lapIndex = 0, lapStartTime = 0, lastLapTime = 0, nextCheckpointDistance = 0;
   let cupRound = 0, cupPoints = 0, bestLap = Number(localStorage.getItem("na-kart-best") || 0);
-  const input = { left:false, right:false, gas:false, brake:false, drift:false, nitro:false, jump:false, item:false };
+  const deployedTraps = [];
+  const input = { left:false, right:false, gas:false, brake:false, drift:false, nitro:false, jump:false, item:false, gamepadSteer:0, gamepadGas:false, gamepadBrake:false, gamepadDrift:false, gamepadNitro:false };
   const tmpUp = new V(0,1,0);
   const formatTime = n => {
     const m = Math.floor(n/60), s = (n%60).toFixed(2).padStart(5,"0");
@@ -169,7 +173,7 @@
     const points = basePoints.map((p,i) => new V(p[0],heights[i],p[2]));
     curve = new T.CatmullRomCurve3(points,true,"catmullrom",.22);
     trackLength = curve.getLength();
-    targetDistance = trackLength * (mode === "time" ? 2 : 3);
+    targetDistance = trackLength * raceLaps;
     const sunsetSky=new T.Color(activeTheme.sky);
     if(activeTrack!=="neon")sunsetSky.lerp(new T.Color(0xf0a16f),activeTrack==="volcano"?.12:.24);
     scene.background.copy(sunsetSky);
@@ -247,6 +251,23 @@
     }
     buildScenery();
     buildTrackFeatures();
+    buildRaceMarkers();
+  }
+
+  function buildRaceMarkers(){
+    const start=pointOnTrack(0,0),line=new T.Group();
+    line.position.copy(start.point);line.position.y+=.16;line.rotation.y=headingOf(start.tangent);trackGroup.add(line);
+    const white=material(0xf5fbff,.55,.08,{emissive:0x9fefff,emissiveIntensity:.12});
+    const dark=material(0x10182a,.65,.08);
+    for(let i=0;i<16;i++)addMesh(line,new T.BoxGeometry(1.25,.1,.92),i%2?white:dark,-9.375+i*1.25,.05,0);
+    [.25,.5,.75].forEach((t,index)=>{
+      const p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),gate=new T.Group();
+      gate.position.copy(p);gate.position.y+=.12;gate.rotation.y=headingOf(tan);trackGroup.add(gate);
+      const tint=[0x48eaff,0xa77aff,0xff78cb][index];
+      const m=material(tint,.25,.2,{emissive:tint,emissiveIntensity:.75});
+      for(const x of [-9.7,9.7])addMesh(gate,new T.BoxGeometry(.24,3.8,.24),m,x,1.9,0);
+      addMesh(gate,new T.BoxGeometry(19.6,.24,.28),m,0,3.8,0);
+    });
   }
 
   function placeSide(t, sideSign, distance) {
@@ -425,7 +446,14 @@
       const flame=addMesh(group,new T.ConeGeometry(.22,.95,9),new T.MeshBasicMaterial({color:0x5af6ff,transparent:true,opacity:.8}),x,.78,-l*.56);
       flame.rotation.x=-Math.PI/2;flame.visible=false;flames.push(flame);
     }
-    group.userData.wheels=wheelGroup;group.userData.driver=driver;group.userData.flames=flames;group.userData.bodyMat=bodyMat;group.userData.rubberMat=rubber;group.userData.seatMat=seatMat;group.userData.isPlayer=isPlayer;
+    let shieldFx=null;
+    if(isPlayer){
+      shieldFx=addMesh(group,new T.TorusGeometry(1.62,.075,10,40),new T.MeshPhysicalMaterial({color:0x66eaff,roughness:.18,metalness:.18,transparent:true,opacity:.58,emissive:0x19bfff,emissiveIntensity:.8}));
+      shieldFx.rotation.x=Math.PI/2;shieldFx.position.y=1.42;shieldFx.visible=false;
+      const shieldHalo=addMesh(group,new T.SphereGeometry(1.48,20,16),new T.MeshBasicMaterial({color:0x32dfff,transparent:true,opacity:.075,side:T.DoubleSide}));
+      shieldHalo.position.y=1.35;shieldHalo.visible=false;shieldFx.userData.halo=shieldHalo;
+    }
+    group.userData.wheels=wheelGroup;group.userData.driver=driver;group.userData.flames=flames;group.userData.bodyMat=bodyMat;group.userData.rubberMat=rubber;group.userData.seatMat=seatMat;group.userData.isPlayer=isPlayer;group.userData.shieldFx=shieldFx;
     group.userData.baseY=.0;group.userData.name=data.name;
     return group;
   }
@@ -448,7 +476,7 @@
     if(player){scene.remove(player);player=null;}
     racers.forEach(r=>scene.remove(r.mesh));racers=[];
     sparks.forEach(s=>{scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();});sparks=[];
-    items=[];hazards=[];ramps=[];shortcuts=[];
+    items=[];hazards=[];ramps=[];shortcuts=[];deployedTraps.length=0;
   }
   function makePauseLayer(){
     if($("kartPause"))return;
@@ -470,6 +498,7 @@
     mode=$("gameMode")?.value||"quick";
     if(mode!=="cup"&&mode!=="tournament")cupRound=0;
     activeTrack=$("track")?.value||"jungle";
+    raceLaps=clamp(Number($("raceLaps")?.value||3),1,5);
     clearKarts();
     buildTrack(activeTrack);
     const selected=clamp(Number(localStorage.getItem("na-car")||0),0,11);
@@ -481,9 +510,9 @@
     for(let i=0;i<rivalCount;i++){
       const kartIndex=(selected+i+1)%12;
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
-      racers.push({mesh,progress:-5-i*4.4,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,lap:0,index:i,aggression:.65+rand(i+41)*.7,think:rand(i+91)*1.5});
+      racers.push({mesh,progress:-8-i*4.6,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,shield:0,lap:0,index:i,aggression:.62+rand(i+41)*.82,think:rand(i+91)*1.5,mistakeCooldown:7+rand(i+13)*15,shortcutCooldown:0,itemCooldown:0,caution:.72+rand(i+21)*.55});
     }
-    elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
+    elapsed=0;countdown=3.0;lastCountdownValue=3;goTimer=0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;lateralVelocity=0;suspensionClock=0;collisionCooldown=0;playerSlowTimer=0;lapIndex=0;lapStartTime=0;lastLapTime=0;nextCheckpointDistance=trackLength*.25;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
     items.forEach(item=>{item.active=true;item.group.visible=true;item.respawn=0;});
     $("race").classList.add("show");$("menu").style.display="none";$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
@@ -491,26 +520,35 @@
     $("countdown").classList.add("show");$("countdown").textContent="3";
     $("timer").textContent="00:00.00";$("speed").textContent="000";$("place").textContent="01 / "+String(rivalCount+1).padStart(2,"0");
     $("progress").style.width="0%";$("nitroFill").style.width="100%";$("nitroPct").textContent="100%";
-    $("raceTrack").textContent=activeTheme.name+" · 3 VUELTAS";
-    $("lapCount") && ($("lapCount").textContent="VUELTA 1 / "+(mode==="time"?"2":"3"));
+    $("raceTrack").textContent=activeTheme.name+" · "+raceLaps+" VUELTAS";
+    $("lapCount") && ($("lapCount").textContent="VUELTA 1 / "+raceLaps);
     updateItemBadge();
     const startPos=pointOnTrack(0,0);
     player.position.copy(startPos.point);player.position.y+=.9;player.rotation.y=headingOf(startPos.tangent);
     camera.position.copy(startPos.point).add(new V(0,8,-17));camera.lookAt(startPos.point);
+    if($("cameraModeButton"))$("cameraModeButton").textContent="CÁMARA · "+["CHASE","CLOSE","CINEMA"][cameraMode];
     clock.start();window.dispatchEvent(new CustomEvent("na:race-audio",{detail:{active:true}}));raf=requestAnimationFrame(loop);
   }
   function updateItemBadge(){
     const badge=$("itemBadge");
-    if(badge){badge.textContent=heldItem?({boost:"TURBO",bubble:"BURBUJA",gust:"RÁFAGA",shield:"ESCUDO"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
+    if(badge){badge.textContent=heldItem?({boost:"TURBO",bubble:"BURBUJA",gust:"RÁFAGA",shield:"ESCUDO",trap:"TRAMPA"}[heldItem]||"OBJETO"):"SIN OBJETO";badge.dataset.item=heldItem||"none";}
   }
   function collectItem(item){
     if(heldItem||!item.active)return;
     window.NAAudio?.sfx("pickup");
-    const choices=["boost","bubble","gust","shield"];
+    const choices=["boost","bubble","gust","shield","trap"];
     heldItem=choices[Math.floor(Math.random()*choices.length)];
     item.active=false;item.group.visible=false;item.respawn=12;
     updateItemBadge();
     if(window.NAToast)window.NAToast("OBJETO CONSEGUIDO: "+heldItem.toUpperCase());
+  }
+  function spawnTrap(progress,lane,owner){
+    const loc=pointOnTrack(progress,lane),g=new T.Group();g.position.copy(loc.point);g.position.y+=.18;g.rotation.y=headingOf(loc.tangent);trackGroup.add(g);
+    addMesh(g,new T.CylinderGeometry(.76,.86,.2,8),material(0x20243b,.48,.42,{emissive:0x5520a4,emissiveIntensity:.35}),0,.18,0);
+    const spikesMat=material(0xff5d71,.25,.28,{emissive:0xff244d,emissiveIntensity:.75});
+    for(let n=0;n<4;n++){const spike=addMesh(g,new T.ConeGeometry(.22,.72,5),spikesMat,Math.cos(n*Math.PI/2)*.42,.58,Math.sin(n*Math.PI/2)*.42);spike.rotation.z=Math.cos(n*Math.PI/2)*-.2;}
+    const ring=addMesh(g,new T.TorusGeometry(.92,.055,7,24),material(0xff5a9a,.28,.22,{emissive:0xff357d,emissiveIntensity:.9}),0,.14,0);ring.rotation.x=Math.PI/2;
+    deployedTraps.push({mesh:g,progress,lane,owner,life:18,hit:false});window.NAAudio?.sfx("trap");
   }
   function useItem(){
     if(!heldItem){if(window.NAToast)window.NAToast("PASA POR UNA CAJA PARA CONSEGUIR UN OBJETO");return;}
@@ -523,9 +561,14 @@
       if(target){target.slow=2.8;for(let i=0;i<12;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0xff6852);}
     }
     if(used==="gust"){
-      const target=racers.slice().sort((a,b)=>Math.abs(a.progress-totalProgress)-Math.abs(b.progress-totalProgress))[0];
-      if(target){target.slow=2.1;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
+      const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
+      if(target){target.slow=2.6;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
     }
+    if(used==="bubble"){
+      const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
+      if(target){target.slow=Math.max(target.slow,3.2);for(let i=0;i<10;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0x70eaff);}
+    }
+    if(used==="trap")spawnTrap(Math.max(0,totalProgress-5),lateral,-1);
   }
   function doJump(){
     if(jumpHeight>.08){window.NAAudio?.sfx("jump");driftBoost=Math.max(driftBoost,1.25);nitro=Math.min(100,nitro+12);player.userData.driver.rotation.z=-.22;return;}
