@@ -24,7 +24,7 @@
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.15;
     scene.add(new HemisphereLight(0xffdfc5,0x281a2a,1.9));
-    const key=new DirectionalLight(0xffbb79,4.2);key.position.set(-8,4.8,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+    const key=new DirectionalLight(0xffbb79,4.2);key.position.set(-8,4.8,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=3;key.shadow.bias=-0.00015;key.shadow.normalBias=0.02;scene.add(key);
     const sunset=new PointLight(0xff8045,30,44);sunset.position.set(-8,1.8,10);scene.add(sunset);
     const goldenFill=new PointLight(0xffc48a,12,30);goldenFill.position.set(1,4,8);scene.add(goldenFill);
     const cyan=new PointLight(0x20eaff,35,22);cyan.position.set(5,3,-4);scene.add(cyan);
