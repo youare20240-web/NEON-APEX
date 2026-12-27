@@ -92,7 +92,8 @@
   let elapsed = 0, countdown = 3.4, totalProgress = 0, trackLength = 1, targetDistance = 1;
   let speed = 0, nitro = 100, lateral = 0, lateralVelocity = 0, driftCharge = 0, driftBoost = 0, jumpVelocity = 0, jumpHeight = 0, jumpCooldown = 0, turboAudioActive = false;
   let boostTimer = 0, shieldTimer = 0, heldItem = "", itemCooldown = 0, playerPos = 1, lastSpark = 0;
-  let collisionCooldown = 0, suspensionClock = 0, cameraMode = 0, goTimer = 0, lastCountdownValue = 3, playerSlowTimer = 0, gamepadPrevButtons = [];
+  let collisionCooldown = 0, suspensionClock = 0, cameraMode = 0, goTimer = 0, lastCountdownValue = 3, playerSlowTimer = 0, gamepadPrevButtons = [], cameraCollisionTimer = 0;
+  const cameraSafePosition = new V();
   let raceLaps = 3, lapIndex = 0, lapStartTime = 0, lastLapTime = 0, nextCheckpointDistance = 0;
   let cupRound = 0, cupPoints = 0, bestLap = Number(localStorage.getItem("na-kart-best") || 0);
   const deployedTraps = [];
@@ -557,16 +558,12 @@
     if(used==="boost"){boostTimer=2.2;nitro=Math.min(100,nitro+18);}
     if(used==="shield"){shieldTimer=7;}
     if(used==="bubble"){
-      const target=racers.filter(r=>r.progress>totalProgress-4).sort((a,b)=>a.progress-b.progress)[0]||racers[0];
-      if(target){target.slow=2.8;for(let i=0;i<12;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0xff6852);}
+      const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
+      if(target){target.slow=Math.max(target.slow,3.2);for(let i=0;i<12;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0x70eaff);}
     }
     if(used==="gust"){
       const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
       if(target){target.slow=2.6;target.lane+=Math.sign(target.lane||1)*1.4;for(let i=0;i<9;i++)addSpark(target.mesh.position.clone(),0xc4a3ff);}
-    }
-    if(used==="bubble"){
-      const target=racers.filter(r=>r.progress>totalProgress).sort((a,b)=>a.progress-b.progress)[0];
-      if(target){target.slow=Math.max(target.slow,3.2);for(let i=0;i<10;i++)addSpark(target.mesh.position.clone().add(new V(0,1,0)),0x70eaff);}
     }
     if(used==="trap")spawnTrap(Math.max(0,totalProgress-5),lateral,-1);
   }
@@ -866,12 +863,16 @@
     const setting=modes[cameraMode]||modes[0];
     const desired=player.position.clone().add(loc.tangent.clone().multiplyScalar(-setting.back)).add(new V(0,setting.height+speed*.018,0));
     const look=player.position.clone().addScaledVector(loc.tangent,setting.look).add(new V(0,2.2,0));
-    const rayDirection=desired.clone().sub(look),distance=rayDirection.length();
-    rayDirection.normalize();cameraRay.set(look,rayDirection);cameraRay.far=distance;
-    const blockers=trackGroup?cameraRay.intersectObjects(trackGroup.children,true):[];
-    const hit=blockers.find(h=>h.distance>.9&&h.distance<distance-1.0);
-    const safeDesired=hit?look.clone().addScaledVector(rayDirection,Math.max(2.8,hit.distance-1.15)):desired;
-    camera.position.lerp(safeDesired,1-Math.pow(.001,dt));camera.lookAt(look);
+    cameraCollisionTimer-=dt;
+    if(cameraCollisionTimer<=0){
+      cameraCollisionTimer=.1;
+      const rayDirection=desired.clone().sub(look),distance=rayDirection.length();
+      rayDirection.normalize();cameraRay.set(look,rayDirection);cameraRay.far=distance;
+      const blockers=trackGroup?cameraRay.intersectObjects(trackGroup.children,true):[];
+      const hit=blockers.find(h=>h.distance>.9&&h.distance<distance-1.0);
+      cameraSafePosition.copy(hit?look.clone().addScaledVector(rayDirection,Math.max(2.8,hit.distance-1.15)):desired);
+    }
+    camera.position.lerp(cameraSafePosition,1-Math.pow(.001,dt));camera.lookAt(look);
     const wantedFov=setting.fov+(input.nitro||input.gamepadNitro||driftBoost>0?8:Math.min(7,speed*.08));
     camera.fov+=(wantedFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();
   }
