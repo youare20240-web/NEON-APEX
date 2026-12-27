@@ -4,7 +4,7 @@ let THREE = null, PBR = null, root, renderer, scene, camera, clock, raf = 0, res
 let player, traffic = [], buildings = [], mapCtx, held = Object.create(null);
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
 let weather = "clear", worldSeconds = 17 * 3600 + 45 * 60, paused = false, active = false;
-let sunLight, hemiLight, rainPoints, rainVelocities, notifyTimer = 0, lastUi = 0;
+let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], notifyTimer = 0, lastUi = 0;
 const CITY = 840, ROAD_GAP = 100, ROAD_WIDTH = 18, WORLD_EDGE = 414, TRAFFIC_ROUTE = 3200;
 const buildingBounds = [], gasStation = { x: 24, z: 28 }, garagePoint = { x: -34, z: 28 };
 const $ = id => document.getElementById(id);
@@ -91,11 +91,87 @@ function toggleLights() {
   headlights = !headlights; $("na-world-lights").textContent = headlights ? "LIGHTS: ON" : "LIGHTS: OFF";
   if (player?.userData.lamps) player.userData.lamps.forEach(l => l.intensity = headlights ? 3.2 : 0);
 }
+function createProceduralFog() {
+  fogNoiseGroup = new THREE.Group();
+  fogNoiseUniforms = [];
+  const geometry = new THREE.PlaneGeometry(1, 1);
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uTint: { value: new THREE.Color(0x9eacc2) },
+      uOpacity: { value: 0.19 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform vec3 uTint;
+      uniform float uOpacity;
+      vec2 hash22(vec2 p) {
+        p = vec2(dot(p, vec2(127.1,311.7)), dot(p, vec2(269.5,183.3)));
+        return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f*f*(3.0-2.0*f);
+        return mix(mix(dot(hash22(i), f), dot(hash22(i+vec2(1.0,0.0)), f-vec2(1.0,0.0)), u.x),
+                   mix(dot(hash22(i+vec2(0.0,1.0)), f-vec2(0.0,1.0)), dot(hash22(i+vec2(1.0,1.0)), f-vec2(1.0,1.0)), u.x), u.y) * 0.5 + 0.5;
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.55;
+        for (int i=0; i<4; i++) { v += a * noise(p); p = p*2.03 + 17.1; a *= 0.5; }
+        return v;
+      }
+      void main() {
+        vec2 p = (vUv - 0.5) * vec2(3.2, 1.45);
+        float edge = 1.0 - smoothstep(0.20, 0.72, length((vUv-0.5)*vec2(1.0,1.55)));
+        float n = fbm(p*3.1 + vec2(uTime*0.018, -uTime*0.009));
+        float wisps = smoothstep(0.34, 0.76, n + 0.12*sin(p.x*4.0 + uTime*0.025));
+        float alpha = edge * wisps * uOpacity;
+        gl_FragColor = vec4(uTint, alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  for (let i=0; i<22; i++) {
+    const cloud = new THREE.Mesh(geometry, material.clone());
+    const angle = rand(i+810)*Math.PI*2;
+    const distance = 28 + rand(i+830)*155;
+    cloud.userData.offset = new THREE.Vector3(Math.cos(angle)*distance, 2+rand(i+850)*13, Math.sin(angle)*distance);
+    cloud.scale.set(48+rand(i+870)*85, 16+rand(i+890)*24, 1);
+    cloud.rotation.z = (rand(i+910)-0.5)*0.22;
+    cloud.renderOrder = 2;
+    fogNoiseGroup.add(cloud);
+    fogNoiseUniforms.push(cloud.material.uniforms);
+  }
+  fogNoiseGroup.visible = weather === "fog";
+  scene.add(fogNoiseGroup);
+}
+function updateProceduralFog(time) {
+  if (!fogNoiseGroup || !player) return;
+  fogNoiseGroup.visible = weather === "fog";
+  if (!fogNoiseGroup.visible) return;
+  fogNoiseUniforms.forEach(u => { u.uTime.value = time * 0.001; });
+  fogNoiseGroup.children.forEach(cloud => {
+    cloud.position.copy(player.position).add(cloud.userData.offset);
+    cloud.quaternion.copy(camera.quaternion);
+  });
+}
 function setWeather(mode) {
   weather = mode; if (!scene) return;
-  if (mode === "fog") { scene.fog = new THREE.FogExp2(0x8996b0, .0045); rainPoints.visible = false; }
-  else if (mode === "rain") { scene.fog = new THREE.FogExp2(0x111d2a, .0022); rainPoints.visible = true; }
-  else { scene.fog = new THREE.FogExp2(0x07101d, .00165); rainPoints.visible = false; }
+  if (mode === "fog") { scene.fog = new THREE.FogExp2(0x8996b0, .0034); rainPoints.visible = false; if (fogNoiseGroup) fogNoiseGroup.visible = true; }
+  else if (mode === "rain") { scene.fog = new THREE.FogExp2(0x111d2a, .0022); rainPoints.visible = true; if (fogNoiseGroup) fogNoiseGroup.visible = false; }
+  else { scene.fog = new THREE.FogExp2(0x07101d, .00165); rainPoints.visible = false; if (fogNoiseGroup) fogNoiseGroup.visible = false; }
   announce(mode === "rain" ? "LLUVIA ACTIVADA" : mode === "fog" ? "NIEBLA ACTIVADA" : "CIELO DESPEJADO");
 }
 function material(color, roughness = .8, metalness = .08, extra = {}) { return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }); }
@@ -396,7 +472,7 @@ function openWorld(){
        if(leatherMaps){PBR.applyPbrMaps(player.userData.seatMat,{normalMap:leatherMaps.normalMap,roughnessMap:leatherMaps.roughnessMap,bumpMap:leatherMaps.bumpMap,bumpScale:.022});player.userData.seatMat.normalScale?.set(.2,.2);}
      });
     for(let i=0;i<10;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3],mesh=createCar(colors[i%colors.length],true);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
-    clock=new THREE.Clock();setWeather("clear");updateWorldLighting(0);
+    clock=new THREE.Clock();createProceduralFog();setWeather("clear");updateWorldLighting(0);
     resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.5:1.15;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q==="high"&&window.innerWidth>850;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
     window.addEventListener("resize",resizeHandler);window.addEventListener("keydown",keyDown);window.addEventListener("keyup",keyUp);
     window.NAAudio?.startMusic();window.NAAudio?.startEngine();announce("MUNDO ABIERTO · EXPLORA NIGHT CITY");window.dispatchEvent(new Event("na:world-loaded"));raf=requestAnimationFrame(loop);
@@ -404,14 +480,14 @@ function openWorld(){
 }
 function loop(t){
   if(!active||!renderer)return;raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.045);
-  if(!paused){updatePlayer(dt);updateTraffic(dt);updateWorldLighting(dt);updateRain(dt);updateCamera(dt);if(player.userData.lamps)player.userData.lamps.forEach(l=>l.intensity=headlights?3.2:0);updateUI(t);}
+  if(!paused){updatePlayer(dt);updateTraffic(dt);updateWorldLighting(dt);updateRain(dt);updateCamera(dt);updateProceduralFog(t);if(player.userData.lamps)player.userData.lamps.forEach(l=>l.intensity=headlights?3.2:0);updateUI(t);}
   renderer.render(scene,camera);
 }
 function close(){
   if(!active)return;window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();active=false;paused=false;cancelAnimationFrame(raf);
   window.removeEventListener("resize",resizeHandler);window.removeEventListener("keydown",keyDown);window.removeEventListener("keyup",keyUp);
   if(renderer){renderer.dispose();scene?.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map&&!m.map.userData?.sharedPbr)m.map.dispose();m.dispose();});}});}
-  root?.remove();document.getElementById("na-openworld-style")?.remove();root=renderer=scene=camera=player=rainPoints=null;traffic=[];buildings=[];buildingBounds.length=0;held=Object.create(null);
+  root?.remove();document.getElementById("na-openworld-style")?.remove();fogNoiseGroup?.traverse(obj=>{obj.geometry?.dispose();if(obj.material)obj.material.dispose();});fogNoiseGroup=null;fogNoiseUniforms=[];root=renderer=scene=camera=player=rainPoints=null;traffic=[];buildings=[];buildingBounds.length=0;held=Object.create(null);
 }
 
 window.addEventListener("na:graphics", event => {
