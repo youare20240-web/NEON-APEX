@@ -25,7 +25,7 @@
   const V = T.Vector3;
   scene = new T.Scene();
   scene.background = new T.Color(0x71d8ed);
-  scene.fog = new T.Fog(0x71d8ed, 150, 440);
+  scene.fog = new T.FogExp2(0x71d8ed, 0.0026);
   camera = new T.PerspectiveCamera(66, 1, .1, 1200);
   camera.position.set(0, 10, -18);
   const cameraRay = new T.Raycaster();
@@ -181,8 +181,9 @@
     scene.background.copy(sunsetSky);
     scene.fog.color.setHex(activeTheme.fog);
     if(activeTrack!=="neon")scene.fog.color.lerp(new T.Color(0xe4a078),.22);
-    scene.fog.near = activeTrack === "neon" ? 90 : 140;
-    scene.fog.far = activeTrack === "neon" ? 350 : 470;
+    // Exponential depth fog fades distant scenery gradually instead of ending at a hard horizon.
+    const fogDensity = { neon: 0.0038, jungle: 0.0031, temple: 0.0028, volcano: 0.0025, mountain: 0.0022, beach: 0.0019, future: 0.0024 }[activeTrack] || 0.0026;
+    scene.fog.density = fogDensity;
 
     const trackBuildGroup=trackGroup;
     const groundMat=material(activeTheme.ground,.985,.005);
