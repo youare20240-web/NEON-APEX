@@ -48,15 +48,28 @@ The project is static and can be served locally or published with GitHub Pages. 
 
 The tracks use original procedural meshes and themed scenery rather than copied game assets. The environments include tropical vegetation, temple structures, beach scenery, volcanic rock and lava, city buildings, neon arches, mountain formations, ramps, hazards and shortcut gates.
 
+## Real PBR surface materials
+
+The garage, hero kart, race tracks and Night City now request photo-scanned PBR maps (base color where appropriate, tangent-space normal and roughness) from Poly Haven. The texture loader uses 1K maps on low graphics settings and 2K maps otherwise, loads asynchronously, and leaves the existing material fallback intact if a remote map cannot be reached.
+
+- Asphalt 01 for race roads, the garage floor and Night City streets: https://polyhaven.com/a/asphalt_01
+- Rubber Tiles for rubber normal / roughness detail on kart tyres: https://polyhaven.com/a/rubber_tiles
+- Playground Sand for beach circuit terrain: https://polyhaven.com/a/playground_sand
+- Forest Ground 01 for jungle, temple and mountain terrain: https://polyhaven.com/a/forrest_ground_01
+- Leather Red 02 for seat upholstery normal / roughness detail: https://polyhaven.com/a/leather_red_02
+
+These Poly Haven materials are listed as CC0 on their asset pages. The game still uses original Three.js meshes; surface maps add material detail rather than replacing 3D geometry with images. The browser needs an internet connection to retrieve the maps.
+
 ## Project files
 
 - index.html — responsive game portal, cinematic hero, garage UI, kart and pilot selection, settings, race HUD and result UI.
-- hero-kart-3d.js — animated Three.js kart hero with a procedural 3D driver, lighting, particles and a 360° showcase camera.
+- hero-kart-3d.js — animated Three.js kart hero with a procedural 3D driver, lighting, particles, real PBR material maps and a 360° showcase camera.
 - kart-ui-pro.js — interactive circuit preview cards and PLAY NOW / garage navigation.
-- kart-race.js — Three.js racing world, karts, AI, handling, track construction, pickups, lap logic and race modes.
-- garage-3d.js — enlarged interactive 3D kart preview with orbit camera, pilot, wheels, shadows and live paint / wheel / body customization.
-- open-world.js — Night City free-drive mode, now using the selected kart and pilot style.
+- kart-race.js — Three.js racing world, karts, AI, handling, PBR asphalt / sand / forest surfaces, tyre and seat materials, track construction, pickups, lap logic and race modes.
+- garage-3d.js — enlarged interactive 3D kart preview with orbit camera, pilot, wheels, PBR tyre / leather / floor detail, shadows and live paint / wheel / body customization.
+- open-world.js — Night City free-drive mode, now using the selected kart and pilot style, with PBR tarmac on city ground and roads.
 - kart-audio.js — procedural Web Audio engine, synthesized ambience and gameplay sound effects.
+- pbr-textures.js — shared asynchronous loader and cache for CC0 photo-scanned PBR surface maps.
 - ui-pro.js — navigation, settings, local driver profile, dialogs, loading and notifications.
 
 ## Honest scope
