@@ -176,14 +176,14 @@
     scene.fog.far = activeTrack === "neon" ? 350 : 470;
 
     const trackBuildGroup=trackGroup;
-    const groundMat=material(activeTheme.ground,1);
+    const groundMat=material(activeTheme.ground,.985,.005);
     const ground = addMesh(trackGroup,new T.PlaneGeometry(1100,1100),groundMat,0,-5,0);
     ground.rotation.x = -Math.PI/2;
     const terrainKey=activeTrack==="beach"?"sand":(["jungle","temple","mountain"].includes(activeTrack)?"forest":"asphalt");
     const terrainTint={jungle:0xc8d7b4,temple:0xb9a98b,beach:0xf8e6c6,volcano:0x80727a,future:0x9caabd,neon:0x77769b,mountain:0xb9c9b0}[activeTrack];
     PBR.loadPbrMaps(T,terrainKey,72,72,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
       if(trackGroup!==trackBuildGroup)return;
-      PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(terrainTint);
+      PBR.applyPbrMaps(groundMat,maps);groundMat.roughness=.985;groundMat.metalness=.005;groundMat.color.setHex(terrainTint);
     });
     if (activeTrack === "beach") {
       const sea = addMesh(trackGroup,new T.PlaneGeometry(600,600),material(activeTheme.water,.35,.08,{roughness:.24}),235,-3.8,20);
@@ -212,12 +212,13 @@
     roadGeo.setAttribute("position",new T.Float32BufferAttribute(verts,3));
     roadGeo.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
     roadGeo.setIndex(indices); roadGeo.computeVertexNormals();
-    const roadMat=material(activeTheme.road,.84,.05);
+    const roadMat=material(activeTheme.road,.965,.015);
     const road=addMesh(trackGroup,roadGeo,roadMat);
     road.receiveShadow=true;
     PBR.loadPbrMaps(T,"asphalt",1,1,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
       if(trackGroup!==trackBuildGroup){Object.values(maps).forEach(t=>t?.dispose?.());return;}
       PBR.applyPbrMaps(roadMat,maps);
+      roadMat.roughness=.96;roadMat.metalness=.01;
       roadMat.color.setHex(activeTrack==="neon"?0xa8a5c7:0xd5d9de);
     });
     const edgeMat=material(activeTheme.glow,.32,.25,{emissive:activeTheme.glow,emissiveIntensity:activeTrack==="neon"?1.5:.34});
@@ -372,9 +373,9 @@
 
   function createKart(index, pilotIndex, isPlayer) {
     const data=kartData[index%kartData.length],group=new T.Group();
-    const bodyMat=material(isPlayer?getPaint():data.body,.28,.3,{metalness:.35});
-    const accentMat=material(isPlayer?getTrim():data.trim,.3,.35,{emissive:isPlayer?getTrim():data.trim,emissiveIntensity:.12});
-    const darkMat=material(0x202431,.78,.12),rubber=material(0x171923,.96),rimMat=material(getWheelColor(),.24,.72,{metalness:.72}),seatMat=material(0x121827,.58,.12);
+    const bodyMat=new T.MeshPhysicalMaterial({color:isPlayer?getPaint():data.body,roughness:.19,metalness:.58,clearcoat:1,clearcoatRoughness:.075});
+    const accentMat=new T.MeshPhysicalMaterial({color:isPlayer?getTrim():data.trim,roughness:.22,metalness:.68,clearcoat:.78,clearcoatRoughness:.12,emissive:isPlayer?getTrim():data.trim,emissiveIntensity:.1});
+    const darkMat=material(0x202431,.82,.08),rubber=material(0x101116,.985,.005),rimMat=new T.MeshPhysicalMaterial({color:getWheelColor(),roughness:.135,metalness:.94,clearcoat:.55,clearcoatRoughness:.1}),seatMat=new T.MeshPhysicalMaterial({color:0x121827,roughness:.86,metalness:.02,clearcoat:.08,clearcoatRoughness:.75});
     const w=data.width,l=data.length;
     addMesh(group,new T.BoxGeometry(w,.58,l),bodyMat,0,.76,0);
     const nose=addMesh(group,new T.BoxGeometry(w*.82,.29,.88),bodyMat,0,.69,l*.43);
