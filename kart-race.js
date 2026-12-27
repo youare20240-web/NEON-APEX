@@ -903,7 +903,7 @@
   function finishRace(){
     running=false;gameOver=true;cancelAnimationFrame(raf);
     const final=formatTime(elapsed),old=Number(localStorage.getItem("na-kart-best")||0);
-    if(!old||elapsed<old){bestLap=elapsed;localStorage.setItem("na-kart-best",String(elapsed));localStorage.setItem("na-best",String(elapsed));}
+    if(!old||elapsed<old){localStorage.setItem("na-kart-best",String(elapsed));localStorage.setItem("na-best",String(elapsed));}
     const wins=Number(localStorage.getItem("na-wins")||0);
     localStorage.setItem("na-races",String(Number(localStorage.getItem("na-races")||0)+1));
     if(playerPos===1)localStorage.setItem("na-wins",String(wins+1));
