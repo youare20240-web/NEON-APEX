@@ -6,10 +6,11 @@
   const canvas = $("game");
   if (!canvas) return;
 
-  let T, PBR, renderer, scene, camera, clock;
+  let T, PBR, BODY, renderer, scene, camera, clock;
   try {
     T = await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
     PBR = await import("./pbr-textures.js");
+    BODY = await import("./kart-body.js");
     renderer = new T.WebGLRenderer({ canvas, antialias: window.innerWidth>850, powerPreference: "high-performance" });
   } catch (error) {
     console.error("NEON APEX 3D engine could not start:", error);
@@ -418,15 +419,12 @@
     const accentMat=new T.MeshPhysicalMaterial({color:isPlayer?getTrim():data.trim,roughness:.22,metalness:.68,clearcoat:.78,clearcoatRoughness:.12,emissive:isPlayer?getTrim():data.trim,emissiveIntensity:.1});
     const darkMat=material(0x202431,.82,.08),rubber=material(0x101116,.985,.005),rimMat=new T.MeshPhysicalMaterial({color:getWheelColor(),roughness:.135,metalness:.94,clearcoat:.55,clearcoatRoughness:.1}),seatMat=new T.MeshPhysicalMaterial({color:0x121827,roughness:.86,metalness:.02,clearcoat:.08,clearcoatRoughness:.75});
     const w=data.width,l=data.length;
-    addMesh(group,new T.BoxGeometry(w,.58,l),bodyMat,0,.76,0);
-    const nose=addMesh(group,new T.BoxGeometry(w*.82,.29,.88),bodyMat,0,.69,l*.43);
-    nose.rotation.x=-.12;
-    addMesh(group,new T.BoxGeometry(w*1.16,.19,.28),accentMat,0,.43,l*.52);
-    addMesh(group,new T.BoxGeometry(w*.9,.2,.26),darkMat,0,.38,-l*.52);
-    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),seatMat,0,1.08,-.18);
-    addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,-w*.45,.63,-.04);addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,w*.45,.63,-.04);
-    addMesh(group,new T.BoxGeometry(w*.94,.1,.22),darkMat,0,.52,-l*.44);
-    addMesh(group,new T.BoxGeometry(w*.54,.5,.18),seatMat,0,1.29,-.46);
+    const frontLampMat=material(0xeaffff,.2,.12,{emissive:0xb8f7ff,emissiveIntensity:1.65});
+    const rearLampMat=material(0xff426a,.24,.05,{emissive:0xff123d,emissiveIntensity:1.35});
+    const bodyGroup=BODY.createKartBody(T,{width:w,length:l,index:index%12,bodyMat,accentMat,darkMat,lampMat:frontLampMat,rearLampMat});
+    group.add(bodyGroup);
+    const seat=addMesh(group,new T.CapsuleGeometry(.34,.48,4,10),seatMat,0,.99,-.22);seat.scale.set(1,.78,1.08);
+    const seatBack=addMesh(group,new T.CapsuleGeometry(.3,.42,4,10),seatMat,0,1.15,-.49);seatBack.scale.set(1,.82,.42);
     const driver=new T.Group();group.add(driver);
     const pilot=pilots[(isPlayer?getPilot():pilotIndex)%pilots.length];
     const suitMat=material(pilot.suit,.62,.12),helmetMat=new T.MeshPhysicalMaterial({color:pilot.helmet,roughness:.2,metalness:.34,clearcoat:1,clearcoatRoughness:.1});
@@ -450,13 +448,17 @@
       const hub=addMesh(wg,new T.CylinderGeometry(.12,.12,.4,12),accentMat);hub.rotation.z=Math.PI/2;
       wheelGroup.push(wg);
     }
-    const spoiler=addMesh(group,new T.BoxGeometry(w*.95,.13,.42),accentMat,0,1.22,-l*.49);
-    if(isPlayer){const pattern=$("kartPattern")?.value||"stripe";if(pattern==="classic")spoiler.visible=false;if(pattern==="wing")spoiler.scale.x=1.45;if(pattern==="stripe")addMesh(group,new T.BoxGeometry(w*.22,.075,l*.63),accentMat,0,1.07,.05);}
-    addMesh(group,new T.BoxGeometry(.14,.46,.13),darkMat,-w*.31,1.03,-l*.48);
-    addMesh(group,new T.BoxGeometry(.14,.46,.13),darkMat,w*.31,1.03,-l*.48);
-    for(const x of [-w*.3,w*.3]){
-      addMesh(group,new T.BoxGeometry(.28,.13,.07),material(0xffffff,.25,.05,{emissive:0xffffff,emissiveIntensity:1.1}),x,.82,l*.51);
-      addMesh(group,new T.BoxGeometry(.24,.12,.07),material(0xff426a,.25,.05,{emissive:0xff123d,emissiveIntensity:.9}),x,.72,-l*.51);
+    const spoiler=bodyGroup.userData.rearWing;
+    if(isPlayer){
+      const pattern=$("kartPattern")?.value||"stripe";
+      if(pattern==="classic")spoiler.visible=false;
+      if(pattern==="wing")spoiler.scale.x=1.14;
+      if(pattern==="stripe")for(const side of [-1,1]){
+        const stripeCurve=new T.CatmullRomCurve3([
+          new T.Vector3(side*w*.105,.79,l*.1),new T.Vector3(side*w*.14,.815,l*.27),new T.Vector3(side*w*.18,.77,l*.48)
+        ]);
+        addMesh(group,new T.TubeGeometry(stripeCurve,16,.018,5,false),accentMat);
+      }
     }
     const flames=[];
     for(const x of [-.42,.42]){
@@ -470,7 +472,7 @@
       const shieldHalo=addMesh(group,new T.SphereGeometry(1.48,20,16),new T.MeshBasicMaterial({color:0x32dfff,transparent:true,opacity:.075,side:T.DoubleSide}));
       shieldHalo.position.y=1.35;shieldHalo.visible=false;shieldFx.userData.halo=shieldHalo;
     }
-    group.userData.wheels=wheelGroup;group.userData.driver=driver;group.userData.flames=flames;group.userData.bodyMat=bodyMat;group.userData.rubberMat=rubber;group.userData.seatMat=seatMat;group.userData.isPlayer=isPlayer;group.userData.shieldFx=shieldFx;
+    group.userData.wheels=wheelGroup;group.userData.driver=driver;group.userData.flames=flames;group.userData.bodyGroup=bodyGroup;group.userData.bodyMat=bodyMat;group.userData.rubberMat=rubber;group.userData.seatMat=seatMat;group.userData.isPlayer=isPlayer;group.userData.shieldFx=shieldFx;
     group.userData.baseY=.0;group.userData.name=data.name;
     return group;
   }
