@@ -73,7 +73,7 @@
     // Lobby and race previews use the same body profile as the selected kart.
     const heroSize=BODY.getKartBodySize(selectedKartIndex);
     const heroBody=BODY.createKartBody(THREE,{
-      width:heroSize.width,length:heroSize.length,index:selectedKartIndex,wheelRadius:.48,wheelBase:heroSize.length*.34,bodyMat,accentMat:trimMat,darkMat:dark,
+      width:heroSize.width,length:heroSize.length,index:selectedKartIndex,wheelRadius:.53,wheelBase:heroSize.length*.34,bodyMat,accentMat:trimMat,darkMat:dark,
       lampMat:mat(0xe9ffff,.18,.08,{emissive:0x55eaff,emissiveIntensity:1.8}),
       rearLampMat:mat(0xff5979,.22,.06,{emissive:0xff1748,emissiveIntensity:1.6})
     });
@@ -93,11 +93,11 @@
     const wheelGroups=[];
     const treadMat=mat(0x10131b,.98,.02),hubMat=mat(0x172b42,.22,.82,{emissive:0x123b59,emissiveIntensity:.3});
     // The shared body provides sculpted sidepods and rounded wheel-arch lips.
-    for(const x of [-1.12,1.12])for(const z of [-heroSize.length*.34,heroSize.length*.34]){
+    for(const x of [-heroSize.width*.58,heroSize.width*.58])for(const z of [-heroSize.length*.34,heroSize.length*.34]){
       const group=new Group();group.position.set(x,.47,z);kart.add(group);
-      const tire=cyl(group,.48,.48,.34,0,0,0,rubber,32);tire.rotation.z=Math.PI/2;
-      const disc=cyl(group,.29,.29,.36,0,0,0,rim,28);disc.rotation.z=Math.PI/2;
-      const hub=cyl(group,.11,.11,.38,0,0,0,hubMat,18);hub.rotation.z=Math.PI/2;
+      const tire=cyl(group,.53,.53,.36,0,0,0,rubber,32);tire.rotation.z=Math.PI/2;
+      const disc=cyl(group,.29,.29,.385,0,0,0,rim,28);disc.rotation.z=Math.PI/2;
+      const hub=cyl(group,.12,.12,.4,0,0,0,hubMat,18);hub.rotation.z=Math.PI/2;
       const wheelFaceSide=Math.sign(x);
       const lip=new Mesh(new TorusGeometry(.255,.022,7,28),rim);lip.rotation.y=Math.PI/2;lip.position.x=wheelFaceSide*.17;group.add(lip);
       const spokeGeo=new CylinderGeometry(.022,.03,.235,8);
@@ -105,7 +105,7 @@
         const a=n*Math.PI*2/5,spoke=new Mesh(spokeGeo,hubMat);
         spoke.position.set(wheelFaceSide*.17,Math.cos(a)*.125,Math.sin(a)*.125);spoke.rotation.x=a;group.add(spoke);
       }
-      for(let n=0;n<8;n++){const tread=box(group,.36,.07,.11,0,0,0,treadMat);const a=n*Math.PI/4;tread.position.set(Math.cos(a)*.455,Math.sin(a)*.455,0);tread.rotation.z=a;}
+      for(let n=0;n<8;n++){const tread=box(group,.36,.07,.11,0,0,0,treadMat);const a=n*Math.PI/4;tread.position.set(Math.cos(a)*.505,Math.sin(a)*.505,0);tread.rotation.z=a;}
       wheelGroups.push(group);
     }
     // Steering stays interactive; lamps, mirrors, diffuser and wing live on heroBody.
