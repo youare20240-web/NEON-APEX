@@ -1,8 +1,9 @@
 // NEON APEX — interactive 3D garage preview
 Promise.all([
   import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js"),
-  import("./pbr-textures.js")
-]).then(([THREE, PBR]) => {
+  import("./pbr-textures.js"),
+  import("./kart-body.js")
+]).then(([THREE, PBR, BODY]) => {
     const { Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Mesh, BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry, SphereGeometry, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, Vector3, SRGBColorSpace, PCFSoftShadowMap } = THREE;
     const preview = document.getElementById("preview");
     const canvas = document.getElementById("garage3d");
@@ -120,14 +121,23 @@ Promise.all([
       return mesh;
     }
 
-    // Stylized original sport body built from 3D geometry, not a flat image.
-    const chassis = addBox(car, 0, .62, 0, 1.82, .38, 2.95, bodyMaterial);
-    const nose = addBox(car, 0, .67, 1.34, 1.76, .28, .72, bodyMaterial);
-    nose.rotation.x = -.06;
-    addBox(car, 0, .95, -.33, 1.02, .38, .92, accentMaterial);
-    addBox(car, 0, 1.12, -.83, .96, .72, .2, accentMaterial);
-    addBox(car, 0, .39, 1.66, 2.05, .16, .22, accentMaterial);
-    addBox(car, 0, .38, -1.54, 1.95, .18, .2, accentMaterial);
+    let bodyGroup = null, spoiler = null;
+    function setBodyVariant(index) {
+      if (bodyGroup) {
+        car.remove(bodyGroup);
+        bodyGroup.traverse(object => { if (object.geometry) object.geometry.dispose(); });
+      }
+      bodyGroup = BODY.createKartBody(THREE, {
+        width: 1.98, length: 3.12, index,
+        bodyMat: bodyMaterial, accentMat: rimMaterial, darkMat: accentMaterial,
+        lampMat: lampMaterial, rearLampMat: rearLampMaterial
+      });
+      car.add(bodyGroup);
+      spoiler = bodyGroup.userData.rearWing;
+    }
+    setBodyVariant(0);
+
+    // Keep the open cockpit, driver and existing animated steering components.
     const pilotSuitMaterial = new MeshStandardMaterial({color:0x7b5bff,roughness:.7,metalness:.05});
     addBox(car,0,1.1,-.38,.72,.72,.58,pilotSuitMaterial);
     const leftArm=addBox(car,-.42,1.18,.03,.22,.48,.24,pilotSuitMaterial);leftArm.rotation.z=-.38;
@@ -207,8 +217,7 @@ Promise.all([
       sideGlow.position.set(x * 1.65, .43, 0);
       car.add(sideGlow);
     }
-    const spoiler = new Group();
-    car.add(spoiler);
+    // The rear aerofoil is part of the shared sculpted body and remains customizable.
     const decals=new Group();car.add(decals);
     addBox(decals,-.58,.82,.12,.075,.035,2.2,decalMaterial);
     addBox(decals,.58,.82,.12,.075,.035,2.2,decalMaterial);
@@ -292,6 +301,7 @@ Promise.all([
       const scales=[[.95,.96,.94],[1.08,1.02,1.08],[.92,.94,.9],[1.02,1,1.06],[1.02,1.03,.95],[1.1,1.02,1.1],[.96,1,.93],[1.04,1.02,1.03],[1,.98,1.05],[.91,.92,.9],[1.12,1.02,1.1],[1.05,1.04,1.08]];
       car.scale.set(...(scales[variant]||scales[0]));
       car.rotation.z=[0,.012,-.018,.016,0,-.012,.02,-.01,0,.018,-.012,0][variant]||0;
+      setBodyVariant(variant);
       syncCustomization();
       car.scale.multiplyScalar(1.035);
     }
