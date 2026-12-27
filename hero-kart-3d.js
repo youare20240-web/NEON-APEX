@@ -73,7 +73,7 @@
     // Lobby and race previews use the same body profile as the selected kart.
     const heroSize=BODY.getKartBodySize(selectedKartIndex);
     const heroBody=BODY.createKartBody(THREE,{
-      width:heroSize.width,length:heroSize.length,index:selectedKartIndex,bodyMat,accentMat:trimMat,darkMat:dark,
+      width:heroSize.width,length:heroSize.length,index:selectedKartIndex,wheelRadius:.48,wheelBase:heroSize.length*.34,bodyMat,accentMat:trimMat,darkMat:dark,
       lampMat:mat(0xe9ffff,.18,.08,{emissive:0x55eaff,emissiveIntensity:1.8}),
       rearLampMat:mat(0xff5979,.22,.06,{emissive:0xff1748,emissiveIntensity:1.6})
     });
@@ -93,7 +93,7 @@
     const wheelGroups=[];
     const treadMat=mat(0x10131b,.98,.02),hubMat=mat(0x172b42,.22,.82,{emissive:0x123b59,emissiveIntensity:.3});
     // The shared body provides sculpted sidepods and rounded wheel-arch lips.
-    for(const x of [-1.12,1.12])for(const z of [-1.08,1.2]){
+    for(const x of [-1.12,1.12])for(const z of [-heroSize.length*.34,heroSize.length*.34]){
       const group=new Group();group.position.set(x,.47,z);kart.add(group);
       const tire=cyl(group,.48,.48,.34,0,0,0,rubber,32);tire.rotation.z=Math.PI/2;
       const disc=cyl(group,.29,.29,.36,0,0,0,rim,28);disc.rotation.z=Math.PI/2;
