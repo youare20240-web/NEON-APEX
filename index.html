@@ -742,6 +742,54 @@ body[data-na-screen="shop"] .world-entry,body[data-na-screen="events"] .world-en
 .app-header.lobby-header{display:none!important}
 #menu{inset:0!important;height:100dvh!important}
 @media(max-width:760px){:root{--lobby-header:0px}#menu{height:100dvh!important}}
+
+/* INTRO REDESIGN — pure black, centered wordmark only */
+#intro.cinematic{
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:#000!important;background-image:none!important;
+  opacity:1;transform:none;isolation:isolate;
+}
+#intro.cinematic::before,#intro.cinematic::after{content:none!important;display:none!important}
+#intro.cinematic .cinema-city,
+#intro.cinematic .cinema-top,
+#intro.cinematic .cinema-bottom{display:none!important}
+#intro.cinematic .cinema-center{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  transform:none!important;
+}
+#intro.cinematic .cinema-center>*:not(.cinema-logo){display:none!important}
+#intro.cinematic .cinema-logo{
+  position:relative!important;display:block!important;visibility:visible!important;
+  margin:0!important;padding:0!important;left:auto!important;top:auto!important;
+  width:max-content!important;max-width:92vw!important;
+  transform:none!important;opacity:0;
+  color:#f7fcff!important;
+  font-family:'Barlow Condensed',Impact,sans-serif!important;
+  font-size:clamp(54px,10vw,132px)!important;
+  font-weight:900!important;line-height:1!important;letter-spacing:clamp(2px,.55vw,8px)!important;
+  text-align:center!important;white-space:nowrap!important;
+  text-shadow:0 0 8px #c5f8ff55,0 0 22px #00dfff35,0 0 48px #00bfff20!important;
+  animation:introWordmarkFade 1.35s ease-out .12s forwards!important;
+}
+#intro.cinematic .cinema-logo span{color:#f7fcff!important}
+#intro.cinematic .cinema-logo b{color:#7ceaff!important}
+#intro.cinematic .cinema-logo .logo-sweep{display:none!important}
+#intro.cinematic.cinematic-run .cinema-logo{animation:introWordmarkFade 1.35s ease-out .12s forwards!important}
+#intro.cinematic.hide{opacity:0!important;transform:none!important;pointer-events:none!important;transition:opacity .85s ease!important}
+@keyframes introWordmarkFade{from{opacity:0}to{opacity:1}}
+@media(max-width:600px){
+  #intro.cinematic .cinema-logo{font-size:clamp(46px,12vw,76px)!important;letter-spacing:2px!important}
+}
+@media(min-width:601px) and (max-width:1024px){
+  #intro.cinematic .cinema-logo{font-size:clamp(68px,10vw,108px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #intro.cinematic .cinema-logo{animation:none!important;opacity:1!important}
+}
+
 </style>
 <link rel="stylesheet" href="./premium-shapes.css">
 <link rel="stylesheet" href="./soft-shadows.css">
