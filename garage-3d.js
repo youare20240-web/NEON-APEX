@@ -1,6 +1,9 @@
 // NEON APEX — interactive 3D garage preview
-import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
-  .then(({ Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Mesh, BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry, SphereGeometry, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, Vector3, SRGBColorSpace, PCFSoftShadowMap }) => {
+Promise.all([
+  import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js"),
+  import("./pbr-textures.js")
+]).then(([THREE, PBR]) => {
+    const { Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Mesh, BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry, SphereGeometry, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, Vector3, SRGBColorSpace, PCFSoftShadowMap } = THREE;
     const preview = document.getElementById("preview");
     const canvas = document.getElementById("garage3d");
     if (!preview || !canvas) return;
@@ -151,6 +154,21 @@ import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js")
     // Sculpted kart details: bucket seat, side pods, exposed suspension and tread blocks.
     const seatMat=new MeshPhysicalMaterial({color:0x101827,roughness:.48,metalness:.18,clearcoat:.65});
     const rubberDetail=new MeshStandardMaterial({color:0x0b0d12,roughness:.98});
+    const maxAniso=renderer.capabilities.getMaxAnisotropy();
+    PBR.loadPbrMaps(THREE,"rubber",2,1,maxAniso).then(maps=>{
+      if(maps.normalMap){tireMaterial.normalMap=maps.normalMap;tireMaterial.normalScale.set(.12,.12);}
+      if(maps.roughnessMap)tireMaterial.roughnessMap=maps.roughnessMap;
+      tireMaterial.needsUpdate=true;
+    });
+    PBR.loadPbrMaps(THREE,"leather",2,2,maxAniso).then(maps=>{
+      if(maps.normalMap){seatMat.normalMap=maps.normalMap;seatMat.normalScale.set(.16,.16);}
+      if(maps.roughnessMap)seatMat.roughnessMap=maps.roughnessMap;
+      seatMat.needsUpdate=true;
+    });
+    PBR.loadPbrMaps(THREE,"asphalt",5,5,maxAniso).then(maps=>{
+      PBR.applyPbrMaps(ground.material,maps);
+      ground.material.color.setHex(0x7d8c9e);
+    });
     addBox(car,0,.91,-.56,.82,.16,.9,seatMat);
     addBox(car,0,1.15,-.93,.78,.62,.18,seatMat);
     addBox(car,-.93,.55,-.02,.18,.2,2.25,accentMaterial);
