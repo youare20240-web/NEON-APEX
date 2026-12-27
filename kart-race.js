@@ -6,9 +6,10 @@
   const canvas = $("game");
   if (!canvas) return;
 
-  let T, renderer, scene, camera, clock;
+  let T, PBR, renderer, scene, camera, clock;
   try {
     T = await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
+    PBR = await import("./pbr-textures.js");
     renderer = new T.WebGLRenderer({ canvas, antialias: window.innerWidth>850, powerPreference: "high-performance" });
   } catch (error) {
     console.error("NEON APEX 3D engine could not start:", error);
@@ -111,6 +112,23 @@
     parent.add(mesh);
     return mesh;
   };
+  let sharedRubberMaps=null, sharedLeatherMaps=null;
+  function applyKartSurfaceMaps(){
+    const karts=[player,...racers.map(r=>r.mesh)].filter(Boolean);
+    for(const kart of karts){
+      if(sharedRubberMaps&&kart.userData.rubberMat){
+        PBR.applyPbrMaps(kart.userData.rubberMat,{normalMap:sharedRubberMaps.normalMap,roughnessMap:sharedRubberMaps.roughnessMap});
+        kart.userData.rubberMat.normalScale?.set(.1,.1);
+      }
+      if(sharedLeatherMaps&&kart.userData.seatMat){
+        PBR.applyPbrMaps(kart.userData.seatMat,{normalMap:sharedLeatherMaps.normalMap,roughnessMap:sharedLeatherMaps.roughnessMap});
+        kart.userData.seatMat.normalScale?.set(.14,.14);
+      }
+    }
+  }
+  const maxKartAniso=renderer.capabilities.getMaxAnisotropy();
+  PBR.loadPbrMaps(T,"rubber",2,1,maxKartAniso).then(m=>{sharedRubberMaps=m;applyKartSurfaceMaps();});
+  PBR.loadPbrMaps(T,"leather",2,2,maxKartAniso).then(m=>{sharedLeatherMaps=m;applyKartSurfaceMaps();});
   const headingOf = tangent => Math.atan2(tangent.x,tangent.z);
   function pointOnTrack(progress, laneOffset=0) {
     const t = ((progress % trackLength) + trackLength) % trackLength / trackLength;
@@ -157,8 +175,16 @@
     scene.fog.near = activeTrack === "neon" ? 90 : 140;
     scene.fog.far = activeTrack === "neon" ? 350 : 470;
 
-    const ground = addMesh(trackGroup,new T.PlaneGeometry(1100,1100),material(activeTheme.ground,1),0,-5,0);
+    const trackBuildGroup=trackGroup;
+    const groundMat=material(activeTheme.ground,1);
+    const ground = addMesh(trackGroup,new T.PlaneGeometry(1100,1100),groundMat,0,-5,0);
     ground.rotation.x = -Math.PI/2;
+    const terrainKey=activeTrack==="beach"?"sand":(["jungle","temple","mountain"].includes(activeTrack)?"forest":"asphalt");
+    const terrainTint={jungle:0xc8d7b4,temple:0xb9a98b,beach:0xf8e6c6,volcano:0x80727a,future:0x9caabd,neon:0x77769b,mountain:0xb9c9b0}[activeTrack];
+    PBR.loadPbrMaps(T,terrainKey,72,72,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
+      if(trackGroup!==trackBuildGroup){Object.values(maps).forEach(t=>t?.dispose?.());return;}
+      PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(terrainTint);
+    });
     if (activeTrack === "beach") {
       const sea = addMesh(trackGroup,new T.PlaneGeometry(600,600),material(activeTheme.water,.35,.08,{roughness:.24}),235,-3.8,20);
       sea.rotation.x = -Math.PI/2;
@@ -186,8 +212,14 @@
     roadGeo.setAttribute("position",new T.Float32BufferAttribute(verts,3));
     roadGeo.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
     roadGeo.setIndex(indices); roadGeo.computeVertexNormals();
-    const road=addMesh(trackGroup,roadGeo,material(activeTheme.road,.84,.05));
+    const roadMat=material(activeTheme.road,.84,.05);
+    const road=addMesh(trackGroup,roadGeo,roadMat);
     road.receiveShadow=true;
+    PBR.loadPbrMaps(T,"asphalt",1,1,renderer.capabilities.getMaxAnisotropy()).then(maps=>{
+      if(trackGroup!==trackBuildGroup){Object.values(maps).forEach(t=>t?.dispose?.());return;}
+      PBR.applyPbrMaps(roadMat,maps);
+      roadMat.color.setHex(activeTrack==="neon"?0xa8a5c7:0xd5d9de);
+    });
     const edgeMat=material(activeTheme.glow,.32,.25,{emissive:activeTheme.glow,emissiveIntensity:activeTrack==="neon"?1.5:.34});
     const edgeLeft=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(leftPts),steps, .22, 7, false),edgeMat);
     const edgeRight=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rightPts),steps, .22, 7, false),edgeMat);
@@ -342,17 +374,17 @@
     const data=kartData[index%kartData.length],group=new T.Group();
     const bodyMat=material(isPlayer?getPaint():data.body,.28,.3,{metalness:.35});
     const accentMat=material(isPlayer?getTrim():data.trim,.3,.35,{emissive:isPlayer?getTrim():data.trim,emissiveIntensity:.12});
-    const darkMat=material(0x202431,.78,.12),rubber=material(0x171923,.96),rimMat=material(getWheelColor(),.24,.72,{metalness:.72});
+    const darkMat=material(0x202431,.78,.12),rubber=material(0x171923,.96),rimMat=material(getWheelColor(),.24,.72,{metalness:.72}),seatMat=material(0x121827,.58,.12);
     const w=data.width,l=data.length;
     addMesh(group,new T.BoxGeometry(w,.58,l),bodyMat,0,.76,0);
     const nose=addMesh(group,new T.BoxGeometry(w*.82,.29,.88),bodyMat,0,.69,l*.43);
     nose.rotation.x=-.12;
     addMesh(group,new T.BoxGeometry(w*1.16,.19,.28),accentMat,0,.43,l*.52);
     addMesh(group,new T.BoxGeometry(w*.9,.2,.26),darkMat,0,.38,-l*.52);
-    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),darkMat,0,1.08,-.18);
+    addMesh(group,new T.BoxGeometry(w*.72,.45,l*.42),seatMat,0,1.08,-.18);
     addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,-w*.45,.63,-.04);addMesh(group,new T.BoxGeometry(w*.16,.18,l*.7),accentMat,w*.45,.63,-.04);
     addMesh(group,new T.BoxGeometry(w*.94,.1,.22),darkMat,0,.52,-l*.44);
-    addMesh(group,new T.BoxGeometry(w*.54,.5,.18),accentMat,0,1.29,-.46);
+    addMesh(group,new T.BoxGeometry(w*.54,.5,.18),seatMat,0,1.29,-.46);
     const driver=new T.Group();group.add(driver);
     const pilot=pilots[(isPlayer?getPilot():pilotIndex)%pilots.length];
     const suitMat=material(pilot.suit,.62,.12),helmetMat=new T.MeshPhysicalMaterial({color:pilot.helmet,roughness:.2,metalness:.34,clearcoat:1,clearcoatRoughness:.1});
@@ -389,7 +421,7 @@
       const flame=addMesh(group,new T.ConeGeometry(.22,.95,9),new T.MeshBasicMaterial({color:0x5af6ff,transparent:true,opacity:.8}),x,.78,-l*.56);
       flame.rotation.x=-Math.PI/2;flame.visible=false;flames.push(flame);
     }
-    group.userData.wheels=wheelGroup;group.userData.driver=driver;group.userData.flames=flames;group.userData.bodyMat=bodyMat;group.userData.isPlayer=isPlayer;
+    group.userData.wheels=wheelGroup;group.userData.driver=driver;group.userData.flames=flames;group.userData.bodyMat=bodyMat;group.userData.rubberMat=rubber;group.userData.seatMat=seatMat;group.userData.isPlayer=isPlayer;
     group.userData.baseY=.0;group.userData.name=data.name;
     return group;
   }
@@ -447,7 +479,7 @@
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
       racers.push({mesh,progress:-5-i*4.4,speed:aiBase+(rand(i+7)-.5)*(diff==="elite"?5:4),lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,lap:0,index:i,aggression:.65+rand(i+41)*.7,think:rand(i+91)*1.5});
     }
-    elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;turboAudioActive=false;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
+    elapsed=0;countdown=3.0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
     items.forEach(item=>{item.active=true;item.group.visible=true;item.respawn=0;});
     $("race").classList.add("show");$("menu").style.display="none";$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
