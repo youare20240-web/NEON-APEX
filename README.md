@@ -60,6 +60,12 @@ The garage, hero kart, race tracks and Night City now request photo-scanned PBR 
 
 These Poly Haven materials are listed as CC0 on their asset pages. The game still uses original Three.js meshes; surface maps add material detail rather than replacing 3D geometry with images. The browser needs an internet connection to retrieve the maps.
 
+## Height relief and tactile surface detail
+
+The PBR loader now also fetches the displacement/height maps and uses them as Three.js bump maps. This creates visible micro-relief under lighting without replacing the kart or track meshes with flat images. The effect is applied to tyre rubber, seat upholstery, asphalt, sand, forest ground, the garage floor, the hero stage and Night City road surfaces. Bump strengths are tuned per material to keep the surface detail subtle and avoid an exaggerated embossed look.
+
+Poly Haven publishes the source height/displacement maps alongside the normal and roughness maps for the selected asphalt, rubber, leather, sand and forest materials. The textures are CC0. Sources: https://polyhaven.com/a/asphalt_01 · https://polyhaven.com/a/rubber_tiles · https://polyhaven.com/a/leather_red_02 · https://polyhaven.com/a/playground_sand · https://polyhaven.com/a/forrest_ground_01
+
 ## Project files
 
 - index.html — responsive game portal, cinematic hero, garage UI, kart and pilot selection, settings, race HUD and result UI.
@@ -69,7 +75,7 @@ These Poly Haven materials are listed as CC0 on their asset pages. The game stil
 - garage-3d.js — enlarged interactive 3D kart preview with orbit camera, pilot, wheels, PBR tyre / leather / floor detail, shadows and live paint / wheel / body customization.
 - open-world.js — Night City free-drive mode, now using the selected kart and pilot style, with PBR tarmac on city ground and roads.
 - kart-audio.js — procedural Web Audio engine, synthesized ambience and gameplay sound effects.
-- pbr-textures.js — shared asynchronous loader and cache for CC0 photo-scanned PBR surface maps.
+- pbr-textures.js — shared asynchronous loader and cache for CC0 photo-scanned PBR base-colour, normal, roughness and height/bump maps.
 - ui-pro.js — navigation, settings, local driver profile, dialogs, loading and notifications.
 
 ## Honest scope
