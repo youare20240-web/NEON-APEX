@@ -52,8 +52,11 @@
     const grid=new Mesh(new PlaneGeometry(40,40,1,1),new MeshBasicMaterial({color:0x1c9ab4,wireframe:true,transparent:true,opacity:.11}));grid.rotation.x=-Math.PI/2;grid.position.y=-.105;scene.add(grid);
 
     const kart=new Group();scene.add(kart);
-    const bodyMat=new MeshPhysicalMaterial({color:0x13d7ef,metalness:.62,roughness:.17,clearcoat:1,clearcoatRoughness:.065});
-    const trimMat=new MeshPhysicalMaterial({color:0xffe45c,metalness:.78,roughness:.16,clearcoat:.8,clearcoatRoughness:.1,emissive:0x654b13,emissiveIntensity:.22});
+    const selectedKartIndex=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
+    const selectedPaint=localStorage.getItem("na-color")||"#13d7ef";
+    const heroTrims=[0xfff36a,0xffd15c,0xffdf55,0x6cf8ff,0x63dfff,0xffd45e,0x76fff0,0x3e7d42,0xfff36a,0x8d5cff,0x5dfff1,0x00e5ff];
+    const bodyMat=new MeshPhysicalMaterial({color:new Color(selectedPaint),metalness:.62,roughness:.17,clearcoat:1,clearcoatRoughness:.065});
+    const trimMat=new MeshPhysicalMaterial({color:heroTrims[selectedKartIndex],metalness:.78,roughness:.16,clearcoat:.8,clearcoatRoughness:.1,emissive:0x654b13,emissiveIntensity:.22});
     const rubber=mat(0x080c14,.985,.005);
     const rim=new MeshPhysicalMaterial({color:0xbdeeff,roughness:.12,metalness:.94,clearcoat:.6,clearcoatRoughness:.08,emissive:0x185b80,emissiveIntensity:.28});
     const dark=mat(0x101827,.68,.22);
@@ -68,9 +71,9 @@
     });
     const glass=new MeshPhysicalMaterial({color:0x5de9ff,roughness:.15,metalness:.35,transparent:true,opacity:.6,clearcoat:1});
     // Lobby and race previews use the same body profile as the selected kart.
-    const selectedKartIndex=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
+    const heroSize=BODY.getKartBodySize(selectedKartIndex);
     const heroBody=BODY.createKartBody(THREE,{
-      width:2.04,length:3.25,index:selectedKartIndex,bodyMat,accentMat:trimMat,darkMat:dark,
+      width:heroSize.width,length:heroSize.length,index:selectedKartIndex,bodyMat,accentMat:trimMat,darkMat:dark,
       lampMat:mat(0xe9ffff,.18,.08,{emissive:0x55eaff,emissiveIntensity:1.8}),
       rearLampMat:mat(0xff5979,.22,.06,{emissive:0xff1748,emissiveIntensity:1.6})
     });
