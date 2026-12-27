@@ -506,20 +506,19 @@
     player=createKart(selected,getPilot(),true);scene.add(player);
     const diff=$("difficulty")?.value||"pro";
     const aiFactor=diff==="rookie"?.79:diff==="elite"?.93:.86;
-    const aiBase=kartData[selected].max*aiFactor;
     const rivalCount=mode==="time"?0:7;
     const lanes=[-6,-4,-2,2,4,6,-5];
     for(let i=0;i<rivalCount;i++){
       const kartIndex=(selected+i+1)%12;
       const mesh=createKart(kartIndex,(i+1)%8,false);scene.add(mesh);
-      racers.push({mesh,progress:-8-i*4.6,speed:0,baseSpeed:aiBase+(rand(i+7)-.5)*(diff==="elite"?2.8:3.8),accel:kartData[kartIndex].accel*.92,lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,shield:0,lap:0,index:i,aggression:.62+rand(i+41)*.82,think:rand(i+91)*1.5,mistakeCooldown:7+rand(i+13)*15,shortcutCooldown:0,itemCooldown:0,caution:.72+rand(i+21)*.55,collisionCooldown:0});
+      racers.push({mesh,progress:-8-i*4.6,speed:0,baseSpeed:kartData[kartIndex].max*aiFactor+(rand(i+7)-.5)*(diff==="elite"?2.8:3.8),accel:kartData[kartIndex].accel*.92,grip:kartData[kartIndex].grip,lane:lanes[i],targetLane:lanes[i],slow:0,boost:0,shield:0,lap:0,index:i,aggression:.62+rand(i+41)*.82,think:rand(i+91)*1.5,mistakeCooldown:7+rand(i+13)*15,shortcutCooldown:0,itemCooldown:0,caution:.72+rand(i+21)*.55,collisionCooldown:0});
     }
     elapsed=0;countdown=3.0;lastCountdownValue=3;goTimer=0;cameraCollisionTimer=0;totalProgress=0;speed=0;nitro=100;applyKartSurfaceMaps();turboAudioActive=false;lateral=0;lateralVelocity=0;suspensionClock=0;collisionCooldown=0;playerSlowTimer=0;lapIndex=0;lapStartTime=0;lastLapTime=0;nextCheckpointDistance=trackLength*.25;driftCharge=0;driftBoost=0;jumpVelocity=0;jumpHeight=0;jumpCooldown=0;boostTimer=0;shieldTimer=0;heldItem="";itemCooldown=0;playerPos=1;gameOver=false;paused=false;running=true;lastFrame=0;
     hazards.forEach(h=>{h.hit=false;h.lap=-1;});
     items.forEach(item=>{item.active=true;item.group.visible=true;item.respawn=0;});
     $("race").classList.add("show");$("menu").style.display="none";$("result").classList.remove("show");$("kartPause")?.classList.remove("show");
     $("resultTitle") && ($("resultTitle").textContent="¡META!");
-    $("countdown").classList.add("show");$("countdown").textContent="3";
+    $("countdown").classList.add("show");$("countdown").textContent="3";window.NAAudio?.sfx("countdown");
     $("timer").textContent="00:00.00";$("speed").textContent="000";$("place").textContent="01 / "+String(rivalCount+1).padStart(2,"0");
     $("progress").style.width="0%";$("nitroFill").style.width="100%";$("nitroPct").textContent="100%";
     $("raceTrack").textContent=activeTheme.name+" · "+raceLaps+" VUELTAS";
@@ -741,7 +740,7 @@
         const here=pointOnTrack(r.progress).tangent;
         const ahead=pointOnTrack(r.progress+13).tangent;
         const bend=Math.acos(clamp(here.dot(ahead),-1,1));
-        if(bend>.09)pace*=clamp(1-bend*(.72+(r.caution-.7)*.18),.68,1);
+        if(bend>.09)pace*=clamp(1-bend*(.72+(r.caution-.7)*.18)*(12/r.grip),.68,1);
 
         // A rare small driving mistake gives each rival a distinct, imperfect style.
         r.mistakeCooldown-=dt;
