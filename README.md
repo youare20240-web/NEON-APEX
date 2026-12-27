@@ -28,8 +28,15 @@ The project is static and can be served locally or published with GitHub Pages. 
 - Refined procedural kart bodywork, wheel details, bucket seat, pilot helmet and visor in the garage and hero showcase.
 - Night City uses the selected kart silhouette, paint, pilot, wheel finish and decal color from the garage.
 - Procedural Web Audio engine tones, boost / drift / jump / pickup / collision cues and a soft synthesized race ambience; the browser unlocks audio after user interaction.
-- AI rivals use lane selection and proximity-aware passing decisions with restrained catch-up pacing.
-- PC keyboard and mobile touch controls.
+- AI rivals use lane selection, passing, bend-aware braking, obstacle/trap avoidance, shortcut choices, shared pickups and occasional driving mistakes.
+- Kart-specific top speed, acceleration and grip feed the handling model; steering uses lateral inertia, controllable drift, speed drag, braking, ramps, jump arcs, landing effects, suspension bob and wheel steering/spin.
+- Eight-kart events use seven AI opponents (Time Trial is intentionally solo), a 3-2-1-GO start, visible start/finish line, sequential quarter-track checkpoints, lap timing and live position updates.
+- Race length can be set to 1, 3 or 5 laps. Quick Race, Championship, Tournament, Time Trial and Challenge use the selected local race setup.
+- Pickups include boost, shield, slowdown, gust and deployable track traps. Traps have 3D meshes, a collision zone, timed cleanup and effects on opponents.
+- Kart-to-kart contact and track-side hazards affect speed and handling. A shield protects against those impacts for a limited time.
+- Local race rewards add virtual credits, XP, levels and trophies. Winning races unlocks more circuits; race and per-track lap records are saved in browser storage.
+- Chase, close and cinematic cameras can be cycled during the race; camera boom collision checks pull the view forward near scenery.
+- PC keyboard and mobile touch controls; keyboard bindings can be reassigned in Settings. Standard-layout gamepads are read through the browser Gamepad API. Vibration is optional and only used on supported devices.
 
 ## Controls
 
@@ -41,8 +48,11 @@ The project is static and can be served locally or published with GitHub Pages. 
 | Drift | Space | 〰 |
 | Nitro | Shift | ⚡ |
 | Jump / trick | X | ↟ |
-| Use pickup | E or Q | ★ |
-| Pause | Escape | Pause button |
+| Use pickup | Configurable key (E / Q by default) | ★ |
+| Pause | Escape / controller Start | Pause button |
+| Camera | Camera button in race HUD | Camera button in race HUD |
+
+Standard gamepad layout: left stick steers, RT accelerates, LT brakes, A drifts, X / RB nitro, Y jumps, B uses an item, and Start pauses. Button remapping for gamepads is not provided yet.
 
 ## Circuit themes
 
@@ -94,13 +104,13 @@ Not implemented:
 - Online multiplayer, matchmaking, friends, shared rooms or cloud leaderboards.
 - A server-authoritative game simulation or cloud account system.
 - Production character rigs, voice acting, motion-captured animations or high-detail authored 3D assets.
-- Console builds, gamepad configuration menus or native mobile applications.
+- Console builds, gamepad button-remapping menus or native mobile applications.
 
 The online multiplayer mode needs an always-on real-time game server, WebSocket synchronization, player identity and persistent backend data. GitHub Pages only hosts static site files and cannot run that server. Browser records and progression are local to the device.
 
 ## Validation
 
-The JavaScript modules and inline page script are checked for syntax. The page is also checked for duplicate HTML IDs and missing local JavaScript references. Adaptive pixel-ratio and shadow settings are applied from the graphics preference. This update has not been validated through a complete live browser playtest or on physical mobile devices; please treat runtime stability and frame-rate claims as unverified until tested.
+JavaScript files and inline scripts were checked for syntax; the page was checked for duplicate HTML IDs, expected new control elements and balanced stylesheet braces. These are static checks, not a complete interactive browser playtest. No end-to-end testing on physical phones, physical controllers or every kart / track combination has been completed, so device-specific behavior and frame rates remain to be verified.
 
 NEON APEX uses original kart names, pilot concepts and procedural track geometry. It is broadly inspired by arcade kart racing, without copying proprietary characters, branding, track layouts or art.
 
@@ -110,3 +120,10 @@ NEON APEX uses original kart names, pilot concepts and procedural track geometry
 The main menu now opens as a viewport-fitted arcade lobby: fixed top navigation, driver level/profile/credits HUD, the existing live Three.js kart-and-pilot showcase over a procedural 3D neon skyline, and a right-side mode selector. The lobby is locked to the available viewport height (`100dvh` layout) without page scrolling. Garage and race setup switch to their own scrollable screens; shop and events have working local actions that reuse the existing paint, decal, track, and game-mode controls. Night City remains launched through the existing 3D free-drive mode.
 
 Shop cosmetics in this screen are free local presets, not real-money purchases. Credits and racing-pass progression are not connected to a server. Full browser/device interaction testing is still required; static code checks do not prove runtime behavior or mobile frame rates.
+
+
+## Race gameplay systems update
+
+The race module keeps the existing Three.js vehicle meshes and closed Catmull–Rom circuits. This update adds a persistent 1 / 3 / 5 lap selector, a rendered checkered start/finish stripe and three intermediate checkpoint arches. Player lap crossings and best lap records are calculated from accumulated circuit distance, rather than from decorative animation. The result screen stores virtual credit, XP, level and trophy rewards locally. The seven AI rivals now use individual aggression/caution values, bend-aware pace adjustments, passing and avoidance decisions, shared pickup boxes, shortcut gates, traps and occasional small mistakes. Contact between karts and hazards applies gameplay effects to speed / lateral movement. The browser Gamepad API supports a standard controller layout; keyboard actions can be rebound in the Settings dialog.
+
+The game remains a local single-player experience. No online race server, matchmaking, network synchronization or cloud persistence has been added; the online menu option remains disabled until that infrastructure exists. Garage and Night City modules were left intact so their current 3D kart selection, showroom and free-drive features are preserved.
