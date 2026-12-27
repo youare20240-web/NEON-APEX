@@ -155,15 +155,13 @@ Promise.all([
     const seatMat=new MeshPhysicalMaterial({color:0x101827,roughness:.48,metalness:.18,clearcoat:.65});
     const rubberDetail=new MeshStandardMaterial({color:0x0b0d12,roughness:.98});
     const maxAniso=renderer.capabilities.getMaxAnisotropy();
-    PBR.loadPbrMaps(THREE,"rubber",2,1,maxAniso).then(maps=>{
-      if(maps.normalMap){tireMaterial.normalMap=maps.normalMap;tireMaterial.normalScale.set(.12,.12);}
-      if(maps.roughnessMap)tireMaterial.roughnessMap=maps.roughnessMap;
-      tireMaterial.needsUpdate=true;
+    PBR.loadPbrMaps(THREE,"rubber",3,2,maxAniso).then(maps=>{
+      PBR.applyPbrMaps(tireMaterial,{normalMap:maps.normalMap,roughnessMap:maps.roughnessMap,bumpMap:maps.bumpMap,bumpScale:.055});
+      tireMaterial.normalScale.set(.2,.2);
     });
     PBR.loadPbrMaps(THREE,"leather",2,2,maxAniso).then(maps=>{
-      if(maps.normalMap){seatMat.normalMap=maps.normalMap;seatMat.normalScale.set(.16,.16);}
-      if(maps.roughnessMap)seatMat.roughnessMap=maps.roughnessMap;
-      seatMat.needsUpdate=true;
+      PBR.applyPbrMaps(seatMat,{normalMap:maps.normalMap,roughnessMap:maps.roughnessMap,bumpMap:maps.bumpMap,bumpScale:.022});
+      seatMat.normalScale.set(.2,.2);
     });
     PBR.loadPbrMaps(THREE,"asphalt",5,5,maxAniso).then(maps=>{
       PBR.applyPbrMaps(ground.material,maps);
