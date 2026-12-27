@@ -42,7 +42,7 @@ Promise.all([
 
     const ground = new Mesh(
       new PlaneGeometry(38, 38),
-      new MeshStandardMaterial({ color: 0x071323, transparent: true, opacity: .64, roughness: .88, metalness: .18 })
+      new MeshStandardMaterial({ color: 0x071323, transparent: true, opacity: .64, roughness: .97, metalness: .025 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -.08;
@@ -51,7 +51,7 @@ Promise.all([
 
     const platform = new Mesh(
       new CylinderGeometry(5.1, 5.1, .16, 96),
-      new MeshStandardMaterial({ color: 0x101b2c, metalness: .7, roughness: .35 })
+      new MeshPhysicalMaterial({ color: 0x101b2c, metalness: .62, roughness: .26, clearcoat:.55, clearcoatRoughness:.16 })
     );
     platform.position.y = -.02;
     platform.receiveShadow = true;platform.castShadow = true;
@@ -79,23 +79,23 @@ Promise.all([
     scene.add(car);
     const bodyMaterial = new MeshPhysicalMaterial({
       color: 0x00e5ff,
-      metalness: .72,
-      roughness: .24,
+      metalness: .68,
+      roughness: .19,
       clearcoat: 1,
-      clearcoatRoughness: .13
+      clearcoatRoughness: .075
     });
     const accentMaterial = new MeshStandardMaterial({
-      color: 0x0b1524, metalness: .55, roughness: .28
+      color: 0x0b1524, metalness: .62, roughness: .42
     });
     const glassMaterial = new MeshPhysicalMaterial({
-      color: 0x5edbff, metalness: .5, roughness: .13,
+      color: 0x5edbff, metalness: .38, roughness: .075,
       transparent: true, opacity: .66, clearcoat: 1
     });
     const tireMaterial = new MeshStandardMaterial({
-      color: 0x05080d, roughness: .94, metalness: .02
+      color: 0x05080d, roughness: .985, metalness: .005
     });
     const rimMaterial = new MeshStandardMaterial({
-      color: 0x9deaff, roughness: .2, metalness: .85,
+      color: 0x9deaff, roughness: .13, metalness: .92,
       emissive: 0x164e79, emissiveIntensity: .35
     });
     const lampMaterial = new MeshStandardMaterial({
@@ -152,7 +152,7 @@ Promise.all([
       }
     }
     // Sculpted kart details: bucket seat, side pods, exposed suspension and tread blocks.
-    const seatMat=new MeshPhysicalMaterial({color:0x101827,roughness:.48,metalness:.18,clearcoat:.65});
+    const seatMat=new MeshPhysicalMaterial({color:0x101827,roughness:.84,metalness:.025,clearcoat:.09,clearcoatRoughness:.72});
     const rubberDetail=new MeshStandardMaterial({color:0x0b0d12,roughness:.98});
     const maxAniso=renderer.capabilities.getMaxAnisotropy();
     PBR.loadPbrMaps(THREE,"rubber",3,2,maxAniso).then(maps=>{
