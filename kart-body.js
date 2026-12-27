@@ -34,6 +34,8 @@ export function createKartBody(T, options = {}) {
     { nose:.59, tail:.9, haunch:.14, volume:.88, wing:1.2, ride:-.035, cabin:.82 }      // APEX KART · prototype
   ];
   const p = profiles[index];
+  const wheelRadius=Number(options.wheelRadius)||.48;
+  const wheelBase=Number(options.wheelBase)||length*.34;
   const root = new T.Group();
   root.name = "NA_SCULPTED_BODY_" + index;
   const addMesh = (geometry, material, x=0, y=0, z=0, parent=root) => {
@@ -103,8 +105,8 @@ export function createKartBody(T, options = {}) {
   ellipsoid(bodyMat,0,.755,-length*.255,width*.34*p.cabin,.085,length*.18);
 
   // Rounded wheel-arch lips: each arch follows the exposed tyre instead of a square fender.
-  const archRadius=.585;
-  for(const side of [-1,1]) for(const zc of [-length*.34,length*.34]){
+  const archRadius=wheelRadius+.055;
+  for(const side of [-1,1]) for(const zc of [-wheelBase,wheelBase]){
     const pts=[];
     for(let n=0;n<=16;n++){
       const a=Math.PI*n/16;
