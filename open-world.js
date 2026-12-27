@@ -235,7 +235,7 @@ function buildCity(){
   ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
   const roadMat=material(0x1b2533,.95,.08),lineMat=new THREE.MeshStandardMaterial({color:0x8a9db2,emissive:0x26374a,emissiveIntensity:.15});
   PBR?.loadPbrMaps(THREE,"asphalt",1,1,renderer?.capabilities?.getMaxAnisotropy?.()||4).then(maps=>{
-    if(scene!==worldScene){Object.values(maps).forEach(t=>t?.dispose?.());return;}
+    if(scene!==worldScene)return;
     PBR.applyPbrMaps(groundMat,maps);groundMat.color.setHex(0x8795a7);
     PBR.applyPbrMaps(roadMat,maps);roadMat.color.setHex(0xb9c2ce);
   });
@@ -397,7 +397,7 @@ function loop(t){
 function close(){
   if(!active)return;window.NAAudio?.stopEngine();window.NAAudio?.stopMusic();active=false;paused=false;cancelAnimationFrame(raf);
   window.removeEventListener("resize",resizeHandler);window.removeEventListener("keydown",keyDown);window.removeEventListener("keyup",keyUp);
-  if(renderer){renderer.dispose();scene?.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}
+  if(renderer){renderer.dispose();scene?.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map&&!m.map.userData?.sharedPbr)m.map.dispose();m.dispose();});}});}
   root?.remove();document.getElementById("na-openworld-style")?.remove();root=renderer=scene=camera=player=rainPoints=null;traffic=[];buildings=[];buildingBounds.length=0;held=Object.create(null);
 }
 
