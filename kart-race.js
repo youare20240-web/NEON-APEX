@@ -86,7 +86,7 @@
   ];
   const pilotColors = [0x00cfff,0xff4d6d,0x9d63ff,0xffc83d,0x39d783,0xff6fc8,0x66aaff,0xf4f5ff];
   const wheelStyles = ["SPORT", "NEÓN", "TODO TERRENO"];
-  let trackGroup = null, player = null, racers = [], items = [], hazards = [], ramps = [], shortcuts = [], sparks = [];
+  let trackGroup = null, player = null, racers = [], items = [], hazards = [], ramps = [], shortcuts = [], boostPads = [], sparks = [];
   let activeTrack = "jungle", activeTheme = themes.jungle, mode = "quick";
   let running = false, paused = false, gameOver = false, raf = 0, lastFrame = 0;
   let elapsed = 0, countdown = 3.4, totalProgress = 0, trackLength = 1, targetDistance = 1;
@@ -372,6 +372,20 @@
       strip.position.copy(p).add(new V(0,.92,0));strip.rotation.y=headingOf(tan);
       ramps.push({t,distance:t*trackLength,mesh:ramp});
     });
+    [.27,.59,.88].forEach((t,i)=>{
+      const lane=[0,-4.2,4.2][i],loc=pointOnTrack(t*trackLength,lane),group=new T.Group();
+      group.position.copy(loc.point);group.position.y+=.2;group.rotation.y=headingOf(loc.tangent);trackGroup.add(group);
+      const tint=[0x42eaff,0x9d68ff,0xff68ca][i];
+      const glow=material(tint,.24,.25,{emissive:tint,emissiveIntensity:.85});
+      const dark=material(0x13263d,.42,.3);
+      addMesh(group,new T.BoxGeometry(7.2,.14,4.4),dark,0,0,0);
+      for(let n=-2;n<=2;n++)addMesh(group,new T.BoxGeometry(.42,.12,3.65),glow,n*1.12,.1,0);
+      addMesh(group,new T.BoxGeometry(7.4,.1,.2),glow,0,.12,-2.05);
+      addMesh(group,new T.BoxGeometry(7.4,.1,.2),glow,0,.12,2.05);
+      const arrows=[];
+      for(let n=-1;n<=1;n++){const arrow=addMesh(group,new T.ConeGeometry(.34,.72,3),glow,n*1.8,.22,-.15);arrow.rotation.x=Math.PI/2;arrows.push(arrow);}
+      boostPads.push({group,t,lane,distance:t*trackLength,glow,arrows,playerLap:-1,hits:new Set()});
+    });
     const obstacleFractions=mode==="challenge"?[.075,.16,.28,.34,.47,.56,.69,.78,.9,.95]:[.105,.34,.47,.78,.9];
     obstacleFractions.forEach((t,i)=>{
       const lane=(i%2===0?-1:1)*(2.4+(i%3)*1.4),loc=pointOnTrack(t*trackLength,lane);
@@ -477,7 +491,7 @@
     if(player){scene.remove(player);player=null;}
     racers.forEach(r=>scene.remove(r.mesh));racers=[];
     sparks.forEach(s=>{scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();});sparks=[];
-    items=[];hazards=[];ramps=[];shortcuts=[];deployedTraps.length=0;
+    items=[];hazards=[];ramps=[];shortcuts=[];boostPads=[];deployedTraps.length=0;
   }
   function makePauseLayer(){
     if($("kartPause"))return;
@@ -633,6 +647,15 @@
     }
 
     const lap=Math.floor(totalProgress/trackLength);
+    for(const pad of boostPads){
+      let diff=Math.abs(mod-pad.distance);diff=Math.min(diff,trackLength-diff);
+      if(diff<speed*dt+1.55&&Math.abs(lateral-pad.lane)<3.5&&pad.playerLap!==lap){
+        pad.playerLap=lap;boostTimer=Math.max(boostTimer,1.45);nitro=Math.min(100,nitro+14);
+        window.NAAudio?.sfx("boost");
+        for(let n=0;n<8;n++)addSpark(player.position.clone(),activeTheme.glow);
+        if(window.NAToast)window.NAToast("ZONA TURBO · IMPULSO ACTIVADO");
+      }
+    }
     for(const h of hazards){
       let diff=Math.abs(mod-h.t*trackLength);diff=Math.min(diff,trackLength-diff);
       if(diff<3.6&&Math.abs(lateral-h.lane)<2.7&&h.lap!==lap){
@@ -795,6 +818,14 @@
         pace*=1+Math.sin(elapsed*1.3+i*2.2)*.012;
         const previous=r.progress;
         r.progress+=pace*dt;
+        const rivalLap=Math.floor(r.progress/trackLength),rivalMod=((r.progress%trackLength)+trackLength)%trackLength;
+        for(const pad of boostPads){
+          let padDiff=Math.abs(rivalMod-pad.distance);padDiff=Math.min(padDiff,trackLength-padDiff);
+          const hitKey=i+":"+rivalLap;
+          if(padDiff<pace*dt+1.45&&Math.abs(r.lane-pad.lane)<3.5&&!pad.hits.has(hitKey)){
+            pad.hits.add(hitKey);r.boost=Math.max(r.boost,1.35);
+          }
+        }
 
         // AI drivers take shortcut gates only when they have moved into the gate lane.
         if(r.shortcutCooldown<=0){
@@ -862,6 +893,11 @@
   }
   function updateEffects(dt,time){
     hazards.forEach(h=>{h.mesh.rotation.y+=dt*.75;h.mesh.position.y=h.mesh.userData.baseY+Math.sin(time*2+h.t*20)*.16;});
+    boostPads.forEach(pad=>{
+      const pulse=.68+Math.sin(time*5+pad.t*20)*.27;
+      pad.glow.emissiveIntensity=pulse;
+      pad.arrows.forEach((arrow,i)=>{arrow.position.y=.2+Math.sin(time*4+i)*.08;});
+    });
     items.forEach(it=>{it.group.rotation.y+=dt*1.5;it.group.position.y=it.baseY+Math.sin(time*2+it.t*20)*.4;if(it.active)it.box.rotation.x+=dt*.5;});
     deployedTraps.forEach((trap,index)=>{
       trap.life-=dt;
