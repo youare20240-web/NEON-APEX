@@ -574,74 +574,152 @@
     if(jumpHeight>.08){window.NAAudio?.sfx("jump");driftBoost=Math.max(driftBoost,1.25);nitro=Math.min(100,nitro+12);player.userData.driver.rotation.z=-.22;return;}
     if(speed>8&&jumpCooldown<=0){window.NAAudio?.sfx("jump");jumpVelocity=9.4;jumpCooldown=1.15;}
   }
+  function vibrate(pattern=45){
+    try{if(typeof navigator!=="undefined"&&typeof navigator.vibrate==="function"&&localStorage.getItem("na-vibration")!=="false")navigator.vibrate(pattern);}catch{}
+  }
   function updatePlayer(dt){
     const data=kartData[clamp(Number(localStorage.getItem("na-car")||0),0,11)];
-    const steering=(input.right?1:0)-(input.left?1:0);
-    const accelerating=input.gas||(!input.brake&&false);
-    const drifting=input.drift&&speed>9&&Math.abs(steering)>.05;
-    const boosting=(input.nitro&&nitro>0.5)||boostTimer>0||driftBoost>0;
+    const steering=clamp((input.right?1:0)-(input.left?1:0)+(input.gamepadSteer||0),-1,1);
+    const accelerating=input.gas||input.gamepadGas;
+    const braking=input.brake||input.gamepadBrake;
+    const drifting=(input.drift||input.gamepadDrift)&&speed>9&&Math.abs(steering)>.045;
+    const manualNitro=(input.nitro||input.gamepadNitro)&&nitro>.5;
+    const boosting=manualNitro||boostTimer>0||driftBoost>0;
     if(boosting&&!turboAudioActive){window.NAAudio?.sfx("boost");turboAudioActive=true;}else if(!boosting)turboAudioActive=false;
     const grip=data.grip/12;
-    if(countdown<=0){
-      if(accelerating)speed+=data.accel*dt;
-      else speed-= (input.brake?26:2.8+speed*.055)*dt;
-      if(input.brake)speed-=8*dt;
-      if(boosting)speed+=(input.nitro?13:8)*dt;
-      speed=clamp(speed,0,data.max*(boosting?1.19:1));
-      if(input.nitro&&nitro>0){nitro=Math.max(0,nitro-33*dt);if(nitro>0)window.NAAudio?.updateEngine(speed,true,drifting,true);}
-      else nitro=Math.min(100,nitro+(drifting?4:1.5)*dt);
-      if(drifting){driftCharge=clamp(driftCharge+dt*(.9+Math.abs(steering)*.7),0,1.35);nitro=Math.min(100,nitro+dt*5);}
-      else if(driftCharge>.36){driftBoost=1.05+driftCharge*.25;nitro=Math.min(100,nitro+driftCharge*10);driftCharge=0;window.NAAudio?.sfx("drift");}
-      lateral+=steering*dt*(3.1+speed*.13)*grip*(drifting?1.42:1);
-      lateral*=Math.max(0,1-dt*(drifting?.08:.72));
-      lateral=clamp(lateral,-7.2,7.2);
-      if(boostTimer>0)boostTimer=Math.max(0,boostTimer-dt);
-      if(driftBoost>0){speed=Math.min(data.max*1.19,speed+9*dt);driftBoost=Math.max(0,driftBoost-dt);}
-      if(shieldTimer>0)shieldTimer=Math.max(0,shieldTimer-dt);
-      if(itemCooldown>0)itemCooldown-=dt;
-      if(jumpCooldown>0)jumpCooldown-=dt;
-      totalProgress+=speed*dt;
+    if(accelerating)speed+=data.accel*dt;
+    else speed-=(braking?27:2.5+speed*.06)*dt;
+    if(braking)speed-=10*dt;
+    if(boosting)speed+=(manualNitro?14:8.5)*dt;
+    speed=clamp(speed,0,data.max*(boosting?1.2:1));
+    if(playerSlowTimer>0){playerSlowTimer=Math.max(0,playerSlowTimer-dt);speed=Math.max(0,speed-4.6*dt);}
+    if(manualNitro)nitro=Math.max(0,nitro-34*dt);
+    else nitro=Math.min(100,nitro+(drifting?4.8:1.9)*dt);
+    if(drifting){driftCharge=clamp(driftCharge+dt*(.85+Math.abs(steering)*.9),0,1.45);nitro=Math.min(100,nitro+dt*4.5);}
+    else if(driftCharge>.36){driftBoost=1.05+driftCharge*.28;nitro=Math.min(100,nitro+driftCharge*10);driftCharge=0;window.NAAudio?.sfx("drift");}
+    if(boostTimer>0)boostTimer=Math.max(0,boostTimer-dt);
+    if(driftBoost>0){speed=Math.min(data.max*1.2,speed+9.5*dt);driftBoost=Math.max(0,driftBoost-dt);}
+    if(shieldTimer>0)shieldTimer=Math.max(0,shieldTimer-dt);
+    if(collisionCooldown>0)collisionCooldown=Math.max(0,collisionCooldown-dt);
+    if(itemCooldown>0)itemCooldown-=dt;
+    if(jumpCooldown>0)jumpCooldown-=dt;
+
+    // Lateral inertia gives the kart controllable weight; drift reduces grip.
+    const steerForce=steering*(2.1+speed*.17)*grip*(drifting?1.34:1);
+    lateralVelocity+=steerForce*dt;
+    lateralVelocity*=Math.exp(-dt*(drifting?1.05:3.9*grip));
+    lateral+=lateralVelocity*dt;
+    lateral=clamp(lateral,-8.8,8.8);
+    if(Math.abs(lateral)>7.8){
+      speed=Math.max(0,speed-dt*(4+Math.abs(lateralVelocity)*1.25));
+      lateralVelocity*=-.42;
+      if(collisionCooldown<=0){window.NAAudio?.sfx("hit");vibrate(38);collisionCooldown=.55;}
     }
+
+    // Jump arc, landing impulse and ramp-triggered take-offs.
     if(jumpVelocity!==0||jumpHeight>0){
+      const wasAirborne=jumpHeight>.08;
       jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);
       jumpVelocity-=25*dt;
-      if(jumpHeight===0){jumpVelocity=0;player.userData.driver.rotation.z=0;driftBoost=Math.max(driftBoost,.9);nitro=Math.min(100,nitro+9);}
-    }
-    if(countdown<=0){
-      const mod=((totalProgress%trackLength)+trackLength)%trackLength;
-      for(const ramp of ramps){
-        const delta=Math.abs(mod-ramp.distance);
-        if(delta<speed*dt+1.2&&jumpCooldown<=0&&speed>14){jumpVelocity=10.4;jumpCooldown=2.1;}
+      if(jumpHeight===0){
+        jumpVelocity=0;player.userData.driver.rotation.z=0;
+        driftBoost=Math.max(driftBoost,.9);nitro=Math.min(100,nitro+9);
+        if(wasAirborne){window.NAAudio?.sfx("jump");vibrate(22);}
       }
-      const lap=Math.floor(totalProgress/trackLength);
-      for(const h of hazards){
-        let diff=Math.abs(mod-h.t*trackLength);diff=Math.min(diff,trackLength-diff);
-        if(diff<3.6&&Math.abs(lateral-h.lane)<2.7&&h.lap!==lap){
-          h.lap=lap;
-          if(shieldTimer<=0){window.NAAudio?.sfx("hit");speed*=.66;lateral=clamp(lateral+(lateral>=h.lane?3:-3),-7,7);for(let n=0;n<10;n++)addSpark(player.position.clone(),0xffa15c);}
+    }
+    const previousProgress=totalProgress;
+    totalProgress+=speed*dt;
+    let mod=((totalProgress%trackLength)+trackLength)%trackLength;
+    for(const ramp of ramps){
+      const delta=Math.abs(mod-ramp.distance);
+      if(delta<speed*dt+1.2&&jumpCooldown<=0&&speed>14){jumpVelocity=10.4;jumpCooldown=2.1;window.NAAudio?.sfx("jump");}
+    }
+
+    // Sequential course checkpoints and lap timing are tied to the spline distance.
+    while(totalProgress>=nextCheckpointDistance){
+      nextCheckpointDistance+=trackLength*.25;
+      window.NAAudio?.sfx("checkpoint");
+    }
+    const crossedLap=Math.floor(totalProgress/trackLength);
+    while(lapIndex<crossedLap){
+      lapIndex++;
+      lastLapTime=Math.max(.01,elapsed-lapStartTime);
+      lapStartTime=elapsed;
+      const lapKey="na-kart-bestlap-"+activeTrack,trackBest=Number(localStorage.getItem(lapKey)||0);
+      if(!trackBest||lastLapTime<trackBest)localStorage.setItem(lapKey,String(lastLapTime));
+      if(!bestLap||lastLapTime<bestLap){bestLap=lastLapTime;localStorage.setItem("na-kart-best",String(bestLap));}
+      if(lapIndex<raceLaps){
+        window.NAAudio?.sfx("checkpoint");
+        if(window.NAToast)window.NAToast("VUELTA "+(lapIndex+1)+" / "+raceLaps+" · "+formatTime(lastLapTime));
+      }
+    }
+
+    const lap=Math.floor(totalProgress/trackLength);
+    for(const h of hazards){
+      let diff=Math.abs(mod-h.t*trackLength);diff=Math.min(diff,trackLength-diff);
+      if(diff<3.6&&Math.abs(lateral-h.lane)<2.7&&h.lap!==lap){
+        h.lap=lap;
+        if(shieldTimer<=0){
+          window.NAAudio?.sfx("hit");vibrate(70);speed*=.66;
+          lateralVelocity+=Math.sign(lateral-h.lane||1)*3.1;
+          for(let n=0;n<10;n++)addSpark(player.position.clone(),0xffa15c);
+          collisionCooldown=Math.max(collisionCooldown,.45);
+        }else window.NAAudio?.sfx("item");
+      }
+    }
+    shortcuts.forEach(shortcut=>{
+      let diff=Math.abs(mod-shortcut.distance);diff=Math.min(diff,trackLength-diff);
+      if(diff<4.2&&Math.abs(lateral-shortcut.lane)<2.9&&shortcut.lap!==lap){
+        shortcut.lap=lap;totalProgress+=16;nitro=Math.min(100,nitro+8);
+        for(let n=0;n<14;n++)addSpark(player.position.clone(),activeTheme.glow);
+        if(window.NAToast)window.NAToast("¡ATAJO SECRETO! +16 M");
+      }
+    });
+    mod=((totalProgress%trackLength)+trackLength)%trackLength;
+    items.forEach(item=>{
+      if(item.respawn>0){item.respawn-=dt;if(item.respawn<=0){item.active=true;item.group.visible=true;}}
+      if(item.active){let diff=Math.abs(mod-item.t*trackLength);diff=Math.min(diff,trackLength-diff);if(diff<4.2&&Math.abs(lateral-item.lane)<3.1)collectItem(item);}
+    });
+
+    // Dropped traps affect opponents on the track; the owner is immune.
+    deployedTraps.forEach(trap=>{
+      if(trap.hit||trap.owner===-1)return;
+      if(Math.abs(totalProgress-trap.progress)<3.25&&Math.abs(lateral-trap.lane)<2.7){
+        trap.hit=true;trap.mesh.visible=false;
+        if(shieldTimer<=0){speed*=.58;lateralVelocity+=Math.sign(lateral-trap.lane||1)*3.4;window.NAAudio?.sfx("hit");vibrate(65);}
+        else window.NAAudio?.sfx("item");
+      }
+    });
+
+    // Kart-to-kart contact is resolved by longitudinal and lateral separation.
+    if(collisionCooldown<=0){
+      for(const rival of racers){
+        const along=rival.progress-totalProgress,across=rival.lane-lateral;
+        if(Math.abs(along)<3.45&&Math.abs(across)<2.25&&jumpHeight<1.1){
+          collisionCooldown=.72;
+          if(shieldTimer<=0){
+            speed*=.79;lateralVelocity-=Math.sign(across||1)*3.8;rival.slow=Math.max(rival.slow,.65);
+            window.NAAudio?.sfx("hit");vibrate(48);
+            for(let n=0;n<7;n++)addSpark(player.position.clone().add(new V(0,.8,0)),0xffd26a);
+          }else{rival.slow=Math.max(rival.slow,1.1);window.NAAudio?.sfx("item");}
+          break;
         }
       }
-      shortcuts.forEach(shortcut=>{
-        let diff=Math.abs(mod-shortcut.distance);diff=Math.min(diff,trackLength-diff);
-        if(diff<4.2&&Math.abs(lateral-shortcut.lane)<2.9&&shortcut.lap!==lap){
-          shortcut.lap=lap;totalProgress+=16;nitro=Math.min(100,nitro+8);
-          for(let n=0;n<14;n++)addSpark(player.position.clone(),activeTheme.glow);
-          if(window.NAToast)window.NAToast("¡ATAJO SECRETO! +16 M");
-        }
-      });
-      items.forEach(item=>{
-        if(item.respawn>0){item.respawn-=dt;if(item.respawn<=0){item.active=true;item.group.visible=true;}}
-        if(item.active){let diff=Math.abs(mod-item.t*trackLength);diff=Math.min(diff,trackLength-diff);if(diff<4.2&&Math.abs(lateral-item.lane)<3.1)collectItem(item);}
-      });
     }
-    player.userData.wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*1.6;if(i%2===1)w.rotation.y=steering*.28;});
+
+    suspensionClock+=dt*(4.2+speed*.22);
+    const suspension=Math.sin(suspensionClock)*(.018+speed*.00055);
+    player.userData.wheels.forEach((w,i)=>{w.rotation.x+=speed*dt*1.65;if(i%2===1)w.rotation.y=steering*.32;});
     window.NAAudio?.updateEngine(speed,accelerating,drifting,boosting);
     player.userData.flames.forEach(f=>{f.visible=boosting;f.scale.setScalar(boosting?.9+Math.random()*.55:.01);});
-    player.userData.driver.rotation.z=drifting?-.16*steering:0;
+    player.userData.driver.rotation.z=drifting?-.2*steering:steering*-.035;
     const loc=pointOnTrack(totalProgress,lateral);
-    player.position.copy(loc.point);player.position.y+=.78+jumpHeight;
-    player.rotation.y=headingOf(loc.tangent)-steering*.12;
-    player.rotation.z=drifting?-steering*.15:0;
+    player.position.copy(loc.point);player.position.y+=.78+jumpHeight+suspension;
+    player.rotation.y=headingOf(loc.tangent)-steering*.14;
+    player.rotation.x=clamp((braking?.035:accelerating?-.025:0)+Math.sin(suspensionClock*2)*.012,-.06,.06);
+    player.rotation.z=drifting?-steering*.19:clamp(-lateralVelocity*.018,-.12,.12);
+    const shieldFx=player.userData.shieldFx;
+    if(shieldFx){const active=shieldTimer>0;shieldFx.visible=active;if(shieldFx.userData.halo)shieldFx.userData.halo.visible=active;shieldFx.rotation.y+=dt*1.8;if(active)shieldFx.material.opacity=.42+Math.sin(elapsed*9)*.14;}
     if(drifting&&elapsed-lastSpark>.085){lastSpark=elapsed;const p=player.position.clone().add(new V((rand(elapsed*100)-.5)*1.8,.22,-1.35));addSpark(p,Math.random()>.5?0x8ceeff:0xffdc71);}
     if(boosting&&elapsed-lastSpark>.08){lastSpark=elapsed;const p=player.position.clone().add(new V((Math.random()-.5)*1.2,.3,-1.8));addSpark(p,0x5cf5ff);}
     $("nitroFill").style.width=nitro+"%";$("nitroPct").textContent=Math.round(nitro)+"%";
