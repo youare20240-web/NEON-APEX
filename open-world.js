@@ -1,7 +1,7 @@
 // NEON APEX — Open World Phase 1
 // Original 3D free-roam prototype, designed for GitHub Pages static hosting.
-let THREE = null, PBR = null, root, renderer, scene, camera, clock, raf = 0, resizeHandler;
-let player, traffic = [], buildings = [], mapCtx, held = Object.create(null);
+let THREE = null, PBR = null, BODY = null, root, renderer, scene, camera, clock, raf = 0, resizeHandler;
+let player, traffic = [], pedestrians = [], buildings = [], mapCtx, held = Object.create(null), smoothSteer = 0, suspensionClock = 0;
 let speed = 0, fuel = 100, rpm = 900, gear = 1, manual = false, firstPerson = false, headlights = false;
 let weather = "clear", worldSeconds = 17 * 3600 + 45 * 60, paused = false, active = false;
 let sunLight, hemiLight, rainPoints, rainVelocities, fogNoiseGroup, fogNoiseUniforms = [], notifyTimer = 0, lastUi = 0;
@@ -231,61 +231,138 @@ function createService(x,z,kind) {
   const label=makeLabel(kind==="gas"?"NOVA FUEL":"APEX GARAGE",color);label.position.set(x,9,z);scene.add(label);
   buildingBounds.push({x,z,w:24,d:16});
 }
-function createCar(color, trafficCar=false) {
-  const g=new THREE.Group(), paint=new THREE.MeshPhysicalMaterial({color,roughness:.18,metalness:.62,clearcoat:1,clearcoatRoughness:.07,emissive:color,emissiveIntensity:.025}), dark=material(0x0b1521,.62,.22);
+function createCar(color, trafficCar=false, trafficVariant=0) {
+  const g=new THREE.Group();
+  const paint=new THREE.MeshPhysicalMaterial({color,roughness:.19,metalness:.6,clearcoat:1,clearcoatRoughness:.075,emissive:color,emissiveIntensity:.018});
+  const dark=material(0x101827,.58,.24), trim=material(trafficCar?0x8795a7:0x9deaff,.24,.72);
+  const wheelMat=material(0x080b12,.99,.005), rimMat=new THREE.MeshPhysicalMaterial({
+    color:localStorage.getItem("na-wheelStyle")==="neon"?0x58eaff:(trafficCar?0xa9b8cb:0x9deaff),
+    roughness:.13,metalness:.94,clearcoat:.6,clearcoatRoughness:.09
+  });
+  const wheelMatMaps=wheelMat;
+  const wheels=[];
+  function addWheelSet(width,length,radius,wheelbase){
+    for(const side of [-1,1]) for(const front of [true,false]){
+      const z=front?wheelbase:-wheelbase;
+      const wg=new THREE.Group();
+      wg.position.set(side*width*.58,radius,z);wg.userData.front=front;g.add(wg);
+      const tire=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.36,28),wheelMat);
+      tire.rotation.z=Math.PI/2;wg.add(tire);
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(radius*.55,radius*.55,.385,24),rimMat);
+      rim.rotation.z=Math.PI/2;wg.add(rim);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(radius*.22,radius*.22,.4,16),trim);
+      hub.rotation.z=Math.PI/2;wg.add(hub);
+      const sideSign=side;
+      const lip=new THREE.Mesh(new THREE.TorusGeometry(radius*.49,.02,7,28),rimMat);
+      lip.rotation.y=Math.PI/2;lip.position.x=sideSign*.19;wg.add(lip);
+      const spokeGeo=new THREE.CylinderGeometry(.022,.03,radius*.48,8);
+      for(let n=0;n<5;n++){
+        const a=n*Math.PI*2/5,spoke=new THREE.Mesh(spokeGeo,rimMat);
+        spoke.position.set(sideSign*.19,Math.cos(a)*radius*.24,Math.sin(a)*radius*.24);
+        spoke.rotation.x=a;wg.add(spoke);
+      }
+      wheels.push(wg);
+    }
+  }
+
   if(!trafficCar){
     const selected=Math.max(0,Math.min(11,Number(localStorage.getItem("na-car")||0)));
-    const profiles=[[1,1,1],[1.08,1.02,1.1],[.96,.96,.94],[1.04,1.04,1.12],[1.02,1,.98],[1.12,1.05,1.08],[.98,.97,.94],[1.05,1.02,1.02],[1,.98,1.04],[.94,.94,.92],[1.12,1.03,1.1],[1.08,1.05,1.12]];
-    const [sx,sy,sz]=profiles[selected];
-    addBox(g,0,.68,0,1.95,.42,3.35,paint);
-    addBox(g,0,.82,1.42,1.7,.28,.92,paint);
-    addBox(g,0,.97,-.38,1.08,.24,1.02,dark);
-    addBox(g,0,.98,-1.25,1.5,.18,.26,dark);
-    const seat=new THREE.MeshPhysicalMaterial({color:0x121a2a,roughness:.87,metalness:.02,clearcoat:.07,clearcoatRoughness:.76}),suitColors=[0x00b8dc,0xff5d9c,0x483eaa,0x218b50,0xf18a32,0xe9f3ff,0x9b542b,0x33394d],helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
+    const size=BODY.getKartBodySize(selected);
+    const trims=[0xfff36a,0xffd15c,0xffdf55,0x6cf8ff,0x63dfff,0xffd45e,0x76fff0,0x3e7d42,0xfff36a,0x8d5cff,0x5dfff1,0x00e5ff];
+    trim.color.setHex(trims[selected]);
+    const bodyGroup=BODY.createKartBody(THREE,{
+      width:size.width,length:size.length,index:selected,wheelRadius:.53,wheelBase:size.length*.34,
+      bodyMat:paint,accentMat:trim,darkMat:dark,
+      lampMat:material(0xeaffff,.18,.12,{emissive:0x9ceeff,emissiveIntensity:2}),
+      rearLampMat:material(0xff426a,.22,.06,{emissive:0xff174b,emissiveIntensity:1.55})
+    });
+    const pattern=localStorage.getItem("na-kartPattern")||"stripe";
+    if(pattern==="classic")bodyGroup.userData.rearWing.visible=false;
+    if(pattern==="wing")bodyGroup.userData.rearWing.scale.x=1.16;
+    g.add(bodyGroup);
+
+    const seatMat=new THREE.MeshPhysicalMaterial({color:0x121a2a,roughness:.86,metalness:.025,clearcoat:.08,clearcoatRoughness:.72});
+    const seat=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.42,4,9),seatMat);seat.position.set(0,.98,-.25);seat.scale.set(1,.8,1.08);g.add(seat);
+    const seatBack=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.4,4,9),seatMat);seatBack.position.set(0,1.14,-.5);seatBack.scale.set(1,.84,.48);g.add(seatBack);
+    const suitColors=[0x00b8dc,0xff5d9c,0x483eaa,0x218b50,0xf18a32,0xe9f3ff,0x9b542b,0x33394d];
+    const helmetColors=[0xffdf54,0x8d5bff,0x53e7ff,0xffd35d,0x34445e,0xff66bd,0x79d85e,0xffe45e];
     const pilotIndex=Math.max(0,Math.min(7,Number(localStorage.getItem("na-pilot")||0)));
-    addBox(g,0,1.13,-.42,.78,.62,.56,material(suitColors[pilotIndex],.66,.08));
-    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,20,16),material(helmetColors[pilotIndex],.22,.3));helmet.position.set(0,1.67,-.38);g.add(helmet);
-    const visor=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),new THREE.MeshPhysicalMaterial({color:0x5deaff,roughness:.12,metalness:.5,transparent:true,opacity:.76,clearcoat:1}));visor.scale.set(1,.42,.32);visor.position.set(0,1.64,-.05);g.add(visor);
-    addBox(g,0,.92,-.72,.84,.16,.9,seat);addBox(g,0,1.14,-1.08,.82,.58,.18,seat);
-    const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,24),new THREE.MeshPhysicalMaterial({color:0xbdeeff,roughness:.14,metalness:.92,clearcoat:.45}));steeringWheel.position.set(0,1.22,.48);steeringWheel.rotation.x=.72;g.add(steeringWheel);
-    const wheelMat=material(0x080b12,.99,.005),rimMat=new THREE.MeshPhysicalMaterial({color:localStorage.getItem("na-wheelStyle")==="neon"?0x58eaff:0x9bb7c9,roughness:.12,metalness:.94,clearcoat:.55,clearcoatRoughness:.09}),wheels=[];
-    for(const x of [-1.12,1.12])for(const z of [-1.05,1.05]){
-      const wg=new THREE.Group();wg.position.set(x,.49,z);g.add(wg);
-      const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.34,24),wheelMat);tire.rotation.z=Math.PI/2;wg.add(tire);
-      const rim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.36,20),rimMat);rim.rotation.z=Math.PI/2;wg.add(rim);
-      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.38,12),material(0x202c40,.25,.7));hub.rotation.z=Math.PI/2;wg.add(hub);wheels.push(wg);
-    }
-    addBox(g,0,1.2,-1.58,1.72,.12,.35,material(0x17263b,.35,.55));
-    const decal=localStorage.getItem("na-decal-color")||0x00e5ff;
-    if(localStorage.getItem("na-kartPattern")!=="classic")addBox(g,0,.91,.7,.13,.06,1.15,material(decal,.28,.65,{emissive:decal,emissiveIntensity:.25}));
+    const suitMat=material(suitColors[pilotIndex],.64,.08);
+    const torso=new THREE.Mesh(new THREE.SphereGeometry(.43,20,16),suitMat);
+    torso.scale.set(.9,1.22,.78);torso.position.set(0,1.37,-.25);g.add(torso);
+    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),new THREE.MeshPhysicalMaterial({color:helmetColors[pilotIndex],roughness:.2,metalness:.3,clearcoat:1}));
+    helmet.position.set(0,1.91,-.28);g.add(helmet);
+    const visor=new THREE.Mesh(new THREE.SphereGeometry(.3,18,12),new THREE.MeshPhysicalMaterial({color:0x5deaff,roughness:.12,metalness:.48,transparent:true,opacity:.76,clearcoat:1}));
+    visor.scale.set(1,.42,.3);visor.position.set(0,1.88,.04);g.add(visor);
+    const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,8,24),new THREE.MeshPhysicalMaterial({color:0xbdeeff,roughness:.14,metalness:.92,clearcoat:.45}));
+    steeringWheel.position.set(0,1.17,.48);steeringWheel.rotation.x=.72;g.add(steeringWheel);
+    addWheelSet(size.width,size.length,.53,size.length*.34);
     const lamps=[];
-    for(const x of [-.68,.68]){const lamp=new THREE.SpotLight(0x9ceeff,0,48,Math.PI/7,.45,1.2);lamp.position.set(x,.92,1.55);lamp.target.position.set(x,.1,24);g.add(lamp,lamp.target);lamps.push(lamp);}
-    g.scale.set(sx,sy,sz);g.userData={wheels,lamps,paint:color,trafficCar:false,steeringWheel,pilotIndex,selectedKart:selected,seatMat:seat,wheelMat};scene.add(g);return g;
+    for(const x of [-.68,.68]){
+      const lamp=new THREE.SpotLight(0x9ceeff,0,48,Math.PI/7,.45,1.2);
+      lamp.position.set(x,.92,1.55);lamp.target.position.set(x,.1,24);g.add(lamp,lamp.target);lamps.push(lamp);
+    }
+    const decal=localStorage.getItem("na-decal-color")||0x00e5ff;
+    if(pattern==="stripe") {
+      const decalMat=material(decal,.28,.65,{emissive:decal,emissiveIntensity:.22});
+      for(const side of [-1,1]){
+        const curve=new THREE.CatmullRomCurve3([
+          new THREE.Vector3(side*size.width*.11,.79,-size.length*.12),
+          new THREE.Vector3(side*size.width*.14,.81,size.length*.12),
+          new THREE.Vector3(side*size.width*.18,.77,size.length*.4)
+        ]);
+        const stripe=new THREE.Mesh(new THREE.TubeGeometry(curve,16,.018,5,false),decalMat);g.add(stripe);
+      }
+    }
+    g.userData={wheels,lamps,paint:color,trafficCar:false,steeringWheel,pilotIndex,selectedKart:selected,seatMat,wheelMat:wheelMatMaps,bodyGroup,bodyMat:paint};
+    scene.add(g);return g;
   }
-  const glass=new THREE.MeshPhysicalMaterial({color:0x64b9d1,metalness:.34,roughness:.09,transparent:true,opacity:.48,clearcoat:1,clearcoatRoughness:.05});
-  addBox(g,0,.82,0,2.3,.7,4.5,paint);
-  const cabin=addBox(g,0,1.48,-.35,1.75,.78,2.25,glass); cabin.castShadow=false;
-  addBox(g,0,1.9,-.35,1.55,.12,1.95,dark,false,false);
-  addBox(g,0,1.12,1.12,1.72,.2,.62,dark,false,false);
-  const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,8,20),dark);steeringWheel.position.set(0,1.42,.72);g.add(steeringWheel);
-  const steeringHub=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),material(0x9befff,.4,.7));steeringHub.position.set(0,1.42,.72);g.add(steeringHub);
-  const wheelMat=material(0x070b12,.95,.02), rimMat=material(trafficCar?0xa9b8cb:0x92edff,.25,.75), wheels=[];
-  for(const x of [-1.18,1.18]) for(const z of [-1.48,1.48]){
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.32,16),wheelMat);
-    wheel.rotation.z=Math.PI/2;wheel.position.set(x,.52,z);wheel.castShadow=true;
-    const rim=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.34,12),rimMat);
-    rim.rotation.z=Math.PI/2;rim.position.copy(wheel.position);g.add(wheel,rim);wheels.push(wheel);
+
+  // Compact SUVs, city hatchbacks and robust crossovers form varied autonomous traffic.
+  const trafficProfiles=[
+    {w:2.28,l:4.05,h:.48,idx:1},{w:2.18,l:3.72,h:.42,idx:6},
+    {w:2.35,l:4.25,h:.58,idx:7},{w:2.12,l:3.85,h:.4,idx:4},
+    {w:2.38,l:4.35,h:.62,idx:10},{w:2.2,l:3.95,h:.47,idx:9}
+  ];
+  const profile=trafficProfiles[trafficVariant%trafficProfiles.length];
+  const bodyGroup=BODY.createKartBody(THREE,{
+    width:profile.w,length:profile.l,index:profile.idx,wheelRadius:.5,wheelBase:profile.l*.33,
+    bodyMat:paint,accentMat:trim,darkMat:dark,
+    lampMat:material(0xf4fbff,.18,.1,{emissive:0x9ceeff,emissiveIntensity:1.8}),
+    rearLampMat:material(0xff426a,.22,.05,{emissive:0xff174b,emissiveIntensity:1.45})
+  });
+  bodyGroup.userData.rearWing.visible=false;g.add(bodyGroup);
+  const glass=new THREE.MeshPhysicalMaterial({color:0x64b9d1,metalness:.28,roughness:.12,transparent:true,opacity:.68,clearcoat:1,clearcoatRoughness:.05});
+  const cabin=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),glass);
+  cabin.scale.set(profile.w*.38,profile.h,profile.l*.255);cabin.position.set(0,.99,-profile.l*.025);cabin.castShadow=false;g.add(cabin);
+  const roof=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),paint);
+  roof.scale.set(profile.w*.31,.11,profile.l*.19);roof.position.set(0,1.39,-profile.l*.035);g.add(roof);
+  const frameMat=material(0x182535,.4,.55);
+  for(const side of [-1,1]){
+    const pillar1=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side*profile.w*.32,.75,profile.l*.19),
+      new THREE.Vector3(side*profile.w*.31,1.28,profile.l*.08),
+      new THREE.Vector3(side*profile.w*.29,1.43,-profile.l*.17)
+    ]);
+    const pillar2=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side*profile.w*.29,1.43,-profile.l*.17),
+      new THREE.Vector3(side*profile.w*.31,1.27,-profile.l*.27),
+      new THREE.Vector3(side*profile.w*.34,.77,-profile.l*.35)
+    ]);
+    for(const curve of [pillar1,pillar2]){
+      const bar=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.035,6,false),frameMat);g.add(bar);
+    }
   }
-  const lampMat=new THREE.MeshStandardMaterial({color:0xe9ffff,emissive:0x6beaff,emissiveIntensity:2.4});
-  for(const x of [-.78,.78]) addBox(g,x,.95,2.27,.42,.12,.08,lampMat,false,false);
-  const rearMat=new THREE.MeshStandardMaterial({color:0xff315b,emissive:0xff174b,emissiveIntensity:1.4});
-  for(const x of [-.78,.78]) addBox(g,x,.94,-2.27,.42,.12,.08,rearMat,false,false);
+  addWheelSet(profile.w,profile.l,.5,profile.l*.33);
   const lamps=[];
-  for(const x of [-.72,.72]){
+  for(const x of [-profile.w*.31,profile.w*.31]){
     const light=new THREE.SpotLight(0xbdeeff,0,75,Math.PI/7,.4,1.2);
-    light.position.set(x,1.15,2.1);light.target.position.set(x,.1,25);g.add(light,light.target);lamps.push(light);
+    light.position.set(x,1.02,profile.l*.48);light.target.position.set(x,.1,25);g.add(light,light.target);lamps.push(light);
   }
-  g.userData={wheels,lamps,paint:color,trafficCar,steeringWheel};scene.add(g);return g;
+  const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,8,20),dark);
+  steeringWheel.position.set(0,1.24,profile.l*.13);g.add(steeringWheel);
+  g.userData={wheels,lamps,paint:color,trafficCar:true,steeringWheel,bodyGroup,bodyMat:paint};
+  scene.add(g);return g;
 }
 function createRain(){
   const count=850,positions=new Float32Array(count*3);rainVelocities=new Float32Array(count);
@@ -471,7 +548,7 @@ function openWorld(){
        if(rubberMaps){PBR.applyPbrMaps(player.userData.wheelMat,{normalMap:rubberMaps.normalMap,roughnessMap:rubberMaps.roughnessMap,bumpMap:rubberMaps.bumpMap,bumpScale:.055});player.userData.wheelMat.normalScale?.set(.2,.2);}
        if(leatherMaps){PBR.applyPbrMaps(player.userData.seatMat,{normalMap:leatherMaps.normalMap,roughnessMap:leatherMaps.roughnessMap,bumpMap:leatherMaps.bumpMap,bumpScale:.022});player.userData.seatMat.normalScale?.set(.2,.2);}
      });
-    for(let i=0;i<10;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3],mesh=createCar(colors[i%colors.length],true);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
+    for(let i=0;i<12;i++){const colors=[0xff3d6e,0xb6c4dc,0xffb33e,0x9a6bff,0x80e8b3,0x4ab6bd],mesh=createCar(colors[i%colors.length],true,i);traffic.push({mesh,progress:i*(TRAFFIC_ROUTE/10),cruise:13+(i%4)*2,phase:i*1.7,lane:0,hitCooldown:0});}
     clock=new THREE.Clock();createProceduralFog();setWeather("clear");updateWorldLighting(0);
     resizeHandler=()=>{if(!active||!renderer)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();const q=document.documentElement.dataset.quality||"standard",ratio=q==="low"?.85:q==="high"?1.5:1.15;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,ratio));renderer.shadowMap.enabled=q==="high"&&window.innerWidth>850;sunLight.castShadow=renderer.shadowMap.enabled;renderer.setSize(window.innerWidth,window.innerHeight,false);};
     window.addEventListener("resize",resizeHandler);window.addEventListener("keydown",keyDown);window.addEventListener("keyup",keyUp);
@@ -509,6 +586,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 Promise.all([
   import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js"),
-  import("./pbr-textures.js")
-]).then(([module,pbr])=>{THREE=module;PBR=pbr;window.NAOpenWorldReady=true;})
+  import("./pbr-textures.js"),
+  import("./kart-body.js")
+]).then(([module,pbr,body])=>{THREE=module;PBR=pbr;BODY=body;window.NAOpenWorldReady=true;})
   .catch(error=>{console.error("Three.js / PBR no pudo cargarse",error);window.NAOpenWorldReady=false;window.dispatchEvent(new Event("na:world-failed"));});
